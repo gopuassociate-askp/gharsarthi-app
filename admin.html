@@ -74,12 +74,18 @@
     <div class="card">
       <div class="stats" id="stats"></div>
       <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" style="text-decoration:none" href="./?preview=1" target="_blank" rel="noopener">👀 Preview: new visitor journey</a><a class="btn" style="text-decoration:none;background:#7c3aed" href="./?demo=1" target="_blank" rel="noopener">🧪 Demo: an active family</a><a class="btn" style="text-decoration:none;background:#1e3a8a" href="./?demo=founder#talk" target="_blank" rel="noopener">👔 Talk to Sneha (as her boss)</a><a class="btn" style="text-decoration:none;background:#0f766e" href="./?demo=founder&amp;sakhi=1#talk" target="_blank" rel="noopener">💛 Talk to Sakhi (as her boss)</a></p>
-      <div class="tabs"><button data-tab="ops" class="on">Families &amp; calls</button><button data-tab="acc">Accounts</button><button data-tab="use">Usage &amp; errors</button><button data-tab="ev">Events</button><button data-tab="cost">खर्च / Costs</button></div>
+      <div class="tabs"><button data-tab="ops" class="on">Families &amp; calls</button><button data-tab="acc">Accounts</button><button data-tab="use">Usage &amp; errors</button><button data-tab="ev">Events</button><button data-tab="cost">खर्च / Costs</button><button data-tab="diary">डायरी / Diary</button></div>
     </div>
     <div id="t-cost" class="hidden">
       <div class="card"><h2>खर्च – Running costs <span class="muted" id="cost-when"></span></h2><div class="stats" id="cost-stats"></div>
         <p class="muted" id="cost-note"></p></div>
       <div class="card"><h2>हर परिवार – Each family</h2><div class="tbl"><table><thead><tr><th>Elder</th><th>Plan</th><th>Today: Sneha / Sakhi / calls</th><th>Today ₹</th><th>Month: Sneha / Sakhi / calls</th><th>Month ₹</th></tr></thead><tbody id="cost-fams"></tbody></table></div></div>
+    </div>
+    <div id="t-diary" class="hidden">
+      <div class="card"><h2>डायरी – What Sneha and Sakhi could not answer <span class="muted" id="dy-open"></span></h2>
+        <p class="muted">Each night at 2:17 Claude looks up these questions, writes the answer she tells the person next time, and a note on what the app should learn. Read, decide, then tell Claude what to build.</p>
+        <div id="dy-sum"></div></div>
+      <div class="card"><h2>हर सवाल – Every question</h2><div class="tbl"><table><thead><tr><th>When</th><th>Who</th><th>Question</th><th>Answer told</th><th>Note for you</th></tr></thead><tbody id="dy-list"></tbody></table></div></div>
     </div>
     <div id="t-ev" class="hidden">
       <div class="card"><h2>Add a community event</h2>
@@ -250,6 +256,7 @@ document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('cli
   if (b.dataset.tab === 'use') loadUsage(7);
   if (b.dataset.tab === 'ev') loadEvents();
   if (b.dataset.tab === 'cost') loadCosts();
+  if (b.dataset.tab === 'diary') loadDiary();
 }));
 // ---- running costs: per family today and this month, free users together (estimates; see the note) ----
 async function loadCosts() {
@@ -264,6 +271,16 @@ async function loadCosts() {
     rows.push(`<tr><td>Free users (Sakhi)<br><span class="muted">${c.free.users} people this month</span></td><td>free</td><td>– / ${c.free.today.sakhi} / –</td><td>${rs(c.free.today.rs)}</td><td>– / ${c.free.month.sakhi} / –</td><td><b>${rs(c.free.month.rs)}</b></td></tr>`);
     $('#cost-fams').innerHTML = rows.join('');
   } catch (e) { if (e.auth) logout(); else $('#cost-note').textContent = 'Could not load (network).'; }
+}
+// ---- the "ask me tomorrow" diary: nightly summaries, then each question ----
+async function loadDiary() {
+  try {
+    const d = await api('admin-diary');
+    $('#dy-open').textContent = d.open ? `· ${d.open} waiting for tonight` : '';
+    $('#dy-sum').innerHTML = d.summaries.length ? d.summaries.map((x) => `<details${x === d.summaries[0] ? ' open' : ''}><summary><b>${esc(x.title)}</b></summary><p style="white-space:pre-line">${esc(x.text)}</p></details>`).join('') : '<p class="muted">No diary yet – the first one comes after tonight.</p>';
+    const st = { open: '⏳ tonight', answered: '✅ ready to tell', told: '💬 told', unanswered: '— not found' };
+    $('#dy-list').innerHTML = d.questions.map((q) => `<tr><td>${ist(q.at)}</td><td>${esc(q.persona)}${q.kind === 'no_reply' ? '<br><span class="muted">no reply</span>' : ''}<br><span class="muted">${esc(q.code)}</span></td><td>${esc(q.question)}</td><td>${esc(q.answer)}<br><span class="muted">${st[q.status] || esc(q.status)}</span></td><td>${esc(q.note)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No questions yet.</td></tr>';
+  } catch (e) { if (e.auth) logout(); else $('#dy-sum').textContent = 'Could not load (network).'; }
 }
 // ---- community events ----
 async function loadEvents() {
