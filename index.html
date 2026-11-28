@@ -4572,6 +4572,14 @@ async function cmdOpen(o) {
     setTimeout(() => { const c = $('#circle-card'); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); const i = c.querySelector('input'); if (i) i.focus(); } }, 400);
     return;
   }
+  // Sakhi's reminder answered "yes": the Meet Sneha choices (for my parents / for myself); or a friend to tell: WhatsApp
+  if (o.what === 'buy') { ulog('tap', 'nudge-yes'); setTimeout(() => { store.set('gs_role', 'family'); show('buy'); }, 2500); return; }
+  if (o.what === 'share') {
+    ulog('tap', 'nudge-share');
+    const text = T('सदा स्नेहा: माता-पिता से दूर हैं? स्नेहा रोज़ उनसे प्यार से बात करती है, दवाई याद दिलाती है, और कुछ गड़बड़ लगे तो तुरंत बताती है। 7 दिन मुफ़्त: https://sadasneha.in 💛',
+      'SadaSneha: far from your parents? Sneha talks with them lovingly every day, reminds them of medicines and tells you at once if something seems wrong. 7 days free: https://sadasneha.in 💛');
+    setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'), 2500); return;
+  }
   if (o.what === 'tv') {
     const fav = likesTop('tv', 20).find((x) => x.open && (!o.cat || x.open.cat === o.cat));
     const cat = o.cat || (fav && fav.open.cat) || TVCUR || 'news';
