@@ -587,6 +587,16 @@ div.talk-sakhi.speaking { box-shadow: 0 0 0 10px rgba(20, 184, 166, .25), 0 0 0 
 .preview-skip { border: 2px dashed #0f766e; border-radius: 16px; padding: 10px 12px; margin-bottom: 14px; background: #f0fdfa; }
 .preview-skip p { margin: 0 0 6px; }
 .preview-skip .btn { width: 100%; margin: 4px 0; }
+
+/* the third door on the sign-in screen */
+.st-elder { border: 2px solid #f59e0b; border-radius: 16px; padding: 0 12px; margin-top: 6px; background: #fffbeb; }
+.st-elder summary { list-style: none; min-height: 64px; }
+.st-elder summary::-webkit-details-marker { display: none; }
+.st-door { display: block; font-size: 18px; font-weight: 700; padding: 10px 0; }
+.st-door small { display: block; font-size: 14px; font-weight: 400; color: var(--muted, #6b5548); }
+.st-elder[open] { padding-bottom: 12px; }
+.st-elder .btn { width: 100%; margin: 6px 0; }
+.st-family-code { display: block; margin: 6px auto; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -606,21 +616,20 @@ div.talk-sakhi.speaking { box-shadow: 0 0 0 10px rgba(20, 184, 166, .25), 0 0 0 
         <img src="sneha.jpg" width="88" height="88" alt="स्नेहा / Sneha">
         <div>
           <h1><span data-en="SadaSneha">सदा स्नेहा</span></h1>
-          <p class="muted"><span data-en="Talk with Sneha, songs, bhajans, radio, yoga and free family calls. And care for your parents from afar.">स्नेहा से बातें, गाने, भजन, रेडियो, योग और घर वालों से मुफ़्त कॉल। दूर रहकर भी माता-पिता का ध्यान।</span></p>
+          <p class="muted"><span data-en="Talk with Sakhi and Sneha, songs, bhajans, radio, TV and yoga. And care for your parents from afar.">सखी और स्नेहा से बातें, गाने, भजन, रेडियो, टीवी और योग। दूर रहकर भी माता-पिता का ध्यान।</span></p>
         </div>
       </div>
       <div id="st-google" class="g-btn"></div>
       <p id="st-gmsg" class="err" aria-live="polite"></p>
       <p class="otp-or" id="st-or"><span data-en="or with your mobile number">या मोबाइल नंबर से</span></p>
       <div id="st-otp" class="otp-box"></div>
-      <details class="st-code" id="st-code">
-        <summary><span data-en="Have a code? (GS-…)">कोड है? (GS-…)</span></summary>
+      <p class="otp-or"><span data-en="or, on a parent's phone">या, माता-पिता के फ़ोन पर</span></p>
+      <!-- the third door: the code the family got for their parent – this phone becomes the elder's, Sneha talks here -->
+      <details class="st-code st-elder" id="st-code">
+        <summary><span class="st-door">👵 <span data-en="Elder's code (Sneha's phone)">बुज़ुर्ग का कोड (स्नेहा वाला फ़ोन)</span><small><span data-en="The GS-… code your family got">घर वालों को मिला GS-… कोड</span></small></span></summary>
         <input id="st-code-in" autocomplete="off" autocapitalize="characters" placeholder="GS-XXXXXXXX" aria-label="कोड / Code">
-        <p class="st-q"><span data-en="Whose phone is this?">यह फ़ोन किसका है?</span></p>
-        <div class="st-who">
-          <button class="btn secondary" type="button" data-who="family"><span data-en="Mine (family)">मेरा (घर वाले का)</span></button>
-          <button class="btn secondary" type="button" data-who="elder"><span data-en="The elder's (to talk with Sneha)">बुज़ुर्ग का (स्नेहा से बात)</span></button>
-        </div>
+        <button class="btn primary" type="button" data-who="elder"><span data-en="Start Sneha on this phone">इस फ़ोन पर स्नेहा शुरू करें</span></button>
+        <button class="linkbtn st-family-code" type="button" data-who="family"><span data-en="I am family, not the elder – open the family view">मैं घर वाला हूँ, बुज़ुर्ग नहीं – परिवार वाला रूप खोलें</span></button>
         <p id="st-code-err" class="err" aria-live="polite"></p>
       </details>
       <p class="muted small st-legal"><span data-en="By continuing you accept the">आगे बढ़कर आप</span> <a href="terms.html"><span data-en="terms">शर्तें</span></a> <span data-en="and the">और</span> <a href="privacy.html"><span data-en="privacy policy">गोपनीयता नीति</span></a><span data-en="."> मानते हैं।</span></p>
@@ -1608,6 +1617,9 @@ const DEMO_CODE = 'GS-DEMO';
   if (!PREVIEW && want && ls('gs_code') !== want) { if (!isDemo(ls('gs_code'))) ls('gs_code_before_demo', ls('gs_code') || ''); ls('gs_code', want); }
   if (!PREVIEW && !isDemo(ls('gs_code'))) return;
   const FOUNDER = ls('gs_code') === 'GS-FOUNDER';
+  // admin → "Talk to Sakhi (as her boss)": the founder tries Sakhi, in any language
+  try { if (q.get('sakhi') === '1') sessionStorage.setItem('gs_founder_sakhi', '1'); else if (q.get('demo')) sessionStorage.removeItem('gs_founder_sakhi'); } catch (e) {}
+  window.__FOUNDER_SAKHI = FOUNDER && (() => { try { return sessionStorage.getItem('gs_founder_sakhi') === '1'; } catch (e) { return false; } })();
   const at = (h, m) => { const d = new Date(); d.setUTCHours(h - 5, m - 30, 0, 0); return d.toISOString(); };
   const md = (off) => { const d = new Date(Date.now() + off * 864e5); return d.toISOString().slice(5, 10); };
   const D = {
@@ -1661,6 +1673,7 @@ const DEMO_CODE = 'GS-DEMO';
     }
     // a preview "free user" talks with the real Sakhi through the sample family (nothing saved for anyone)
     if (u.includes('/app-talk') && body.key) { const { key, voice, lang, ...rest } = body; return real(url, { ...opt, body: JSON.stringify({ ...rest, code: DEMO_CODE, persona: 'sakhi', voice: 'phone' }) }); }
+    if (u.includes('/app-talk') && window.__FOUNDER_SAKHI) return real(url, { ...opt, body: JSON.stringify({ ...body, persona: 'sakhi', voice: 'phone' }) });
     if (u.includes('/app-talk')) return real(url, opt);   // demo talks to the real Sneha (sample elder, no family alerts)
     if (u.includes('/app-me')) return reply({ ok: true, me: { name: body.name || 'डेमो', lang: body.lang || 'hi', interests: body.interests || [], tour_done: !!body.tour_done, family_code: false } });
     if (u.includes('/app-otp')) return reply({ ok: true, phone: '+91 98xxxxx000', matches: [], new: true, user: { key: 'PreviewKey00000000000001', name: 'डेमो' } });
@@ -4343,7 +4356,7 @@ async function talkSend(blob, typed) {
   const b64 = blob ? await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(blob); }) : '';
   try {
     const j = await (await fetch(API.talk, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ wx: TALK_WX || undefined, loc: TALK_LOC || undefined, wx_here: TALK_LOC && TALK_LOC.at === 'other_city' ? TALK_WX_HERE || undefined : undefined, likes: likesForSneha(), intro: store.get('gs_intro') !== 'off', code: store.get('gs_code') || undefined, key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), voice: isFreeUser() ? 'phone' : undefined, lang: isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined, audio: b64, mime: blob ? blob.type : '', text: typed || undefined, history: TALK.history, mood: TALK.mood, cam: !!TALK.cam, cam_first: !!TALK.cam && !TALK.camSent, image: talkStill(), photo_ok: store.get('gs_photo_ok') === 'yes', who: whoNow }) })).json();
+      body: JSON.stringify({ wx: TALK_WX || undefined, loc: TALK_LOC || undefined, wx_here: TALK_LOC && TALK_LOC.at === 'other_city' ? TALK_WX_HERE || undefined : undefined, likes: likesForSneha(), intro: store.get('gs_intro') !== 'off', ctx: TALK.ctx || undefined, code: store.get('gs_code') || undefined, key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), voice: isFreeUser() ? 'phone' : undefined, lang: isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined, audio: b64, mime: blob ? blob.type : '', text: typed || undefined, history: TALK.history, mood: TALK.mood, cam: !!TALK.cam, cam_first: !!TALK.cam && !TALK.camSent, image: talkStill(), photo_ok: store.get('gs_photo_ok') === 'yes', who: whoNow }) })).json();
     if (TALK.cam) TALK.camSent = true;
     if (!j.ok) {
       talkState(j.why === 'limit' ? 'आज बहुत बात हो गई, थोड़ी देर बाद फिर बात करेंगे 💛' : 'माफ़ कीजिए, अभी बात नहीं हो पाई। फिर कोशिश करें।',
@@ -4517,6 +4530,15 @@ const SONG = { player: null, api: null };
 const songNorm = (t) => String(t || '').toLowerCase().replace(/[।॥]/g, ' ').replace(/[़ँ]/g, '').replace(/ं/g, 'न').replace(/[^ऀ-ॿa-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const stem = (w) => songNorm(w).replace(/[ाेीोौू]$/, '');
 async function cmdOpen(o) {
+  // nobody to call yet: the place where a person is added (family: the circle invite; elder: who can see my news; free: Meet Sneha)
+  if (o.what === 'add_person') {
+    const role = store.get('gs_role');
+    if (isFreeUser()) { show('free'); setTimeout(() => { const c = $('#v-free .meet-sneha'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 300); return; }
+    if (role === 'elder') { show('elder'); setTimeout(() => { const d = $('#e-circle') && $('#e-circle').closest('details'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, 300); return; }
+    show('home'); try { homeTab('family'); } catch (e) {}
+    setTimeout(() => { const c = $('#circle-card'); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); const i = c.querySelector('input'); if (i) i.focus(); } }, 400);
+    return;
+  }
   if (o.what === 'tv') {
     const fav = likesTop('tv', 20).find((x) => x.open && (!o.cat || x.open.cat === o.cat));
     const cat = o.cat || (fav && fav.open.cat) || TVCUR || 'news';
@@ -4661,8 +4683,8 @@ function otpBox(box, opts) {
 function otpSignedIn(r, phone, want) {
   keepUser(r);
   const m = (r.matches || []).filter((x) => !want || x.role === want);
-  const free = () => { store.set('gs_role', 'free'); ulog('step', 'free-signup', null, 'chosen'); show('free'); };
-  const open = (x) => { store.set('gs_code', x.code); store.set('gs_role', x.role); try { localStorage.removeItem('gs_last'); } catch (e) {} toast(T('स्वागत है! 🙏', 'Welcome! 🙏')); show(x.role === 'elder' ? 'elder' : 'home'); };
+  const free = () => { store.set('gs_role', 'free'); ulog('step', 'free-signup', null, 'chosen'); show('free'); introOnce(); };
+  const open = (x) => { store.set('gs_code', x.code); store.set('gs_role', x.role); try { localStorage.removeItem('gs_last'); } catch (e) {} toast(T('स्वागत है! 🙏', 'Welcome! 🙏')); show(x.role === 'elder' ? 'elder' : 'home'); if (x.role !== 'elder') introOnce(); };
   if (m.length) {
     // their family (or families), and always Sakhi's free side too: anyone may simply enjoy the free app
     const box = $('#v-start .start-card') || document.body; let pick = $('#acct-pick');
@@ -4676,7 +4698,7 @@ function otpSignedIn(r, phone, want) {
   }
   if (want === 'elder') { toast(T('यह नंबर अभी किसी परिवार में नहीं जुड़ा। घर वालों से लिंक माँगिए।', 'This number is not in a family yet. Ask your family for the link.'), 5000); return; }
   // someone new: their free home (Sakhi, songs, radio, yoga…); a family plan starts from "स्नेहा से मिलिए" with the number already checked
-  store.set('gs_role', 'free'); ulog('step', 'free-signup', null, 'otp'); show(!NATIVE && store.get('gs_plan_pick') ? 'buy' : 'free');
+  store.set('gs_role', 'free'); ulog('step', 'free-signup', null, 'otp'); show(!NATIVE && store.get('gs_plan_pick') ? 'buy' : 'free'); introOnce();
 }
 // ---- Continue with Google, through the same Firebase project (sadasneha-85005) ----
 // Google does not allow its sign-in page inside an app's web view: the Android app (1.8+) uses Android's own account
@@ -4721,7 +4743,7 @@ async function onGoogleToken(id_token) {
   store.set('gs_g_email', r.email); store.set('gs_g_name', r.name || ''); keepUser(r);
   if (r.matches && r.matches.length) return otpSignedIn(r, '', '');
   try { const m = await circleCall({ action: 'login', cred: id_token }); if (m.ok) { store.set('gs_member', m.key); return show('care'); } } catch (e) {}
-  store.set('gs_role', 'free'); ulog('step', 'free-signup', null, 'google'); show(!NATIVE && store.get('gs_plan_pick') ? 'buy' : 'free');
+  store.set('gs_role', 'free'); ulog('step', 'free-signup', null, 'google'); show(!NATIVE && store.get('gs_plan_pick') ? 'buy' : 'free'); introOnce();
 }
 
 // sign-up: the family's own mobile must be verified by OTP before the form is sent
@@ -4909,10 +4931,13 @@ setInterval(() => {
 }, 40);
 const talkOpenBefore = talkOpen;
 talkOpen = async function () {
-  if (isFreeUser()) { TALK.persona = 'sakhi'; TALK.lang = ULANG[store.get('gs_ulang') || 'hi'] || 'hi-IN'; }
+  if (isFreeUser() || window.__FOUNDER_SAKHI) { TALK.persona = 'sakhi'; if (isFreeUser()) TALK.lang = ULANG[store.get('gs_ulang') || 'hi'] || 'hi-IN'; }
   // a phone with a family code always opens with Sneha; only the server decides when Sakhi takes over for the day
   else { TALK.persona = 'sneha'; TALK.personaDay = istDay(new Date()); }
   sakhiFace(sakhiNow());
+  // who uses this phone and whom they can call on the app – so Sneha and Sakhi guide correctly
+  TALK.ctx = { role: window.__FOUNDER_SAKHI || store.get('gs_code') === 'GS-FOUNDER' ? 'founder' : isFreeUser() ? 'free' : store.get('gs_role') === 'elder' ? 'elder' : 'family', people: isFreeUser() ? 0 : undefined, names: [] };
+  if (!isFreeUser()) vcCall({ action: 'parties' }).then((r) => { const ps = (r && r.parties) || []; TALK.ctx.people = ps.length; TALK.ctx.names = ps.slice(0, 5).map((p) => p.name + (p.relation ? ' (' + p.relation + ')' : '')); }).catch(() => {});
   await talkOpenBefore();
   if (sakhiNow()) { talkState('बटन दबाकर सखी से बोलिए', 'Press the button and talk to Sakhi'); noVoiceNote(); }
 };
@@ -5107,7 +5132,7 @@ const INTRO_SAKHI = [
   'बस कहिए, "सखी, गाना सुनाओ" – पुराने गाने, नए गाने, भजन या ग़ज़ल – मैं लगा दूँगी।',
   'भारत और दुनिया के रेडियो, टीवी पर ख़बरें, क्रिकेट और फ़िल्में – सब एक ही जगह।',
   'रोज़ सुबह योग, शाम को भजन संध्या, और रविवार को सत्संग – घर बैठे लाइव जुड़िए।',
-  'घर वालों से ऐप से ऐप मुफ़्त वॉइस और वीडियो कॉल, और ज़रूरत पड़े तो मदद का बटन – सीधा 108।',
+  'और ज़रूरत पड़े तो मदद का बटन – सीधा 108।',
   'और अब मेरी सहेली स्नेहा की बात। अगर आपके माता-पिता आपसे दूर रहते हैं, तो स्नेहा रोज़ उनसे प्यार से, उनकी भाषा में बात करती है।',
   'वह दवाई की याद दिलाती है, BP और शुगर का ध्यान रखती है, और कुछ भी गड़बड़ लगे तो तुरंत आपके फ़ोन पर ख़बर देती है। आप दूर रहें, पर वे अकेले नहीं।',
   'स्नेहा को 7 दिन मुफ़्त आज़माइए – अपने माता-पिता के लिए, या अपने लिए।',
@@ -5189,6 +5214,12 @@ function introClose() {
   const hero = $('#v-role .hero-in .lead'); if (hero) hero.after(make());
   const st = $('#v-start .start-head'); if (st) st.after(make());
 })();
+
+// once, right after the first sign-in on this phone (not on an elder's phone): the introduction plays by itself
+function introOnce() {
+  try { if (localStorage.getItem('gs_intro_seen') || store.get('gs_role') === 'elder') return; localStorage.setItem('gs_intro_seen', '1'); } catch (e) { return; }
+  setTimeout(introOpen, 700);
+}
 // ---- Keep the screen on while the app is open and in use (no lock half-way through signing in or talking) ----
 // Browsers and the app's web view: the Screen Wake Lock API; it is let go by the phone when the app is hidden.
 const WAKE = { lock: null };
