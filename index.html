@@ -573,6 +573,20 @@ div.talk-sakhi.speaking { box-shadow: 0 0 0 10px rgba(20, 184, 166, .25), 0 0 0 
 .intro-cc { min-height: 4.6em; margin: 12px 0; font-size: 18px; line-height: 1.5; }
 .intro-btns { display: grid; gap: 10px; }
 .intro-btns .btn.hidden { display: none; }
+
+.dl-app { text-align: center; margin: 14px 0 4px; }
+.dl-app .btn { display: inline-flex; width: auto; padding: 10px 18px; text-decoration: none; }
+.dl-app small { display: block; margin-top: 6px; color: var(--muted, #6b5548); font-size: 14px; }
+.done-guide { margin: 12px 0; }
+.done-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.done-btns .btn { width: 100%; text-align: center; text-decoration: none; }
+.done-steps { padding-left: 22px; line-height: 1.7; font-size: 17px; }
+.done-steps li { margin-bottom: 6px; }
+.done-guide [data-here] { width: 100%; margin-top: 8px; }
+
+.preview-skip { border: 2px dashed #0f766e; border-radius: 16px; padding: 10px 12px; margin-bottom: 14px; background: #f0fdfa; }
+.preview-skip p { margin: 0 0 6px; }
+.preview-skip .btn { width: 100%; margin: 4px 0; }
 </style>
 </head>
 <body>
@@ -1645,7 +1659,11 @@ const DEMO_CODE = 'GS-DEMO';
       if (body.action === 'song') { D.messages.unshift({ id: ++nextId, direction: 'to_elder', category: 'song', from: body.from || 'परिवार', text: '🎵 ' + body.song, created_at: new Date().toISOString() }); return reply({ ok: true }); }
       return reply({ ok: false, why: 'demo' });
     }
+    // a preview "free user" talks with the real Sakhi through the sample family (nothing saved for anyone)
+    if (u.includes('/app-talk') && body.key) { const { key, voice, lang, ...rest } = body; return real(url, { ...opt, body: JSON.stringify({ ...rest, code: DEMO_CODE, persona: 'sakhi', voice: 'phone' }) }); }
     if (u.includes('/app-talk')) return real(url, opt);   // demo talks to the real Sneha (sample elder, no family alerts)
+    if (u.includes('/app-me')) return reply({ ok: true, me: { name: body.name || 'डेमो', lang: body.lang || 'hi', interests: body.interests || [], tour_done: !!body.tour_done, family_code: false } });
+    if (u.includes('/app-otp')) return reply({ ok: true, phone: '+91 98xxxxx000', matches: [], new: true, user: { key: 'PreviewKey00000000000001', name: 'डेमो' } });
     if (u.includes('/app-medicines')) return reply({ ok: true, medicines: D.medicines });
     if (u.includes('/app-medicine-add')) { D.medicines.push({ id: ++nextId, simple: body.simple || body.name, name: body.name, dose: body.dose || '', times: body.times || [], food: body.food, stock: body.stock }); return reply({ ok: true }); }
     if (u.includes('/app-medicine-remove')) { D.medicines = D.medicines.filter((m) => String(m.id) !== String(body.id)); return reply({ ok: true }); }
@@ -1883,7 +1901,7 @@ function buildForm() {
       window.scrollTo({ top: Math.max(0, f.getBoundingClientRect().top + window.scrollY - 70) }); };
     nav.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (!b) return;
       const d = +b.dataset.step;
-      if (d > 0) { const miss = [...sets[at].querySelectorAll('[data-req]')].find((el) => !String(el.value || '').trim() && !el.closest('.self-hide')); if (miss) { miss.focus(); toast(T('यह भरना ज़रूरी है', 'This is needed')); return; }
+      if (d > 0 && !window.__PREVIEW) { const miss = [...sets[at].querySelectorAll('[data-req]')].find((el) => !String(el.value || '').trim() && !el.closest('.self-hide')); if (miss) { miss.focus(); toast(T('यह भरना ज़रूरी है', 'This is needed')); return; }
         const mins = [...sets[at].querySelectorAll('label[data-min]')].find((l) => sets[at].querySelectorAll(`input[name="${l.dataset.key}"]:checked`).length < +l.dataset.min);
         if (mins) { mins.scrollIntoView({ block: 'center' }); toast(T('कम से कम एक चुनें', 'Choose at least one')); return; } }
       go(Math.max(0, Math.min(sets.length - 1, at + d))); });
@@ -2010,8 +2028,8 @@ async function submitForm(e) {
   if (self) { data.elder_name = data.elder_name || data.family_name; data.elder_phone = data.elder_phone || data.family_phone; }
   if (/Other|अन्य/.test(data.sneha_intro || '') && data.sneha_intro_other) data.sneha_intro = data.sneha_intro_other;
   const missing = FIELDS.filter((x) => x.required && (x.type === 'checkbox' ? data[x.key].length < (x.min || x.options.length) : !data[x.key]));
-  if (typeof signupPhoneOk === 'function' && !signupPhoneOk()) { $('#signup-err').textContent = T('पहले अपना मोबाइल नंबर OTP से पक्का कीजिए (पहले चरण में)', 'First verify your mobile number by OTP (in the first step)'); return; }
-  if (missing.length) {
+  if (!window.__PREVIEW && typeof signupPhoneOk === 'function' && !signupPhoneOk()) { $('#signup-err').textContent = T('पहले अपना मोबाइल नंबर OTP से पक्का कीजिए (पहले चरण में)', 'First verify your mobile number by OTP (in the first step)'); return; }
+  if (missing.length && !window.__PREVIEW) {
     $('#signup-err').textContent = 'कृपया ये भरें / Please fill: ' + missing.map((x) => x.label.split(' / ')[0]).join(', ');
     return;
   }
@@ -2029,7 +2047,7 @@ async function submitForm(e) {
     $('#done-plan').textContent = PLAN[j.suggested_plan] || '';
     $('#done-plan-box').classList.toggle('hidden', !PLAN[j.suggested_plan]);
     $('#signup-err').textContent = '';
-    show('done');
+    show('done'); try { doneGuide(j.code); } catch (x) {}
   } catch (err) {
     $('#signup-err').textContent = 'भेज नहीं पाए। इंटरनेट देखकर फिर कोशिश करें। / Could not send. Check the internet and try again.';
   } finally { busy(sb, false); }
@@ -4824,6 +4842,18 @@ function pvPick(lang) {
   const saved = store.get('gs_pvoice');
   return list.find((v) => v.name === saved) || list.find((v) => FEMALE_HINT.test(v.name)) || list[0] || null;
 }
+// can this phone speak for Sakhi at all? (Android app 1.9+, or a browser with a voice for the language)
+function phoneHasVoice(lang) {
+  if (NATIVE) return !!(SN && typeof SN.ttsSpeak === 'function');
+  return !!(window.speechSynthesis && pvPick(lang || 'hi-IN'));
+}
+function noVoiceNote() {
+  if (phoneHasVoice(TALK.lang) || store.get('gs_novoice_seen') === istDay(new Date())) return;
+  store.set('gs_novoice_seen', istDay(new Date()));
+  if (!CC()) { try { store.set('gs_cc', 'on'); talkCcShow(); } catch (e) {} }   // her words written on screen meanwhile
+  toast(NATIVE ? T('सखी की आवाज़ के लिए ऐप का नया संस्करण डाउनलोड कीजिए (सबसे नीचे "📲 ऐप डाउनलोड")। तब तक उनकी बातें लिखी हुई दिखेंगी।', 'For Sakhi\'s voice, download the new app version. Meanwhile her words are shown on screen.')
+    : T('इस ब्राउज़र में हिंदी आवाज़ नहीं है: Chrome में खोलिए, या फ़ोन की Settings → Text-to-speech में Hindi डाउनलोड कीजिए। तब तक सखी की बातें लिखी हुई दिखेंगी।', 'This browser has no Hindi voice: open in Chrome, or download Hindi in Text-to-speech settings. Meanwhile Sakhi\'s words are shown on screen.'), 9000);
+}
 function phoneSpeak(text, lang) {
   lang = lang || TALK.lang || 'hi-IN';
   if (NATIVE && SN && typeof SN.ttsSpeak === 'function') return SN.ttsSpeak({ text: String(text || ''), lang, voice: store.get('gs_pvoice') || '' }).catch(() => {});
@@ -4880,10 +4910,11 @@ setInterval(() => {
 const talkOpenBefore = talkOpen;
 talkOpen = async function () {
   if (isFreeUser()) { TALK.persona = 'sakhi'; TALK.lang = ULANG[store.get('gs_ulang') || 'hi'] || 'hi-IN'; }
-  else if (TALK.personaDay !== istDay(new Date())) { TALK.persona = 'sneha'; TALK.personaDay = istDay(new Date()); }
+  // a phone with a family code always opens with Sneha; only the server decides when Sakhi takes over for the day
+  else { TALK.persona = 'sneha'; TALK.personaDay = istDay(new Date()); }
   sakhiFace(sakhiNow());
   await talkOpenBefore();
-  if (sakhiNow()) talkState('बटन दबाकर सखी से बोलिए', 'Press the button and talk to Sakhi');
+  if (sakhiNow()) { talkState('बटन दबाकर सखी से बोलिए', 'Press the button and talk to Sakhi'); noVoiceNote(); }
 };
 // native ears: one sentence, then the same send as everywhere
 async function talkListenNative(auto) {
@@ -5157,6 +5188,67 @@ function introClose() {
     b.onclick = introOpen; return b; };
   const hero = $('#v-role .hero-in .lead'); if (hero) hero.after(make());
   const st = $('#v-start .start-head'); if (st) st.after(make());
+})();
+// ---- Keep the screen on while the app is open and in use (no lock half-way through signing in or talking) ----
+// Browsers and the app's web view: the Screen Wake Lock API; it is let go by the phone when the app is hidden.
+const WAKE = { lock: null };
+async function keepAwake() {
+  try { if (document.visibilityState === 'visible' && 'wakeLock' in navigator && !WAKE.lock) { WAKE.lock = await navigator.wakeLock.request('screen'); WAKE.lock.addEventListener('release', () => { WAKE.lock = null; }); } } catch (e) {}
+}
+document.addEventListener('visibilitychange', keepAwake);
+document.addEventListener('click', keepAwake, { once: true });   // some browsers allow it only after a first tap
+keepAwake();
+
+// ---- "Download the app": always findable at the bottom of the first page and the sign-in screen (not inside the app) ----
+const APP_DOWNLOAD = 'https://sadasneha.in/download/sadasneha-test.apk';   // the Play Store link once the app is published there
+(function downloadLinks() {
+  if (NATIVE) return;
+  const make = () => { const p = document.createElement('p'); p.className = 'dl-app';
+    p.innerHTML = `<a class="btn secondary" href="${APP_DOWNLOAD}" download>📲 ${T('Android ऐप डाउनलोड करें', 'Download the Android app')}</a><small>${T('डाउनलोड होने के बाद फ़ाइल खोलकर "Install" दबाइए।', 'After downloading, open the file and tap "Install".')}</small>`;
+    return p; };
+  const hero = $('#v-role .hero-in'); if (hero) hero.append(make());
+  const st = $('#v-start .start-card'); if (st) st.append(make());
+})();
+
+// ---- After sign-up: the code, and exactly what to do with it, step by step ----
+function doneGuide(code) {
+  const box = $('#v-done .card'); if (!box || !code) return;
+  let g = box.querySelector('.done-guide');
+  if (!g) { g = document.createElement('div'); g.className = 'done-guide'; $('#done-code').after(g); }
+  const self = store.get('gs_buy') === 'self';
+  const share = encodeURIComponent(T(`सदा स्नेहा: पापा/मम्मी के फ़ोन में यह ऐप खोलें – https://sadasneha.in – "कोड है?" दबाएँ, यह कोड डालें: ${code}, और "बुज़ुर्ग का" चुनें। फिर स्नेहा रोज़ उनसे बात करेगी। 💛`,
+    `SadaSneha: on Papa/Mummy's phone open https://sadasneha.in – tap "Have a code?", enter ${code} and choose "the elder's". Then Sneha talks with them every day. 💛`));
+  g.innerHTML = `<div class="done-btns"><button class="btn secondary" type="button" data-copy>📋 ${T('कोड कॉपी करें', 'Copy the code')}</button>
+      <a class="btn secondary" href="https://wa.me/?text=${share}" target="_blank" rel="noopener">💬 ${T('WhatsApp पर भेजें', 'Send on WhatsApp')}</a></div>` +
+    (self ? `<ol class="done-steps"><li>${T('यह फ़ोन अब आपका स्नेहा वाला फ़ोन है – नीचे "मेरी सेवा देखें" दबाइए।', 'This phone is now your Sneha phone – tap "See my service" below.')}</li>
+        <li>${T('अपने बच्चों को जोड़ने के लिए: "मेरी ख़बर कौन देख सकता है" में उन्हें लिंक भेजिए।', 'To add your children: send them a link from "Who can see my news".')}</li></ol>`
+    : `<p><b>${T('अब माता-पिता के फ़ोन में (2 मिनट):', 'Now on your parent\'s phone (2 minutes):')}</b></p>
+      <ol class="done-steps"><li>${T('उनके फ़ोन में सदा स्नेहा खोलें: ऐप डाउनलोड करें, या Chrome में sadasneha.in', 'Open SadaSneha on their phone: the app, or sadasneha.in in Chrome')}</li>
+        <li>${T('"कोड है? (GS-…)" दबाएँ', 'Tap "Have a code? (GS-…)"')}</li>
+        <li>${T(`यह कोड डालें: <b>${esc(code)}</b>`, `Enter this code: <b>${esc(code)}</b>`)}</li>
+        <li>${T('"बुज़ुर्ग का (स्नेहा से बात)" चुनें – बस! अब स्नेहा रोज़ उनसे बात करेगी।', 'Choose "the elder\'s" – done! Sneha now talks with them every day.')}</li></ol>
+      <p class="muted">${T('आप ख़ुद इसी फ़ोन पर उनका हाल देखेंगे – नीचे "मेरी सेवा देखें"।', 'You see how they are on this phone – "See my service" below.')}</p>
+      <button class="btn secondary" type="button" data-here>👵 ${T('माता-पिता यहीं हैं – इसी फ़ोन को उनका बनाएँ', 'My parent is here – make this phone theirs')}</button>`);
+  g.querySelector('[data-copy]').onclick = async (e) => { try { await navigator.clipboard.writeText(code); e.currentTarget.textContent = '✓ ' + T('कॉपी हो गया', 'Copied'); } catch (x) { toast(code, 6000); } };
+  const here = g.querySelector('[data-here]'); if (here) here.onclick = () => { store.set('gs_role', 'elder'); store.del('gs_buy'); show('elder'); };
+}
+
+// ---- Preview (admin → "Preview: new visitor journey"): walk through everything without a number, OTP, Gmail or code ----
+(function previewSkips() {
+  if (!window.__PREVIEW) return;
+  const card = $('#v-start .start-card'); if (!card) return;
+  const d = document.createElement('div'); d.className = 'preview-skip';
+  d.innerHTML = `<p><b>🧪 ${T('डेमो: बिना भरे आगे बढ़ें', 'Demo: carry on without filling')}</b></p>
+    <button class="btn primary" type="button" data-pv="free">${T('⏭ नया व्यक्ति (सखी, मुफ़्त रूप)', '⏭ A new person (Sakhi, free)')}</button>
+    <button class="btn secondary" type="button" data-pv="buy">${T('⏭ स्नेहा शुरू करना (पंजीकरण)', '⏭ Starting Sneha (sign-up)')}</button>
+    <button class="btn secondary" type="button" data-pv="family">${T('⏭ परिवार वाला (नमूना परिवार)', '⏭ A family member (sample family)')}</button>
+    <button class="btn secondary" type="button" data-pv="elder">${T('⏭ बुज़ुर्ग का फ़ोन (नमूना)', '⏭ The elder\'s phone (sample)')}</button>`;
+  card.prepend(d);
+  const user = () => { store.set('gs_user', 'PreviewKey00000000000001'); store.set('gs_uname', 'डेमो'); store.set('gs_phone_ok', '9800000000'); };
+  d.querySelector('[data-pv="free"]').onclick = () => { user(); store.set('gs_role', 'free'); show('free'); };
+  d.querySelector('[data-pv="buy"]').onclick = () => { user(); show('buy'); };
+  d.querySelector('[data-pv="family"]').onclick = () => { store.set('gs_code', 'GS-DEMO'); store.set('gs_role', 'family'); show('home'); };
+  d.querySelector('[data-pv="elder"]').onclick = () => { store.set('gs_code', 'GS-DEMO'); store.set('gs_role', 'elder'); show('elder'); };
 })();
 </script>
 </body>
