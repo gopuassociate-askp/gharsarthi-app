@@ -4103,7 +4103,13 @@ function talkAudioCtx() {
   if (TALK.ac.state === 'suspended') TALK.ac.resume();
 }
 // speak a reply: her recorded voice through the analyser (lips follow it); demo/preview falls back to the phone's own voice
+// only one voice at a time: Sneha's recorded voice and the phone's voice (Sakhi) never talk over each other
+function voicesHush(keep) {
+  if (keep !== 'audio') { try { if (TALK.audio) TALK.audio.pause(); } catch (e) {} }
+  if (keep !== 'phone') { try { if (NATIVE && SN && SN.ttsStop) SN.ttsStop().catch(() => {}); else if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
+}
 function talkSpeak(b64, mime, text) {
+  voicesHush(b64 ? 'audio' : 'phone');
   return new Promise((resolve) => {
     // never wait for ever: some phones do not report the end of speech
     let finished = false; const done = () => { if (finished) return; finished = true; TALK.speaking = false; resolve(); };
@@ -4408,13 +4414,20 @@ async function talkLeaveCheck(text) {
   if (TALK.leaveAsk) {
     TALK.leaveAsk = false;
     if (LEAVE_NO.test(t)) { talkLog('u', t); await talkSay('ठीक है, मैं यहीं हूँ। बताइए?'); if (TALK.open) talkListen({ auto: 0 }); return true; }
-    if (LEAVE_YES.test(t) || LEAVE.test(t)) { talkLog('u', t); await talkSay('ठीक है, फिर मिलते हैं। अपना ध्यान रखिए! 🙏'); talkLeave(); return true; }
+    if (LEAVE_YES.test(t) || LEAVE.test(t)) { talkLog('u', t); if (sakhiChosen()) { await sakhiHandBack(); return true; } await talkSay('ठीक है, फिर मिलते हैं। अपना ध्यान रखिए! 🙏'); talkLeave(); return true; }
     return false;
   }
   if (t.length <= 50 && LEAVE.test(t) && !/मदद|बचाओ|दर्द|help/i.test(t)) { talkLog('u', t); TALK.history.push({ r: 'u', t }); await talkAskLeave(); return true; }
   return false;
 }
-async function talkAskLeave() { TALK.leaveAsk = true; await talkSay('आपने जाने को कहा – तो मैं बंद कर दूँ?'); if (TALK.open) setTimeout(() => talkListen({ auto: 0 }), 300); }
+// a family phone that chose Sakhi: "बात हो गई?" → she says goodbye and Sneha is back (the talk screen stays)
+const sakhiChosen = () => !isFreeUser() && !!store.get('gs_code') && TALK.persona === 'sakhi' && TALK.wantSakhi === istDay(new Date());
+async function sakhiHandBack() {
+  await talkSay('ठीक है! अब आप स्नेहा से बात करते रहिए। जब ज़रूरत पड़े, मुझे बुलाइए – मैं भी यहीं हूँ। 💛');
+  TALK.persona = 'sneha'; TALK.wantSakhi = null; sakhiFace(false);
+  talkState('बटन दबाकर स्नेहा से बोलिए', 'Press the button and talk to Sneha');
+}
+async function talkAskLeave() { TALK.leaveAsk = true; await talkSay(sakhiChosen() ? 'आपकी और मेरी बात हो गई? तो क्या मैं अब जाऊँ?' : 'आपने जाने को कहा – तो मैं बंद कर दूँ?'); if (TALK.open) setTimeout(() => talkListen({ auto: 0 }), 300); }
 async function talkSend(blob, typed) {
   if (typed && !blob && await talkLeaveCheck(typed)) return;
   TALK.busy = true; $('#talk-mic').disabled = true; talkState(`${talkWho()} सोच रही है…`, `${talkWho()} is thinking…`);
@@ -4435,7 +4448,8 @@ async function talkSend(blob, typed) {
     if (TALK.leaveAsk && j.heard && !j.urgent && await talkLeaveCheck(j.heard)) return;
     TALK.leaveAsk = false;
     // who answered: Sakhi (free, or after Sneha's share of the day) or Sneha
-    TALK.persona = j.handover ? 'sneha' : (j.persona || (isFreeUser() || window.__FOUNDER_SAKHI ? 'sakhi' : 'sneha')); TALK.personaDay = istDay(new Date()); sakhiFace(TALK.persona === 'sakhi');
+    TALK.persona = TALK.wantSakhi === istDay(new Date()) && !j.urgent && !j.handover ? 'sakhi' : j.handover ? 'sneha' : (j.persona || (isFreeUser() || window.__FOUNDER_SAKHI ? 'sakhi' : 'sneha'));
+    if (j.urgent && !isFreeUser()) TALK.wantSakhi = null; TALK.personaDay = istDay(new Date()); sakhiFace(TALK.persona === 'sakhi');
     if (j.heard) { talkLog('u', j.heard); TALK.history.push({ r: 'u', t: j.heard }); }
     talkLog('s' + (j.urgent ? ' urgent' : ''), j.reply); TALK.history.push({ r: 's', t: j.reply + (j.play ? ` (गाना चलाया: ${j.play})` : '') + (j.seen ? ` [[देखा: ${j.seen}]]` : '') }); TALK.history = TALK.history.slice(-10);
     talkState(j.urgent ? (isFreeUser() ? '108 पर फ़ोन लगाइए 🚨' : 'घर वालों को ख़बर दी जा रही है 🚨') : `${talkWho()} बोल रही है… (रोकने के लिए ⏹ दबाएँ)`, j.urgent ? (isFreeUser() ? 'Call 108 now 🚨' : 'The family is being told now 🚨') : `${talkWho()} is speaking… (tap ⏹ to stop)`);
@@ -5028,6 +5042,7 @@ function noVoiceNote() {
 }
 function phoneSpeak(text, lang) {
   lang = lang || TALK.lang || 'hi-IN';
+  try { if (TALK.audio) TALK.audio.pause(); } catch (e) {}
   if (NATIVE && SN && typeof SN.ttsSpeak === 'function') return SN.ttsSpeak({ text: String(text || ''), lang, voice: store.get('gs_pvoice') || '' }).catch(() => {});
   return new Promise((done) => {
     try {
@@ -5107,8 +5122,8 @@ function talkSwitchShow() {
 }
 $('#talk-switch').addEventListener('click', async () => {
   if (TALK.busy) return;
-  try { talkBargeStop(); } catch (e) {}
-  if (TALK.persona === 'sakhi') { TALK.persona = 'sneha'; TALK.wantSakhi = null; sakhiFace(false); talkSwitchShow(); talkState('बटन दबाकर स्नेहा से बोलिए', 'Press the button and talk to Sneha'); ulog('tap', 'switch-sneha'); return; }
+  try { talkBargeStop(); voicesHush(); } catch (e) {}
+  if (TALK.persona === 'sakhi') { ulog('tap', 'switch-sneha'); TALK.busy = true; try { await sakhiHandBack(); } finally { TALK.busy = false; } return; }
   TALK.persona = 'sakhi'; TALK.wantSakhi = istDay(new Date()); sakhiFace(true); talkSwitchShow(); ulog('tap', 'switch-sakhi');
   const hi = 'नमस्ते! मैं सखी हूँ, स्नेहा की सहेली। बताइए, क्या बात करें?';
   talkLog('s', hi); TALK.history.push({ r: 's', t: hi });
