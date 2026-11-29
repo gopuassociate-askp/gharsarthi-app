@@ -4992,7 +4992,7 @@ async function codeLogin(raw, who, err, btn) {
     if (!j.ok) { err.textContent = T('यह कोड नहीं मिला। सही कोड देखकर फिर डालिए।', 'This code was not found. Check it and try again.'); return; }
     const elder = who === 'elder';
     store.set('gs_code', c); store.set('gs_role', elder ? 'elder' : 'family'); try { localStorage.removeItem('gs_last'); } catch (e) {}
-    if (store.get('gs_user')) meCall({ action: 'link', code: c }).catch(() => {});   // Sakhi's memories go along (only if it is theirs)
+    if (store.get('gs_user')) meCall({ action: 'link', code: c, role: elder ? 'elder' : 'family' }).catch(() => {});   // remembered on their account for the next sign-in; Sakhi's memories go along (only if it is theirs)
     ulog('step', 'code-login', null, elder ? 'elder' : 'family');
     show(elder ? 'elder' : 'home');
   } catch (e) { err.textContent = T('इंटरनेट नहीं; फिर कोशिश कीजिए।', 'Offline; please try again.'); }
