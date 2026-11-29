@@ -4532,7 +4532,9 @@ async function wakeStatus(view) {
   if (!line) { line = document.createElement('p'); line.className = 'wake-line muted'; line.style.cssText = 'text-align:center;font-size:14px;margin:6px 0'; const head = host.querySelector('.sn-head, .hero, .card'); if (head) head.after(line); else host.prepend(line); }
   const st = w.state === 'listening' ? T('🎤 "स्नेहा" या "सखी" बोलकर बुलाइए – सुन रही है', '🎤 Say “Sneha” or “Sakhi” – listening') : w.state === 'loading' ? T('🎤 बुलाने की सुविधा तैयार हो रही है (40 MB)…', '🎤 Getting ready (40 MB)…') : w.always ? T('🎤 अभी नहीं सुन रही (फ़ोन ने रोका?) – ऐप एक बार बंद करके खोलिए', '🎤 Not listening (stopped by the phone?) – reopen the app') : T('🎤 चार्ज होते समय सुनती है', '🎤 Listens while charging');
   const heard = w.heard && Date.now() - (w.heard_at || 0) < 60000 ? ' · ' + T('फ़ोन ने सुना: ', 'heard: ') + '"' + esc(w.heard) + '"' : '';
-  line.innerHTML = st + heard;
+  let fs = true; try { fs = (await SN.info()).fullScreen !== false; } catch (e) {}
+  line.innerHTML = st + heard + (fs ? '' : `<br><button type="button" class="linkbtn wake-fs" style="color:#b91c1c;font-weight:700">⚠ ${T('लॉक फ़ोन की स्क्रीन जगाने की अनुमति नहीं – यहाँ दबाकर "पूरी स्क्रीन सूचना" चालू करें', 'The locked screen cannot light up – tap here and allow full-screen notifications')}</button>`);
+  const b = line.querySelector('.wake-fs'); if (b) b.onclick = () => SN.openCallSettings().catch(() => {});
 }
 setInterval(() => { for (const v of ['#v-elder', '#v-free', '#v-home']) if (!$(v).classList.contains('hidden')) { wakeStatus(v); wakeOffer(v); } }, 2000);
 async function wakeTurn(m) {
