@@ -15,7 +15,10 @@
   body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
   header { background: linear-gradient(90deg, #c2410c, #f59e0b); color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 2; }
   header h1 { font-size: 19px; margin: 0; flex: 1; }
-  header button { background: rgba(255,255,255,.2); color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 10px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  header button { background: rgba(255,255,255,.2); color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 10px; padding: 6px 12px; font: inherit; cursor: pointer; transition: transform .1s, background .2s; }
+  header button:active { transform: scale(.94); background: rgba(255,255,255,.45); }
+  header button:disabled { opacity: .7; cursor: wait; }
+  .admin-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #431407; color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 9; font-size: 15px; }
   main { max-width: 1100px; margin: 0 auto; padding: 16px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
   h2 { font-size: 18px; margin: 0 0 10px; }
@@ -431,10 +434,17 @@ $('#login-go').addEventListener('click', () => {
   $('#key').value = ''; load();
 });
 $('#key').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#login-go').click(); });
-$('#logout').addEventListener('click', logout);
+$('#logout').addEventListener('click', () => { if (!confirm('Log out of the admin panel on this device?')) return; logout(); adminToast('Logged out ✓'); });
+function adminToast(t) { const d = document.createElement('div'); d.className = 'admin-toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2200); }
 // installable as an app (phone: ⋮ → Install app / Add to Home screen; laptop: the install icon in the address bar)
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-$('#refresh').addEventListener('click', load);
+$('#refresh').addEventListener('click', async () => {
+  const b = $('#refresh'); b.disabled = true; b.textContent = '⏳ Refreshing…';
+  await load();
+  b.disabled = false; b.textContent = 'Refresh';
+  const tab = document.querySelector('.tabs button.on'); if (tab && tab.dataset.tab !== 'ops') tab.click();   // the open tab gets fresh numbers too
+  if (!$('#v-main').classList.contains('hidden')) adminToast('Refreshed ✓ ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }));
+});
 setInterval(() => { if (KEY && !document.hidden) load(); }, 60000);
 if (KEY) load();
 </script>
