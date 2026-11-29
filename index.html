@@ -1338,7 +1338,7 @@ div.talk-sakhi.speaking { box-shadow: 0 0 0 10px rgba(20, 184, 166, .25), 0 0 0 
       <p id="talk-state" class="talk-state hidden"><span data-en="Press the button and speak">बटन दबाकर बोलिए</span></p>
       <button class="talk-mic" id="talk-mic" type="button" aria-label="बोलें / Speak"><svg class="ico big" aria-hidden="true"><use href="#i-mic"/></svg></button>
       <div id="wake-box" class="card hidden" style="margin:10px 0;text-align:left;box-shadow:none;border:2px solid #fed7aa">
-        <p style="margin:0 0 6px"><b><span data-en="Call Sneha without touching: just say “स्नेहा”">हाथ लगाए बिना: बस "स्नेहा" बोलिए</span></b></p>
+        <p style="margin:0 0 6px"><b><span data-en="Call without touching: just say “स्नेहा” or “सखी”">हाथ लगाए बिना: बस "स्नेहा" या "सखी" बोलिए</span></b></p>
         <p class="muted" style="font-size:14px;margin:0 0 8px"><span data-en="The phone itself listens only for her name; nothing is sent anywhere until she opens. A notice stays on the phone while it is on. Best while the phone is charging (it uses some battery). The first time it downloads about 40 MB.">फ़ोन ख़ुद सिर्फ़ उनका नाम सुनता है; स्नेहा के खुलने तक कुछ भी कहीं नहीं जाता। चालू रहने तक फ़ोन पर सूचना दिखेगी। फ़ोन चार्ज होते समय सबसे अच्छा (थोड़ी बैटरी लगती है)। पहली बार लगभग 40 MB डाउनलोड होगा।</span></p>
         <div style="display:flex;flex-direction:column;gap:8px"><button class="btn primary" type="button" data-wake="charging"><span data-en="On – while charging">चालू – चार्ज होते समय</span></button>
           <button class="btn secondary" type="button" data-wake="always"><span data-en="On – always">चालू – हमेशा</span></button>
@@ -3753,6 +3753,7 @@ async function loadElder() {
     const j = await (await fetch(API.status + '?code=' + encodeURIComponent(store.get('gs_code')))).json();
     if (!j.ok) { $('#e-name').textContent = '—'; return; }
     ELDER = j; $('#e-name').textContent = j.family.address_as || j.family.elder_name; talkLangFrom(j.family.language);
+    if (j.family.address_as) store.set('gs_addr', j.family.address_as); try { wakeOffer('#v-elder'); } catch (e) {}
     const songs = (j.messages || []).filter((m) => m.direction === 'to_elder' && m.category === 'song' && Date.now() - Date.parse(m.created_at) < 3 * 864e5);
     const box = $('#e-new');
     if (songs.length) {
@@ -4392,7 +4393,7 @@ async function talkSend(blob, typed) {
   const b64 = blob ? await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(blob); }) : '';
   try {
     const j = await (await fetch(API.talk, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ wx: TALK_WX || undefined, loc: TALK_LOC || undefined, wx_here: TALK_LOC && TALK_LOC.at === 'other_city' ? TALK_WX_HERE || undefined : undefined, likes: likesForSneha(), intro: store.get('gs_intro') !== 'off', ctx: TALK.ctx || undefined, code: store.get('gs_code') || undefined, key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), voice: isFreeUser() ? 'phone' : undefined, lang: isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined, audio: b64, mime: blob ? blob.type : '', text: typed || undefined, history: TALK.history, mood: TALK.mood, cam: !!TALK.cam, cam_first: !!TALK.cam && !TALK.camSent, image: talkStill(), photo_ok: store.get('gs_photo_ok') === 'yes', who: whoNow }) })).json();
+      body: JSON.stringify({ wx: TALK_WX || undefined, loc: TALK_LOC || undefined, wx_here: TALK_LOC && TALK_LOC.at === 'other_city' ? TALK_WX_HERE || undefined : undefined, likes: likesForSneha(), intro: store.get('gs_intro') !== 'off', ctx: TALK.ctx || undefined, code: store.get('gs_code') || undefined, key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), voice: isFreeUser() ? 'phone' : undefined, persona: TALK.wantSakhi === istDay(new Date()) && TALK.persona === 'sakhi' ? 'sakhi' : undefined, lang: isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined, audio: b64, mime: blob ? blob.type : '', text: typed || undefined, history: TALK.history, mood: TALK.mood, cam: !!TALK.cam, cam_first: !!TALK.cam && !TALK.camSent, image: talkStill(), photo_ok: store.get('gs_photo_ok') === 'yes', who: whoNow }) })).json();
     if (TALK.cam) TALK.camSent = true;
     if (!j.ok) {
       talkState(j.why === 'limit' ? 'आज बहुत बात हो गई, थोड़ी देर बाद फिर बात करेंगे 💛' : 'माफ़ कीजिए, अभी बात नहीं हो पाई। फिर कोशिश करें।',
@@ -4449,20 +4450,62 @@ $('#talk-report').addEventListener('click', async () => {
 });
 // hands-free "स्नेहा" (the Android app only)
 async function wakeShow() {
-  const can = NATIVE && SN && SN.wakeState && store.get('gs_role') === 'elder';
+  const can = wakeCan();
   $('#talk-wake').classList.toggle('hidden', !can); $('#talk-wake-dot').classList.toggle('hidden', !can);
   if (!can) return;
   let w = { on: false }; try { w = await SN.wakeState(); } catch (e) {}
-  $('#talk-wake').textContent = w.on ? T(`🎤 "स्नेहा" बोलकर बुलाना: चालू${w.always ? ' (हमेशा)' : ' (चार्ज होते समय)'}${w.state === 'loading' ? ' – तैयार हो रही है' : ''} (बदलें)`, `🎤 Say “Sneha” to call her: on${w.always ? ' (always)' : ' (while charging)'} (change)`)
-    : T('🎤 "स्नेहा" बोलकर बुलाना: बंद (बदलें)', '🎤 Say “Sneha” to call her: off (change)');
+  $('#talk-wake').textContent = w.on ? T(`🎤 "स्नेहा" या "सखी" बोलकर बुलाना: चालू${w.always ? ' (हमेशा)' : ' (चार्ज होते समय)'}${w.state === 'loading' ? ' – तैयार हो रही है' : ''} (बदलें)`, `🎤 Say “Sneha” or “Sakhi” to call: on${w.always ? ' (always)' : ' (while charging)'} (change)`)
+    : T('🎤 "स्नेहा" या "सखी" बोलकर बुलाना: बंद (बदलें)', '🎤 Say “Sneha” or “Sakhi” to call: off (change)');
 }
 $('#talk-wake').addEventListener('click', () => { const b = $('#wake-box'); b.classList.toggle('hidden'); if (!b.classList.contains('hidden')) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 document.querySelectorAll('[data-wake]').forEach((b) => b.addEventListener('click', async () => {
   const m = b.dataset.wake;
-  try { await SN.wakeSet({ on: m !== 'off', always: m === 'always' }); } catch (e) {}
-  $('#wake-box').classList.add('hidden'); toast(m === 'off' ? T('ठीक है, बंद कर दिया', 'Turned off') : T('ठीक है! अब "स्नेहा" बोलकर बुलाइए', 'Done! Now just say “Sneha”'), 3000);
+  await wakeTurn(m);
+  $('#wake-box').classList.add('hidden');
   setTimeout(wakeShow, 800);
 }));
+// ---- call by name: "स्नेहा" or "सखी" lights up even a locked phone (WakeService, on the phone itself) ----
+const wakeCan = () => !!(NATIVE && SN && SN.wakeState && (store.get('gs_role') === 'elder' || isFreeUser()));
+async function wakeTurn(m) {
+  if (m !== 'off') { try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((t) => t.stop()); } catch (e) { toast(T('पहले माइक की अनुमति दीजिए', 'Please allow the microphone first'), 3500); return false; } }
+  try { await SN.wakeSet({ on: m !== 'off', always: m === 'always' }); } catch (e) {}
+  store.set('gs_wake_ask', 'done'); ulog('tap', 'wake-' + m);
+  toast(m === 'off' ? T('ठीक है, बंद कर दिया', 'Turned off') : T('ठीक है! अब बस "स्नेहा" या "सखी" बोलिए – फ़ोन लॉक हो तब भी', 'Done! Just say “Sneha” or “Sakhi” – even when the phone is locked'), 4000);
+  return true;
+}
+// once, on the home screen: offer it (the microphone stays on only with their own "हाँ"; Google Play's rule too)
+async function wakeOffer(view) {
+  if (!wakeCan() || store.get('gs_wake_ask')) return;
+  let w = { on: false }; try { w = await SN.wakeState(); } catch (e) {}
+  const host = $(view); if (w.on || !host || host.querySelector('.wake-offer')) return;
+  const free = isFreeUser();
+  const c = document.createElement('div'); c.className = 'card wake-offer';
+  c.innerHTML = `<p style="margin:0 0 6px;font-size:19px"><b>🎤 ${free ? T('बस "सखी" बोलिए – फ़ोन लॉक हो तब भी', 'Just say “Sakhi” – even when the phone is locked') : T('बस "स्नेहा" या "सखी" बोलिए – फ़ोन लॉक हो तब भी', 'Just say “Sneha” or “Sakhi” – even when locked')}</b></p>
+    <p class="muted" style="margin:0 0 10px;font-size:15px">${T('स्क्रीन जल उठेगी और वह कहेगी "हाँ जी, क्या हुआ? कुछ चाहिए? मैं यहीं हूँ"। फ़ोन ख़ुद, बिना इंटरनेट, सिर्फ़ नाम सुनता है; कुछ भी कहीं नहीं जाता। चालू रहते फ़ोन पर एक सूचना दिखती है। थोड़ी बैटरी लगती है। पहली बार लगभग 40 MB डाउनलोड होता है।', 'The screen lights up and she says “Yes, what happened? Need anything? I am right here.” The phone itself listens only for the name, offline; nothing is sent anywhere. A notice shows while it is on. It uses some battery; the first time it downloads about 40 MB.')}</p>
+    <div style="display:flex;flex-direction:column;gap:8px"><button class="btn primary" type="button" data-wo="always">${T('हाँ, चालू करें', 'Yes, turn it on')}</button>
+    <button class="btn secondary" type="button" data-wo="charging">${T('सिर्फ़ चार्ज होते समय', 'Only while charging')}</button>
+    <button class="linkbtn" type="button" data-wo="later">${T('अभी नहीं', 'Not now')}</button></div>`;
+  const head = host.querySelector('.sn-head, .card'); if (head) head.after(c); else host.prepend(c);
+  c.querySelectorAll('[data-wo]').forEach((b) => b.onclick = async () => {
+    if (b.dataset.wo === 'later') { store.set('gs_wake_ask', 'later'); ulog('tap', 'wake-later'); c.remove(); return; }
+    if (await wakeTurn(b.dataset.wo)) { c.remove(); try { const i = await SN.info(); if (!i.fullScreen) { toast(T('एक बार अनुमति दीजिए: "पूरी स्क्रीन सूचना" चालू करें', 'One permission: allow full-screen notifications'), 5000); setTimeout(() => SN.openCallSettings().catch(() => {}), 1500); } } catch (e) {} }
+  });
+}
+// woken by name: the one called greets them by how she addresses them, then listens
+async function wakeGreet(who) {
+  const sakhi = who === 'sakhi' || isFreeUser();
+  if (sakhi && !isFreeUser()) { TALK.persona = 'sakhi'; TALK.wantSakhi = istDay(new Date()); }
+  if (!sakhi) TALK.persona = 'sneha';
+  try { sakhiFace(sakhi); } catch (e) {}
+  const addr = isFreeUser() ? ((store.get('gs_uname') || '').split(' ')[0] ? (store.get('gs_uname') || '').split(' ')[0] + ' जी' : 'जी') : (store.get('gs_addr') || 'जी');
+  const text = `हाँ ${addr}, क्या हुआ? कुछ चाहिए? मैं यहीं हूँ।`;
+  talkLog('s', text); TALK.history.push({ r: 's', t: text });
+  try {
+    if (sakhi) await Promise.race([phoneSpeak(text, TALK.lang), new Promise((ok) => setTimeout(ok, 6000))]);
+    else { const j = await fetch(API.talk, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code: store.get('gs_code'), speak: text }) }).then((r) => r.json()); await talkSpeak(j && j.audio ? j.audio : '', 'audio/mpeg', text); }
+  } catch (e) {}
+  try { if (TALK.open) talkListen(); } catch (e) {}
+}
 const LOC_ASK_HTML = $('#loc-ask').innerHTML;
 $('#talk-loc').addEventListener('click', () => {
   if (store.get('gs_loc') === 'yes') { if (window.confirm(T('स्नेहा को घर पर या बाहर बताना बंद करें?', 'Stop telling Sneha whether you are home or out?'))) { store.set('gs_loc', 'no'); store.del('gs_home_ll'); TALK_LOC = null; locAskShow(); } }
@@ -4639,15 +4682,16 @@ if (/^M[A-Za-z0-9]{10}$/.test(params.get('ref') || '')) store.set('gs_ref', para
 if (params.get('code')) { store.set('gs_code', params.get('code').toUpperCase()); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
 // ?elder=CODE: the link the family sends to the elder's own phone
 if (/^GS-[A-Z0-9]{8}$/.test(String(params.get('elder') || '').toUpperCase())) { store.set('gs_code', params.get('elder').toUpperCase()); store.set('gs_role', 'elder'); history.replaceState(null, '', location.pathname); }
-if (params.get('wake') === '1' && store.get('gs_code')) {
+if (params.get('wake') === '1' && (store.get('gs_code') || store.get('gs_user'))) {
   try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
-  setTimeout(() => { try { if (TALK.open) talkListen(); } catch (e) {} }, 1800);
-  ulog('tap', 'wake-word');
+  const wakeWho = params.get('who') === 'sakhi' ? 'sakhi' : 'sneha';
+  setTimeout(() => { try { wakeGreet(wakeWho); } catch (e) {} }, 1500);
+  ulog('tap', 'wake-word-' + wakeWho);
 }
 show(params.get('ack') ? 'seen' : params.get('join') ? 'join' : params.get('health') && (store.get('gs_code') || store.get('gs_member')) ? 'health' : params.get('trip') && (store.get('gs_code') || store.get('gs_member')) ? 'trip' : params.get('chat') && (store.get('gs_code') || store.get('gs_member')) ? 'chat'
   : store.get('gs_code') ? (location.hash === '#talk' || params.get('talk') === '1' ? 'talk' : store.get('gs_role') === 'elder' ? 'elder' : 'home')
   : store.get('gs_member') ? 'care'
-  : store.get('gs_user') ? 'free'
+  : store.get('gs_user') ? (params.get('wake') === '1' ? 'talk' : 'free')
   : params.get('view') === 'signup' ? 'signup' : NATIVE ? 'start' : 'role');
 // ---- Sign in with the mobile number: Google (Firebase) sends the OTP by SMS; our server checks Google's proof
 // and finds the family whose own or elder's mobile it is. New numbers go on to sign up, already verified.
@@ -5018,6 +5062,7 @@ function freeTiles(likes) {
 async function freeOpen() {
   $('#f-date').textContent = new Date().toLocaleDateString(LANG === 'en' ? 'en-IN' : 'hi-IN', { weekday: 'long', day: 'numeric', month: 'long' });
   const name = store.get('gs_uname') || '';
+  try { wakeOffer('#v-free'); } catch (e) {}
   $('#f-name').textContent = name ? ', ' + name.split(' ')[0] + ' ' + T('जी', '') : '';
   freeTiles(String(store.get('gs_ulikes') || '').split(',').filter(Boolean));
   try {
