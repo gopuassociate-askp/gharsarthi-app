@@ -1371,7 +1371,7 @@ div.talk-sakhi.speaking { box-shadow: 0 0 0 10px rgba(20, 184, 166, .25), 0 0 0 
       <button type="button" class="linkbtn" id="talk-cc" style="font-size:14px"></button>
       <button type="button" class="linkbtn" id="talk-report" style="font-size:14px">🚩 <span data-en="Sneha's reply felt wrong? Tell us">स्नेहा का जवाब ठीक नहीं लगा? बताइए</span></button>
       <div id="talk-log" class="talk-log hidden"></div>
-      <p class="muted" style="font-size:14px"><span data-en="Nothing is recorded or saved. With the camera on, Sneha sees a small picture only to understand your mood.">कुछ भी रिकॉर्ड या सेव नहीं होता। कैमरा चालू हो तो स्नेहा सिर्फ़ आपका मन समझने के लिए एक छोटी तस्वीर देखती है।</span>
+      <p class="muted" style="font-size:14px"><span data-en="Nothing is recorded or saved. With the camera on, she sees a small picture only to understand your mood.">कुछ भी रिकॉर्ड या सेव नहीं होता। कैमरा चालू हो तो वह सिर्फ़ आपका मन समझने के लिए एक छोटी तस्वीर देखती है।</span>
         <br><button type="button" class="linkbtn" id="talk-photo"></button> · <button type="button" class="linkbtn" id="talk-loc"></button> · <button type="button" class="linkbtn hidden" id="talk-wake"></button><span id="talk-wake-dot" class="hidden"> · </span><a href="privacy.html" target="_blank" rel="noopener"><span data-en="Privacy">गोपनीयता</span></a></p>
     </div>
   </section>
@@ -4401,7 +4401,7 @@ async function talkSend(blob, typed) {
       return;
     }
     // who answered: Sakhi (free, or after Sneha's share of the day) or Sneha
-    TALK.persona = j.handover ? 'sneha' : (j.persona || 'sneha'); TALK.personaDay = istDay(new Date()); sakhiFace(TALK.persona === 'sakhi');
+    TALK.persona = j.handover ? 'sneha' : (j.persona || (isFreeUser() || window.__FOUNDER_SAKHI ? 'sakhi' : 'sneha')); TALK.personaDay = istDay(new Date()); sakhiFace(TALK.persona === 'sakhi');
     if (j.heard) { talkLog('u', j.heard); TALK.history.push({ r: 'u', t: j.heard }); }
     talkLog('s' + (j.urgent ? ' urgent' : ''), j.reply); TALK.history.push({ r: 's', t: j.reply + (j.play ? ` (गाना चलाया: ${j.play})` : '') + (j.seen ? ` [[देखा: ${j.seen}]]` : '') }); TALK.history = TALK.history.slice(-10);
     talkState(j.urgent ? (isFreeUser() ? '108 पर फ़ोन लगाइए 🚨' : 'घर वालों को ख़बर दी जा रही है 🚨') : `${talkWho()} बोल रही है… (रोकने के लिए ⏹ दबाएँ)`, j.urgent ? (isFreeUser() ? 'Call 108 now 🚨' : 'The family is being told now 🚨') : `${talkWho()} is speaking… (tap ⏹ to stop)`);
@@ -4688,7 +4688,12 @@ if (params.get('wake') === '1' && (store.get('gs_code') || store.get('gs_user'))
   setTimeout(() => { try { wakeGreet(wakeWho); } catch (e) {} }, 1500);
   ulog('tap', 'wake-word-' + wakeWho);
 }
-show(params.get('ack') ? 'seen' : params.get('join') ? 'join' : params.get('health') && (store.get('gs_code') || store.get('gs_member')) ? 'health' : params.get('trip') && (store.get('gs_code') || store.get('gs_member')) ? 'trip' : params.get('chat') && (store.get('gs_code') || store.get('gs_member')) ? 'chat'
+// the admin panel's "App screens" previews: each new screen on its own (nothing is saved; preview mode keeps it in memory)
+const PV_SCREEN = window.__PREVIEW && params.get('pv');
+if (PV_SCREEN === 'free' || PV_SCREEN === 'intro') { store.set('gs_user', 'preview'); store.set('gs_uname', 'राम'); store.set('gs_role', 'free'); store.set('gs_wake_ask', 'done'); }
+if (params.get('demo') === '1' && store.get('gs_code') === DEMO_CODE) store.set('gs_role', params.get('pv') === 'elder' ? 'elder' : 'family');
+if (PV_SCREEN === 'intro') setTimeout(() => { try { introOpen(); } catch (e) {} }, 600);
+show(PV_SCREEN === 'start' ? 'start' : PV_SCREEN === 'buy' ? 'buy' : params.get('ack') ? 'seen' : params.get('join') ? 'join' : params.get('health') && (store.get('gs_code') || store.get('gs_member')) ? 'health' : params.get('trip') && (store.get('gs_code') || store.get('gs_member')) ? 'trip' : params.get('chat') && (store.get('gs_code') || store.get('gs_member')) ? 'chat'
   : store.get('gs_code') ? (location.hash === '#talk' || params.get('talk') === '1' ? 'talk' : store.get('gs_role') === 'elder' ? 'elder' : 'home')
   : store.get('gs_member') ? 'care'
   : store.get('gs_user') ? (params.get('wake') === '1' ? 'talk' : 'free')
@@ -5019,17 +5024,22 @@ setInterval(() => {
   if (t >= skStopAt && t < skStopAt + 0.5) { v.pause(); try { v.currentTime = skStopAt; } catch (e) {} skStopAt = null; }
 }, 40);
 const talkOpenBefore = talkOpen;
-talkOpen = async function () {
+// who is on this talk screen (also when it was opened straight from a link, before this part of the page had loaded)
+function talkPersonaInit() {
   if (isFreeUser() || window.__FOUNDER_SAKHI) { TALK.persona = 'sakhi'; if (isFreeUser()) TALK.lang = ULANG[store.get('gs_ulang') || 'hi'] || 'hi-IN'; }
   // a phone with a family code always opens with Sneha; only the server decides when Sakhi takes over for the day
   else { TALK.persona = 'sneha'; TALK.personaDay = istDay(new Date()); }
   sakhiFace(sakhiNow());
   // who uses this phone and whom they can call on the app – so Sneha and Sakhi guide correctly
   TALK.ctx = { role: window.__FOUNDER_SAKHI || store.get('gs_code') === 'GS-FOUNDER' ? 'founder' : isFreeUser() ? 'free' : store.get('gs_role') === 'elder' ? 'elder' : 'family', people: isFreeUser() ? 0 : undefined, names: [] };
+}
+talkOpen = async function () {
+  talkPersonaInit();
   if (!isFreeUser()) vcCall({ action: 'parties' }).then((r) => { const ps = (r && r.parties) || []; TALK.ctx.people = ps.length; TALK.ctx.names = ps.slice(0, 5).map((p) => p.name + (p.relation ? ' (' + p.relation + ')' : '')); }).catch(() => {});
   await talkOpenBefore();
   if (sakhiNow()) { talkState('बटन दबाकर सखी से बोलिए', 'Press the button and talk to Sakhi'); noVoiceNote(); }
 };
+if (!$('#v-talk').classList.contains('hidden')) { talkPersonaInit(); if (sakhiNow()) talkState('बटन दबाकर सखी से बोलिए', 'Press the button and talk to Sakhi'); }
 // native ears: one sentence, then the same send as everywhere
 async function talkListenNative(auto) {
   try {
