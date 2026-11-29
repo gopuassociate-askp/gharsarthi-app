@@ -267,6 +267,8 @@
   .ring-check > summary { cursor: pointer; padding: 6px 0; font-size: 17px; } .ring-check p { margin: 6px 0; } .ring-check .btn { margin: 6px 0; }
   .radio-list { display: flex; flex-direction: column; padding: 0 8px 8px; }   /* no inner scroll box: on phones its rows were squeezed on top of each other */
   .radio-list > * { flex-shrink: 0; }
+  .talk-switch { display: block; margin: 8px auto 0; border: 2px solid #99f6e4; background: #f0fdfa; color: #0f766e; border-radius: 999px; padding: 8px 18px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .talk-switch.to-sneha { border-color: #fed7aa; background: #fff7ed; color: #9a3412; }
   .tile.sos { background: #dc2626; color: #fff; grid-column: 1 / -1; min-height: 90px; }
   .door { display: block; width: 100%; border: 0; border-radius: 24px; padding: 22px 16px; margin: 12px 0; font: inherit; font-size: 21px; font-weight: 800; text-align: left; cursor: pointer; }
   .door small { display: block; font-size: 15px; font-weight: 500; margin-top: 4px; opacity: .85; }
@@ -1335,6 +1337,7 @@ div.talk-sakhi.speaking { box-shadow: 0 0 0 10px rgba(20, 184, 166, .25), 0 0 0 
         <video id="talk-self" class="hidden" playsinline muted></video>
         <span class="talk-ai">स्नेहा – आपकी AI सहायिका</span><span id="talk-cam-on" class="talk-cam hidden">● कैमरा चालू</span><span id="talk-mood" class="talk-mood hidden"></span>
         <div id="face-notes" class="face-notes hidden" aria-hidden="true"><span>♪</span><span>♫</span><span>♩</span><span>♬</span><span>♪</span><p>🎵 गाना ढूँढ रही हूँ…</p></div></div>
+      <button type="button" id="talk-switch" class="talk-switch hidden"></button>
       <div id="talk-sym" class="talk-sym idle" aria-live="polite"><span class="sym"><svg class="ico" aria-hidden="true"><use href="#i-pointer"/></svg></span><span class="lbl">बटन दबाइए</span></div>
       <p id="talk-state" class="talk-state hidden"><span data-en="Press the button and speak">बटन दबाकर बोलिए</span></p>
       <button class="talk-mic" id="talk-mic" type="button" aria-label="बोलें / Speak"><svg class="ico big" aria-hidden="true"><use href="#i-mic"/></svg></button>
@@ -5043,6 +5046,7 @@ const nativeEars = () => !!(NATIVE && SN && typeof SN.sttListen === 'function');
 const sakhiNow = () => TALK.persona === 'sakhi' || isFreeUser();
 const talkWho = () => (sakhiNow() ? T('सखी', 'Sakhi') : T('स्नेहा', 'Sneha'));
 function sakhiFace(on) {
+  setTimeout(() => { try { talkSwitchShow(); } catch (e) {} }, 0);
   const box = $('#v-talk .talk-face'); if (!box) return;
   let face = $('#talk-sakhi');
   if (!face) {
@@ -5081,7 +5085,7 @@ const talkOpenBefore = talkOpen;
 function talkPersonaInit() {
   if (isFreeUser() || window.__FOUNDER_SAKHI) { TALK.persona = 'sakhi'; if (isFreeUser()) TALK.lang = ULANG[store.get('gs_ulang') || 'hi'] || 'hi-IN'; }
   // a phone with a family code always opens with Sneha; only the server decides when Sakhi takes over for the day
-  else { TALK.persona = 'sneha'; TALK.personaDay = istDay(new Date()); }
+  else { TALK.persona = 'sneha'; TALK.personaDay = istDay(new Date()); TALK.wantSakhi = null; }   // every new talk starts with Sneha
   sakhiFace(sakhiNow());
   // who uses this phone and whom they can call on the app – so Sneha and Sakhi guide correctly
   TALK.ctx = { role: window.__FOUNDER_SAKHI || store.get('gs_code') === 'GS-FOUNDER' ? 'founder' : isFreeUser() ? 'free' : store.get('gs_role') === 'elder' ? 'elder' : 'family', people: isFreeUser() ? 0 : undefined, names: [] };
@@ -5092,6 +5096,25 @@ talkOpen = async function () {
   await talkOpenBefore();
   if (sakhiNow()) { talkState('बटन दबाकर सखी से बोलिए', 'Press the button and talk to Sakhi'); noVoiceNote(); }
 };
+// a paying family's phone: Sneha by default, and a small button to talk with Sakhi; back to Sneha with one tap, and always when the talk ends
+function talkSwitchShow() {
+  const b = $('#talk-switch'); if (!b) return;
+  const can = !!store.get('gs_code') && !isFreeUser() && !window.__FOUNDER_SAKHI && store.get('gs_code') !== 'GS-FOUNDER';
+  b.classList.toggle('hidden', !can); if (!can) return;
+  const sakhi = TALK.persona === 'sakhi';
+  b.classList.toggle('to-sneha', sakhi);
+  b.textContent = sakhi ? T('🌸 स्नेहा के पास लौटें', '🌸 Back to Sneha') : T('💛 सखी से बात करें', '💛 Talk to Sakhi');
+}
+$('#talk-switch').addEventListener('click', async () => {
+  if (TALK.busy) return;
+  try { talkBargeStop(); } catch (e) {}
+  if (TALK.persona === 'sakhi') { TALK.persona = 'sneha'; TALK.wantSakhi = null; sakhiFace(false); talkSwitchShow(); talkState('बटन दबाकर स्नेहा से बोलिए', 'Press the button and talk to Sneha'); ulog('tap', 'switch-sneha'); return; }
+  TALK.persona = 'sakhi'; TALK.wantSakhi = istDay(new Date()); sakhiFace(true); talkSwitchShow(); ulog('tap', 'switch-sakhi');
+  const hi = 'नमस्ते! मैं सखी हूँ, स्नेहा की सहेली। बताइए, क्या बात करें?';
+  talkLog('s', hi); TALK.history.push({ r: 's', t: hi });
+  try { await Promise.race([phoneSpeak(hi, TALK.lang), new Promise((ok) => setTimeout(ok, 6000))]); } catch (e) {}
+  if (TALK.open) talkListen({ auto: 0 });
+});
 if (!$('#v-talk').classList.contains('hidden')) { talkPersonaInit(); if (sakhiNow()) talkState('बटन दबाकर सखी से बोलिए', 'Press the button and talk to Sakhi'); }
 // native ears: one sentence, then the same send as everywhere
 async function talkListenNative(auto) {
