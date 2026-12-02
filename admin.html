@@ -60,9 +60,10 @@
   .form-grid .wide { grid-column: 1 / -1; }
   .money { text-align: right; white-space: nowrap; }
 </style>
+<script>window.__WEB = 'v142';</script>
 </head>
 <body>
-<header><h1>SadaSneha · Admin</h1><span id="when" class="muted" style="color:#fff7"></span><button id="refresh" class="hidden">Refresh</button><button id="logout" class="hidden">Log out</button></header>
+<header><h1>SadaSneha · Admin</h1><span id="when" class="muted" style="color:#fff7"></span><button id="adm-upd" title="Get the newest version of the admin panel">⬆ Update</button><button id="refresh" class="hidden">Refresh</button><button id="logout" class="hidden">Log out</button></header>
 <main>
   <section id="v-login" class="card login">
     <h2>Founder login</h2>
@@ -451,6 +452,26 @@ $('#refresh').addEventListener('click', async () => {
 });
 setInterval(() => { if (KEY && !document.hidden) load(); }, 60000);
 if (KEY) load();
+
+// ---- updates: a new version of the admin panel (or of the Android app) is offered by itself; "⬆ Update" any time ----
+async function admVersion() { try { return await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json(); } catch (e) { return null; } }
+async function admUpdate(force) {
+  const b = $('#adm-upd'); b.disabled = true; b.textContent = '⏳ Checking…';
+  const v = await admVersion();
+  if (v && (force || (window.__WEB && v.web !== window.__WEB))) {
+    try { const regs = await navigator.serviceWorker.getRegistrations(); for (const r of regs) await r.update(); } catch (e) {}
+    b.textContent = '⬆ Updating…'; location.reload(); return;
+  }
+  b.disabled = false; b.textContent = '⬆ Update'; adminToast(v ? 'Already the newest (' + (v.web || '') + ') ✓' : 'Could not check (network)');
+}
+$('#adm-upd').addEventListener('click', () => admUpdate(true));
+async function admCheck() {
+  const v = await admVersion(); if (!v || !window.__WEB || v.web === window.__WEB || $('#adm-new')) return;
+  const d = document.createElement('div'); d.id = 'adm-new'; d.className = 'admin-toast'; d.style.cssText += ';bottom:auto;top:70px;cursor:pointer';
+  d.textContent = '✨ A new version is ready – tap to update'; d.onclick = () => admUpdate(true); document.body.append(d);
+}
+setTimeout(admCheck, 5000); setInterval(admCheck, 10 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) admCheck(); });
 </script>
 </body>
 </html>
