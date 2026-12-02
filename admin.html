@@ -286,7 +286,7 @@ async function loadDiary() {
     const d = await api('admin-diary');
     $('#dy-open').textContent = d.open ? `· ${d.open} waiting for tonight` : '';
     $('#dy-sum').innerHTML = d.summaries.length ? d.summaries.map((x) => `<details${x === d.summaries[0] ? ' open' : ''}><summary><b>${esc(x.title)}</b></summary><p style="white-space:pre-line">${esc(x.text)}</p></details>`).join('') : '<p class="muted">No diary yet – the first one comes after tonight.</p>';
-    const st = { open: '⏳ tonight', answered: '✅ ready to tell', told: '💬 told', unanswered: '— not found' };
+    const st = { open: '⏳ tonight', answered: '✅ ready to tell', told: '💬 told', unanswered: '— not found', feedback: '💡 feedback for you' };
     $('#dy-list').innerHTML = d.questions.map((q) => `<tr><td>${ist(q.at)}</td><td>${esc(q.persona)}${q.kind === 'no_reply' ? '<br><span class="muted">no reply</span>' : ''}<br><span class="muted">${esc(q.code)}</span></td><td>${esc(q.question)}</td><td>${esc(q.answer)}<br><span class="muted">${st[q.status] || esc(q.status)}</span></td><td>${esc(q.note)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No questions yet.</td></tr>';
   } catch (e) { if (e.auth) logout(); else $('#dy-sum').textContent = 'Could not load (network).'; }
 }
