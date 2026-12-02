@@ -116,6 +116,9 @@
       <div class="card"><h2>Screens opened</h2><div id="use-screens"></div></div>
       <div class="card"><h2>Features used</h2><div id="use-features"></div></div>
       <div class="card"><h2>How long things take</h2><div class="tbl"><table><thead><tr><th>What</th><th>Times</th><th>Usual</th><th>Slowest 10%</th></tr></thead><tbody id="use-times"></tbody></table></div></div>
+      <div class="card"><h2>बातचीत का इंतज़ार – each talk turn, as people feel it</h2>
+        <p class="muted" style="margin:0 0 6px">Typical seconds, from the end of their sentence. <b>Silence wait</b>: the phone waiting to be sure they finished · <b>Pause</b>: their longest pause mid-sentence (usual / long) · <b>"जी…"</b>: when the filler starts · <b>Reply ready</b> · <b>She speaks</b>: when her answer starts (usual / slow) · <b>Server</b>: the trip to our server.</p>
+        <div class="tbl"><table><thead><tr><th>Who · listening</th><th>Turns</th><th>Silence wait</th><th>Pause</th><th>"जी…"</th><th>Reply ready</th><th>She speaks</th><th>Server</th></tr></thead><tbody id="use-turns"></tbody></table></div></div>
     </div>
     <div id="t-acc" class="hidden">
       <div class="card"><h2>This financial year <span class="muted" id="acc-fy"></span></h2><div class="stats" id="acc-stats"></div><p class="muted" id="acc-gst"></p></div>
@@ -321,6 +324,7 @@ async function loadUsage(days) {
     $('#use-errors').innerHTML = u.errors.map((e) => `<tr><td>${e.kind === 'crash' ? '💥 ' : ''}${esc(e.name)}</td><td style="max-width:360px;word-break:break-word">${esc(e.detail)}</td><td>${e.count}</td><td>${e.families}</td><td>${ist(e.last)}</td><td>${esc(e.apps)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No errors 🎉</td></tr>';
     $('#use-daily').innerHTML = u.daily.slice().reverse().map((d) => `<tr><td>${d.day}</td><td>${d.families}</td><td>${d.elders}</td><td>${d.events}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nothing yet</td></tr>';
     $('#use-screens').innerHTML = bars(u.screens); $('#use-features').innerHTML = bars(u.features);
+    $('#use-turns').innerHTML = (u.turns || []).map((t) => `<tr><td>${esc(t.group)}</td><td>${t.n}</td><td>${secs(t.wait)}</td><td>${secs(t.gap)} / ${secs(t.gap_long)}</td><td>${secs(t.fill)}</td><td>${secs(t.reply)}</td><td><b>${secs(t.sound)}</b> / ${secs(t.sound_slow)}</td><td>${secs(t.server)}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">No talks measured yet (the founder\'s and demo accounts are not counted).</td></tr>';
     $('#use-times').innerHTML = u.timings.map((t) => `<tr><td>${esc(nm(t.name))}</td><td>${t.n}</td><td>${secs(t.median_ms)}</td><td>${secs(t.p90_ms)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nothing yet</td></tr>';
   } catch (e) { if (e.auth) location.reload(); }
 }
