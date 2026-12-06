@@ -1,5 +1,16 @@
 # HTTPS certificate is fetched and renewed automatically.
 {$DOMAIN} {
-	encode gzip
-	reverse_proxy n8n:5678
+	# the talk steps used only by the streaming service, from inside the server: never from outside
+	@inside path /webhook/app-talk-inside* /webhook-test/app-talk-inside*
+
+	# "route" runs these in exactly this order
+	route {
+		respond @inside 404
+		# Sneha's reply as it is written: passed on at once, not held back or compressed
+		reverse_proxy /stream/* stream:8080 {
+			flush_interval -1
+		}
+		encode gzip
+		reverse_proxy n8n:5678
+	}
 }

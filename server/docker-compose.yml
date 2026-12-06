@@ -57,6 +57,20 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data
 
+  # Sneha's reply as it is written (deploy/stream): only reachable through Caddy at /stream/
+  stream:
+    image: node:22-alpine
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "server.js"]
+    environment:
+      ANTHROPIC_API_KEY: ${STREAM_CLAUDE_KEY:-}
+      N8N_INSIDE: http://n8n:5678/webhook/app-talk-inside
+    volumes:
+      - ./stream:/app:ro
+    depends_on:
+      - n8n
+
 volumes:
   pgdata:
   n8ndata:
