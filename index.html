@@ -667,10 +667,20 @@ div.talk-sakhi.speaking { box-shadow: 0 0 0 10px rgba(20, 184, 166, .25), 0 0 0 
    room above the hair): the picture a little smaller, standing on the circle's bottom, its top and side edges fading into
    her own background, extended outward */
 div.talk-sakhi:not(.mono)::before { content: ''; position: absolute; inset: 0; background: url('face/lips/sakhi/surround.jpg') center / cover; }   /* her own background, extended (no second head) */
-div.talk-sakhi:not(.mono) > .sk-talk, div.talk-sakhi:not(.mono) > .mood-layer { scale: .86; transform-origin: 50% 100%;   /* 'scale', not 'transform': her head movement sets the transform while she speaks */
+div.talk-sakhi:not(.mono) > .sk-talk, div.talk-sakhi:not(.mono) > .mood-layer { inset: auto; top: 14%; left: 7%; width: 86%; height: 86%;   /* smaller by size, not 'scale' (older Android WebViews ignore 'scale': her hair was cut again on a Realme) */
  
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 9%);
   -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 9%); mask-composite: intersect; }
+/* header on a narrow phone with the 📱 button (Realme, 6 Dec 2026: "सदा स्नेहा" wrapped one letter per line):
+   words never break inside, the 📱 button shows only its picture, and the tagline steps aside when there is no room */
+header h1, header p { overflow-wrap: normal; word-break: keep-all; }
+header h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ph-top { padding-left: 10px; padding-right: 10px; }
+@media (max-width: 480px) {
+  #ph-top span { display: none; }
+  header.ph-on p { display: none; }   /* set by 32-phone.js (':has' is too new for some phones' WebView) */
+  header { gap: 10px; padding-left: 12px; padding-right: 12px; }
+}
   /* ==== Two looks (founder, 6 Dec 2026) ====
      body.ui-modern – family, free users and visitors: a clean, everyday-app look (white surfaces, one accent colour,
        16 px text, flat buttons, a quick-action grid, a bottom tab bar), WCAG 2.2 AA, 48 dp targets.
@@ -4644,7 +4654,7 @@ async function talkListen(opt) {
   talkAudioCtx();   // other sound pauses by itself while we talk (MEDIA below), and comes back after
   if (TALK.rec && TALK.rec.state === 'recording') { TALK.tapStop = true; TALK.rec.stop(); return; }   // second tap: done speaking
   TALK.tapStop = false;
-  if (sakhiNow() && nativeEars() && await talkListenNative(auto)) return;
+  if (sakhiNow() && nativeEars() && !TALK.nativeOff && await talkListenNative(auto)) return;
   if (PHONE_SR && !TALK.srOff) {
     try { if (store.get('gs_media') !== 'granted') { const t = await navigator.mediaDevices.getUserMedia({ audio: true }); t.getTracks().forEach((x) => x.stop()); store.set('gs_media', 'granted'); } } catch (e) {}
     if (await talkListenPhone(auto)) return;
@@ -5735,15 +5745,19 @@ async function talkListenNative(auto) {
   try {
     $('#talk-mic').classList.add('rec'); talkState('सुन रही हूँ… बोलिए 👂', 'Listening… speak 👂');
     TALK.tm = { path: 'native', listen: performance.now(), gaps: [] };
+    const t0 = performance.now();
     const r = await SN.sttListen({ lang: TALK.lang || 'hi-IN', silence: turnWait('', true) });
     TALK.tm.decide = performance.now();
     if (r && r.text) turnLearn([], String(r.text), true);
     $('#talk-mic').classList.remove('rec');
     const text = String((r && r.text) || '').trim();
     if (text) { talkSend(null, text); return true; }
+    // the phone's own listener gave up at once or failed (Realme, 6 Dec 2026: Sakhi "heard nothing" on every tap while
+    // Sneha's ears worked): use Sneha's ears from now on on this phone, in this same tap
+    if ((r && r.error && r.error !== 'nothing') || performance.now() - t0 < 2500) { TALK.nativeOff = true; ulog('step', 'sakhi-ears-off', null, String((r && r.error) || 'quick')); return false; }
     if (auto >= 0 && auto < 2 && TALK.open) { talkNudge(auto + 1); return true; }
     talkState('कुछ सुनाई नहीं दिया, फिर से दबाकर बोलिए', 'I heard nothing; press and speak again'); return true;
-  } catch (e) { $('#talk-mic').classList.remove('rec'); return false; }
+  } catch (e) { $('#talk-mic').classList.remove('rec'); TALK.nativeOff = true; ulog('step', 'sakhi-ears-off', null, String((e && e.message) || e).slice(0, 40)); return false; }
 }
 
 // ---- the free home ----
@@ -6203,6 +6217,7 @@ const PH = { spoke: false };
 $('#ph-top').addEventListener('click', () => { PH.spoke = false; show('phone'); phoneReady(); });
 function phoneEntry() {
   $('#ph-top').classList.toggle('hidden', !phoneCan() || !(store.get('gs_code') || store.get('gs_user')));
+  document.querySelector('header').classList.toggle('ph-on', !$('#ph-top').classList.contains('hidden'));
   // always at the bottom of each home screen, for good (founder: once seen it must never go away) – small, but always there
   if (!(store.get('gs_code') || store.get('gs_user') || phoneCan())) return;
   for (const v of ['#v-elder', '#v-free', '#v-home']) {
