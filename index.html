@@ -788,6 +788,22 @@ div.talk-sakhi:not(.mono) > .sk-talk, div.talk-sakhi:not(.mono) > .mood-layer { 
   .ph-modes .btn { transition: background .15s, color .15s; }
   .ph-modes .btn.ph-on { box-shadow: 0 0 0 3px #fed7aa; font-weight: 800; }
   .ph-modes .btn.ph-on::before { content: '✓ '; }
+
+  /* Sneha's app tour: a full-screen player, big buttons, subtitles on */
+  .stour { position: fixed; inset: 0; z-index: 90; background: rgba(15, 10, 8, .92); display: flex; align-items: center; justify-content: center; padding: 12px; }
+  .stour.hidden { display: none; }
+  .stour-card { width: 100%; max-width: 460px; max-height: 100%; display: flex; flex-direction: column; gap: 10px; color: #fff; }
+  .stour-head { margin: 0; font-size: 19px; font-weight: 700; text-align: center; }
+  .stour-v { width: 100%; max-height: 72vh; border-radius: 14px; background: #000; display: block; }
+  .stour-v::cue { font-size: 20px; background: rgba(0, 0, 0, .65); }
+  .stour-ask { background: #fff7ed; color: #3b2416; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .stour-ask p { margin: 0 0 4px; font-size: 20px; font-weight: 700; text-align: center; }
+  .stour .btn { width: 100%; min-height: 52px; font-size: 18px; margin: 0; }
+  .stour-play { position: relative; margin-top: -8px !important; }
+  .stour-close { background: rgba(255, 255, 255, .12) !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, .35) !important; }
+  .stour-end .btn { background: #fff !important; color: #3b2416 !important; }
+  .stour-foot { display: flex !important; justify-content: center; width: 100%; margin: 18px 0 0; font-size: 16px !important; font-weight: 700; color: #c2410c; background: none; border: 0; }
+  body.ui-modern .stour-foot { font-size: 14px !important; }
 </style>
 <script>window.__WEB = 'v189';</script>
 </head>
@@ -1704,6 +1720,7 @@ div.talk-sakhi:not(.mono) > .sk-talk, div.talk-sakhi:not(.mono) > .mood-layer { 
     <div class="card hidden" id="ph-web" style="border:2px solid #c2410c">
       <h3 style="margin:0 0 6px">⚠ <span data-en="These settings work only in the SadaSneha app">यह सेटिंग सिर्फ़ "सदा स्नेहा" ऐप में होती है</span></h3>
       <p style="margin:0 0 8px;font-size:17px"><span data-en="You are on the website (in Chrome) now. Here the phone's settings cannot be changed.">अभी आप वेबसाइट (Chrome) में हैं। यहाँ से फ़ोन की सेटिंग नहीं बदल सकती।</span></p>
+      <p id="ph-pwa" class="hidden" style="margin:0 0 8px;font-size:17px;background:#fff7ed;border-radius:10px;padding:8px 10px"><b><span data-en="The icon you opened is the website's icon, not the app.">आपने जो आइकन खोला है, वह वेबसाइट का आइकन है – असली ऐप नहीं।</span></b> <span data-en="It looks the same, but it cannot change the phone's settings. Install the real app below; after that, open the new icon (you can remove the old one: press and hold it → Remove).">दिखता एक जैसा है, पर इससे फ़ोन की सेटिंग नहीं बदलती। नीचे से असली ऐप इंस्टॉल कीजिए, फिर नया आइकन खोलिए (पुराना आइकन दबाकर रखिए → "हटाएँ")।</span></p>
       <ol style="margin:0 0 10px 18px;padding:0;font-size:17px;line-height:1.6">
         <li><span data-en="Tap “Download the app” below">नीचे "ऐप डाउनलोड करें" दबाइए</span></li>
         <li><span data-en="Open the downloaded file → Install (allow once if asked)">डाउनलोड हुई फ़ाइल खोलिए → "इंस्टॉल" दबाइए (पूछे तो एक बार अनुमति दीजिए)</span></li>
@@ -5240,6 +5257,8 @@ function scamCard(o) {
 // "मेरा मेल खोलो", "टॉर्च जलाओ", "लोकल अख़बार": the phone opens it (the app: its own way; the website: a new tab)
 async function appOpen(o) {
   ulog('tap', 'open-' + (o.tool || o.svc || o.key || ''));
+  if (o.key === 'tour') { stourPlay('voice', 3500); return; }   // after her short line
+  if (o.key === 'tourask') { stourAsk(); return; }
   if (o.key === 'phonesetup') { try { PH.spoke = false; } catch (e) {} show('phone'); phoneReady(); return; }
   // "टैक्सी बुलानी है": the app they used last for this; the first time, they pick (big buttons)
   if (o.key === 'svc') {
@@ -5942,16 +5961,17 @@ function introOpen() {
         <div class="if if-sakhi"><img class="iv-sakhi mood-still" src="face/mood/sakhi-happy.jpg" alt=""><span class="if-name">${T('सखी', 'Sakhi')}</span></div>
       </div>
       <p class="intro-cc" aria-live="polite"></p>
-      <div class="intro-btns"><button class="btn secondary" type="button" data-intro="skip">${T('छोड़ें', 'Skip')}</button><button class="btn primary hidden" type="button" data-intro="start">${T('शुरू करें', 'Start')}</button></div></div>`;
+      <div class="intro-btns"><button class="btn secondary" type="button" data-intro="skip">${T('छोड़ें', 'Skip')}</button><button class="btn secondary hidden" type="button" data-intro="tour">▶ ${T('ऐप की सैर देखें', 'Watch the app tour')}</button><button class="btn primary hidden" type="button" data-intro="start">${T('शुरू करें', 'Start')}</button></div></div>`;
     document.body.append(box);
     box.querySelector('[data-intro="skip"]').onclick = introClose;
+    box.querySelector('[data-intro="tour"]').onclick = () => { introClose(); stourPlay('intro'); };
     box.querySelector('[data-intro="start"]').onclick = () => { introClose(); if (!store.get('gs_code') && !store.get('gs_user') && !store.get('gs_member')) show('start'); };
   }
   INTRO.run = (INTRO.run || 0) + 1; const run = INTRO.run; const live = () => run === INTRO.run;
   box.classList.remove('hidden'); try { mediaPauseAll(); } catch (e) {}
   const stage = box.querySelector('.intro-stage'), who = box.querySelector('.intro-who'), cc = box.querySelector('.intro-cc');
   const vs = box.querySelector('.iv-sneha'), vk = box.querySelector('.iv-sakhi');
-  box.querySelector('[data-intro="start"]').classList.add('hidden'); box.querySelector('[data-intro="skip"]').classList.remove('hidden');
+  box.querySelector('[data-intro="start"]').classList.add('hidden'); box.querySelector('[data-intro="tour"]').classList.add('hidden'); box.querySelector('[data-intro="skip"]').classList.remove('hidden');
   // 1) Sneha, her own video
   stage.dataset.mode = 'sneha'; who.textContent = T('स्नेहा', 'Sneha'); cc.textContent = INTRO_SNEHA_CC;
   vs.muted = false; vs.currentTime = 0;
@@ -5978,7 +5998,7 @@ function introOpen() {
     }
     if (!live()) return;
     if (vk.pause) vk.pause(); stage.dataset.mode = 'end';
-    box.querySelector('[data-intro="start"]').classList.remove('hidden'); box.querySelector('[data-intro="skip"]').classList.add('hidden');
+    box.querySelector('[data-intro="start"]').classList.remove('hidden'); box.querySelector('[data-intro="tour"]').classList.remove('hidden'); box.querySelector('[data-intro="skip"]').classList.add('hidden');
     try { localStorage.setItem(introKey(), '1'); } catch (e) {}
   };
   let handed = false; const go = () => { if (handed || !live()) return; handed = true; vs.onended = vs.onerror = null; handover(); };
@@ -6126,8 +6146,10 @@ async function phoneReady() {
   for (const id of ['#ph-wake', '#ph-ring']) $(id).classList.toggle('hidden', web);
   if (web) {
     try { $('#ph-dl').href = APP_DOWNLOAD; } catch (e) {}
-    ulog('step', 'phone-on-website');
-    if (!PH.spoke) { PH.spoke = true; try { phoneSpeak(T('यह सेटिंग सिर्फ़ सदा स्नेहा ऐप में होती है। अभी आप वेबसाइट में हैं। नीचे "ऐप डाउनलोड करें" दबाइए, इंस्टॉल कीजिए, और फिर फ़ोन की होम स्क्रीन पर सदा स्नेहा का आइकन खोलिए।', 'These settings work only in the SadaSneha app. You are on the website now. Tap “Download the app”, install it, then open the SadaSneha icon on the home screen.'), LANG === 'en' ? 'en-IN' : 'hi-IN'); } catch (e) {} }
+    const pwa = (() => { try { return installed(); } catch (e) { return false; } })();
+    $('#ph-pwa').classList.toggle('hidden', !pwa);
+    ulog('step', pwa ? 'phone-on-website-icon' : 'phone-on-website');
+    if (!PH.spoke) { PH.spoke = true; try { phoneSpeak(T((pwa ? 'आपने जो आइकन खोला है, वह वेबसाइट का है, असली ऐप नहीं। ' : '') + 'यह सेटिंग सिर्फ़ सदा स्नेहा ऐप में होती है। अभी आप वेबसाइट में हैं। नीचे "ऐप डाउनलोड करें" दबाइए, इंस्टॉल कीजिए, और फिर फ़ोन की होम स्क्रीन पर सदा स्नेहा का आइकन खोलिए।', 'These settings work only in the SadaSneha app. You are on the website now. Tap “Download the app”, install it, then open the SadaSneha icon on the home screen.'), LANG === 'en' ? 'en-IN' : 'hi-IN'); } catch (e) {} }
     return;
   }
   let w = { on: false }; try { w = await SN.wakeState(); } catch (e) {}
@@ -7097,6 +7119,80 @@ setInterval(() => {
   const test = mode === 'test', quiet = Date.now() - AWAY.quietSince;
   if (quiet >= (test ? 8000 : 90000) && (test || Date.now() - AWAY.last > 20 * 60e3)) awayStart();
 }, 500);
+// ---- "स्नेहा के साथ ऐप की सैर": Sneha's 2½-minute tour of the app, in her own voice, with Hindi / English subtitles ----
+// plays: once by itself on the elder's phone after the first sign-in; from the end of the introduction; from a small link on
+// every home screen; and by voice ("ऐप क्या करता है?" → she asks "मैं आपको दिखाऊँ?"; "ऐप दिखाओ" → it plays).
+const STOUR = { box: null, timer: 0 };
+function stourBox() {
+  if (STOUR.box) return STOUR.box;
+  const box = document.createElement('div'); box.id = 'stour'; box.className = 'stour hidden';
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', T('स्नेहा के साथ ऐप की सैर', 'A tour of the app with Sneha'));
+  box.innerHTML = `<div class="stour-card">
+      <p class="stour-head">${T('स्नेहा के साथ ऐप की सैर', 'A tour of the app with Sneha')}</p>
+      <div class="stour-ask hidden"><p>${T('मैं आपको दिखाऊँ? दो मिनट का छोटा-सा वीडियो है।', 'Shall I show you? It is a short two-minute video.')}</p>
+        <button type="button" class="btn primary" data-tour="yes">▶ ${T('हाँ, दिखाइए', 'Yes, show me')}</button>
+        <button type="button" class="btn secondary" data-tour="no">${T('अभी नहीं', 'Not now')}</button></div>
+      <div class="stour-player"><video class="stour-v" src="video/tour.mp4" poster="video/tour-poster.jpg" playsinline controls preload="none">
+          <track kind="subtitles" src="video/tour.hi.vtt" srclang="hi" label="हिंदी">
+          <track kind="subtitles" src="video/tour.en.vtt" srclang="en" label="English"></video>
+        <button type="button" class="btn primary stour-play hidden" data-tour="play">▶ ${T('चलाइए', 'Play')}</button>
+        <div class="stour-end hidden"><button type="button" class="btn secondary" data-tour="again">↺ ${T('फिर से देखें', 'Watch again')}</button></div></div>
+      <button type="button" class="btn secondary stour-close" data-tour="close">✕ ${T('बंद करें', 'Close')}</button></div>`;
+  document.body.append(box); STOUR.box = box;
+  const v = box.querySelector('video');
+  box.querySelector('[data-tour="close"]').onclick = () => stourClose('close');
+  box.querySelector('[data-tour="no"]').onclick = () => stourClose('no');
+  box.querySelector('[data-tour="yes"]').onclick = () => stourPlay('yes');
+  box.querySelector('[data-tour="play"]').onclick = () => stourPlay('play');
+  box.querySelector('[data-tour="again"]').onclick = () => stourPlay('again');
+  v.addEventListener('ended', () => { box.querySelector('.stour-end').classList.remove('hidden'); ulog('step', 'tour-done'); });
+  v.addEventListener('play', () => { box.querySelector('.stour-play').classList.add('hidden'); box.querySelector('.stour-end').classList.add('hidden'); });
+  return box;
+}
+// subtitles in their own language, shown on the picture (helps when the volume is low)
+function stourSubs(v) { try { for (const t of v.textTracks) t.mode = t.language === (LANG === 'en' ? 'en' : 'hi') ? 'showing' : 'disabled'; } catch (e) {} }
+function stourShow(ask) {
+  const box = stourBox(); clearTimeout(STOUR.timer);
+  try { mediaPauseAll(); } catch (e) {}
+  box.querySelector('.stour-ask').classList.toggle('hidden', !ask);
+  box.querySelector('.stour-player').classList.toggle('hidden', !!ask);
+  box.classList.remove('hidden');
+  return box;
+}
+function stourPlay(from, delay) {
+  const box = stourShow(false), v = box.querySelector('video');
+  ulog('tap', 'tour-' + (from || 'open'));
+  try { phoneHush(); } catch (e) {}
+  stourSubs(v); v.preload = 'auto';
+  const go = () => { try { v.currentTime = 0; } catch (e) {} v.play().then(() => stourSubs(v)).catch(() => box.querySelector('.stour-play').classList.remove('hidden')); };
+  if (delay) { box.querySelector('.stour-play').classList.remove('hidden'); STOUR.timer = setTimeout(go, delay); } else go();
+}
+function stourAsk() { stourShow(true); ulog('step', 'tour-ask'); }
+function stourClose(why) {
+  clearTimeout(STOUR.timer); const box = STOUR.box; if (!box) return;
+  const v = box.querySelector('video'); try { v.pause(); } catch (e) {}
+  box.classList.add('hidden'); if (why) ulog('tap', 'tour-' + why);
+}
+// once, on the elder's own phone, the first time their home opens (not the demo; the family's phones get the introduction)
+function stourKey() { return 'gs_tour_seen:' + String(store.get('gs_code') || '').slice(0, 16); }
+function stourOnce() {
+  if (store.get('gs_role') !== 'elder' || !store.get('gs_code') || store.get('gs_code') === 'GS-DEMO' || params.get('demo')) return;
+  try { if (localStorage.getItem(stourKey())) return; localStorage.setItem(stourKey(), '1'); } catch (e) { return; }
+  setTimeout(() => { if (!$('#v-elder').classList.contains('hidden')) stourPlay('first', 600); }, 1500);
+}
+const showBeforeSTour = show;
+show = function (view) { showBeforeSTour(view); if (view !== 'elder') stourClose(); else stourOnce(); };
+// a small link on every home screen, just above the phone settings link
+function stourLink() {
+  for (const id of ['#v-elder', '#v-free', '#v-home']) {
+    const host = $(id); if (!host || host.querySelector('.stour-foot')) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn stour-foot';
+    b.textContent = '▶ ' + T('ऐप की सैर – स्नेहा दिखाएगी (2 मिनट)', 'Tour of the app – Sneha shows you (2 min)');
+    b.onclick = () => stourPlay('foot');
+    const foot = host.querySelector('.ph-foot'); if (foot) foot.before(b); else host.append(b);
+  }
+}
+setInterval(stourLink, 1600);
 </script>
 </body>
 </html>
