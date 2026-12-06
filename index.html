@@ -681,6 +681,16 @@ header h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   header.ph-on p { display: none; }   /* set by 32-phone.js (':has' is too new for some phones' WebView) */
   header { gap: 10px; padding-left: 12px; padding-right: 12px; }
 }
+/* Sakhi's mouths in the introduction (29-intro.js): one face that only moves its lips and tilts a little, like the talk screen */
+.intro-stage .if-sakhi .intro-lips img { animation: none; }
+.intro-stage .if-sakhi .intro-lips { animation: none; z-index: 2; }
+/* Sakhi's whole head inside her circle in the introduction too (founder, 6 Dec 2026, admin preview: the top of her hair touched
+   the edge): her picture a little smaller, standing on the circle's bottom, her own background extended round it */
+.intro-stage .if-sakhi { background: #ccfbf1 url('face/lips/sakhi/surround.jpg') center / cover; }
+.intro-stage .if-sakhi > img, .intro-stage .if-sakhi > .intro-lips { position: absolute; top: 13%; left: 6.5%; width: 87%; height: 87%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 9%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 9%); mask-composite: intersect; }
+.intro-stage .if-sakhi .if-name { z-index: 3; }
   /* ==== Two looks (founder, 6 Dec 2026) ====
      body.ui-modern – family, free users and visitors: a clean, everyday-app look (white surfaces, one accent colour,
        16 px text, flat buttons, a quick-action grid, a bottom tab bar), WCAG 2.2 AA, 48 dp targets.
@@ -6005,10 +6015,13 @@ function introOpen() {
     await wait(500);
     for (const line of INTRO_SAKHI) {
       if (!live()) return;
-      cc.textContent = line; if (vk.play) vk.play().catch(() => {});
+      cc.textContent = line;
       const t0 = performance.now();
-      await Promise.race([phoneSpeak(line, 'hi-IN'), wait(1500 + line.length * 85)]);
-      const read = 1200 + line.length * 45 - (performance.now() - t0); if (read > 0) { if (vk.pause) vk.pause(); await wait(read); }   // no voice on this phone: time to read
+      // her lips move with the words, as on the talk screen (founder, 6 Dec 2026: "the voice comes but her lips don't move")
+      TALK.speaking = true; try { introLips(vk); lipStart(line, null, 0); } catch (e) {}
+      await Promise.race([phoneVoice(line, 'hi-IN'), wait(1500 + line.length * 85)]);
+      TALK.speaking = false; try { lipStop(); } catch (e) {}
+      const read = 1200 + line.length * 45 - (performance.now() - t0); if (read > 0) await wait(read);   // no voice on this phone: time to read
     }
     if (!live()) return;
     if (vk.pause) vk.pause(); stage.dataset.mode = 'end';
@@ -6024,11 +6037,19 @@ function introOpen() {
   ulog('tap', 'intro');
 }
 const INTRO = { run: 0 };
+// Sakhi's face in the introduction with her own mouths and blink (the same pictures as the talk screen, 35-lips.js)
+function introLips(img) {
+  const host = img.parentElement; if (host.querySelector('.intro-lips')) return;
+  const L = document.createElement('div'); L.className = 'mood-layer intro-lips ready'; L.dataset.p = 'sakhi'; L.setAttribute('aria-hidden', 'true');
+  L.innerHTML = '<img class="on" data-m="happy" src="face/mood/sakhi-happy.jpg" alt="">';
+  img.after(L); lipLayer(L, 'sakhi');
+}
 function introClose() {
   INTRO.run++; const box = $('#intro'); if (!box) return;
   box.querySelectorAll('video').forEach((v) => { try { v.pause(); v.onended = null; } catch (e) {} });
   if (INTRO.audio) { try { INTRO.audio.pause(); } catch (e) {} }
   try { phoneHush(); } catch (e) {}
+  try { TALK.speaking = false; lipStop(); } catch (e) {}
   box.classList.add('hidden'); box.querySelector('[data-intro="skip"]').classList.remove('hidden');
 }
 // the button, on the website's first page and on the sign-in screen
@@ -6492,7 +6513,7 @@ function moodLayer() {
   const sakhi = sakhiNow(), p = sakhi ? 'sakhi' : 'sneha';
   const host = sakhi ? $('#talk-sakhi') : $('#v-talk .talk-face');
   if (!host) return null;
-  document.querySelectorAll('.mood-layer').forEach((x) => { if (x.dataset.p !== p || x.parentElement !== host) x.remove(); });   // only the one who is talking
+  document.querySelectorAll('.mood-layer:not(.intro-lips)').forEach((x) => { if (x.dataset.p !== p || x.parentElement !== host) x.remove(); });   // only the one who is talking
   let L = host.querySelector(':scope > .mood-layer');
   if (L && L.dataset.p !== p) { L.remove(); L = null; }
   if (!L) {
@@ -6513,7 +6534,7 @@ function moodSet(m) {
 }
 setInterval(() => {
   const open = !$('#v-talk').classList.contains('hidden');
-  if (!open || !moodsOn()) { document.querySelectorAll('.mood-layer').forEach((x) => { if (x.parentElement) x.parentElement.classList.remove('moods-on'); x.remove(); }); return; }
+  if (!open || !moodsOn()) { document.querySelectorAll('.mood-layer:not(.intro-lips)').forEach((x) => { if (x.parentElement) x.parentElement.classList.remove('moods-on'); x.remove(); }); return; }
   const L = moodLayer(); if (!L) return;
   if (!L.querySelector(':scope > img.on')) moodSet(MOOD.cur);
   // a new line in the talk: their words set her face while she thinks; her answer sets it after she speaks
