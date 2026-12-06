@@ -60,7 +60,7 @@
   .form-grid .wide { grid-column: 1 / -1; }
   .money { text-align: right; white-space: nowrap; }
 </style>
-<script>window.__WEB = 'v179';</script>
+<script>window.__WEB = 'v180';</script>
 </head>
 <body>
 <header><h1>SadaSneha · Admin</h1><span id="when" class="muted" style="color:#fff7"></span><button id="adm-upd" title="Get the newest version of the admin panel">⬆ Update</button><button id="refresh" class="hidden">Refresh</button><button id="logout" class="hidden">Log out</button></header>
@@ -86,6 +86,9 @@
       <div class="card"><h2>खर्च – Running costs <span class="muted" id="cost-when"></span></h2><div class="stats" id="cost-stats"></div>
         <p class="muted" id="cost-note"></p></div>
       <div class="card"><h2>हर परिवार – Each family</h2><div class="tbl"><table><thead><tr><th>Elder</th><th>Plan</th><th>Today: Sneha / Sakhi / calls</th><th>Today ₹</th><th>Month: Sneha / Sakhi / calls</th><th>Month ₹</th></tr></thead><tbody id="cost-fams"></tbody></table></div></div>
+      <div class="card"><h2>🚩 रिपोर्ट और 🗑 खाता मिटाने के अनुरोध – Reported replies and deletion requests</h2>
+        <p class="muted">Deletion: confirm with the family (email or phone given at sign-up), then delete everything within 7 days (see delete-account page). Free users show as U-… (Users table).</p>
+        <div class="tbl"><table><thead><tr><th>When</th><th>What</th><th>Account</th><th>They said / reported</th><th>Her reply</th></tr></thead><tbody id="cost-flags"></tbody></table></div></div>
     </div>
     <div id="t-diary" class="hidden">
       <div class="card"><h2>डायरी – What Sneha and Sakhi could not answer <span class="muted" id="dy-open"></span></h2>
@@ -279,6 +282,8 @@ async function loadCosts() {
     const rows = c.families.map((f) => `<tr><td>${esc(f.elder)}<br><span class="muted">${esc(f.code)}</span></td><td>${esc(f.plan)}<br><span class="muted">${esc(f.status)}</span></td><td>${n(f.today)}</td><td>${rs(f.today.rs)}</td><td>${n(f.month)}</td><td><b>${rs(f.month.rs)}</b></td></tr>`);
     rows.push(`<tr><td>Free users (Sakhi)<br><span class="muted">${c.free.users} people this month</span></td><td>free</td><td>– / ${c.free.today.sakhi} / –</td><td>${rs(c.free.today.rs)}</td><td>– / ${c.free.month.sakhi} / –</td><td><b>${rs(c.free.month.rs)}</b></td></tr>`);
     $('#cost-fams').innerHTML = rows.join('');
+    const fl = c.flags || [];
+    $('#cost-flags').innerHTML = fl.length ? fl.map((f) => `<tr><td>${ist(f.at)}</td><td>${f.kind === 'delete' ? '🗑 <b>Delete account</b>' : '🚩 Reply'}</td><td>${esc(f.code)}</td><td>${esc(f.said)}</td><td>${esc(f.reply)}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">None yet</td></tr>';
   } catch (e) { if (e.auth) logout(); else $('#cost-note').textContent = 'Could not load (network).'; }
 }
 // ---- the "ask me tomorrow" diary: nightly summaries, then each question ----
