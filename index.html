@@ -784,6 +784,10 @@ div.talk-sakhi:not(.mono) > .sk-talk, div.talk-sakhi:not(.mono) > .mood-layer { 
   /* phone settings: always at the very bottom of each home screen */
   .ph-foot { display: flex !important; justify-content: center; width: 100%; margin: 18px 0 6px; font-size: 15px !important; color: #6b4a36; text-decoration: underline; background: none; border: 0; }
   body.ui-modern .ph-foot { color: var(--muted); font-size: 14px !important; }
+  /* the chosen phone mode: filled, bold, with a tick, so a tap is plain to see */
+  .ph-modes .btn { transition: background .15s, color .15s; }
+  .ph-modes .btn.ph-on { box-shadow: 0 0 0 3px #fed7aa; font-weight: 800; }
+  .ph-modes .btn.ph-on::before { content: '✓ '; }
 </style>
 <script>window.__WEB = 'v189';</script>
 </head>
@@ -1697,6 +1701,18 @@ div.talk-sakhi:not(.mono) > .sk-talk, div.talk-sakhi:not(.mono) > .mood-layer { 
       <h2 style="margin:0 0 4px">📱 <span data-en="Phone readiness">फ़ोन की तैयारी</span></h2>
       <p class="muted" style="margin:0"><span data-en="Everything this phone needs for Sneha and Sakhi, in one place. A green tick means it is ready.">स्नेहा और सखी के लिए इस फ़ोन में जो चाहिए, सब यहीं। हरा निशान = तैयार।</span></p>
     </div>
+    <div class="card hidden" id="ph-web" style="border:2px solid #c2410c">
+      <h3 style="margin:0 0 6px">⚠ <span data-en="These settings work only in the SadaSneha app">यह सेटिंग सिर्फ़ "सदा स्नेहा" ऐप में होती है</span></h3>
+      <p style="margin:0 0 8px;font-size:17px"><span data-en="You are on the website (in Chrome) now. Here the phone's settings cannot be changed.">अभी आप वेबसाइट (Chrome) में हैं। यहाँ से फ़ोन की सेटिंग नहीं बदल सकती।</span></p>
+      <ol style="margin:0 0 10px 18px;padding:0;font-size:17px;line-height:1.6">
+        <li><span data-en="Tap “Download the app” below">नीचे "ऐप डाउनलोड करें" दबाइए</span></li>
+        <li><span data-en="Open the downloaded file → Install (allow once if asked)">डाउनलोड हुई फ़ाइल खोलिए → "इंस्टॉल" दबाइए (पूछे तो एक बार अनुमति दीजिए)</span></li>
+        <li><span data-en="Open the “SadaSneha” icon on the phone's home screen – not Chrome">फ़ोन की होम स्क्रीन पर "सदा स्नेहा" वाला आइकन खोलिए – Chrome नहीं</span></li>
+        <li><span data-en="At the bottom: “Phone settings” – I will guide you there">सबसे नीचे "फ़ोन की सेटिंग" दबाइए – वहाँ मैं हर कदम बताऊँगी</span></li>
+      </ol>
+      <a class="btn primary" id="ph-dl" href="https://sadasneha.in/download/sadasneha-test.apk" style="display:block;text-align:center"><span data-en="⬇ Download the app">⬇ ऐप डाउनलोड करें</span></a>
+      <p class="muted" style="margin:8px 0 0;font-size:15px"><span data-en="Already installed? Close Chrome and open the SadaSneha icon.">ऐप पहले से है? Chrome बंद कीजिए और "सदा स्नेहा" का आइकन खोलिए।</span></p>
+    </div>
     <div class="card" id="ph-wake">
       <h3 style="margin:0 0 6px">🎤 <span data-en="Call by name: “Sneha” or “Sakhi”">नाम से बुलाना: "स्नेहा" या "सखी"</span></h3>
       <p class="muted" style="margin:0 0 8px;font-size:15px"><span data-en="Even on a locked phone. The phone itself listens only for the name, offline.">फ़ोन लॉक हो तब भी। फ़ोन ख़ुद, बिना इंटरनेट, सिर्फ़ नाम सुनता है।</span></p>
@@ -1705,6 +1721,7 @@ div.talk-sakhi:not(.mono) > .sk-talk, div.talk-sakhi:not(.mono) > .mood-layer { 
         <button type="button" class="btn secondary" data-phmode="charging" style="flex:1;min-width:30%"><span data-en="While charging">चार्ज होते समय</span></button>
         <button type="button" class="btn secondary" data-phmode="off" style="flex:1;min-width:30%"><span data-en="Off">बंद</span></button>
       </div>
+      <p id="ph-now" style="margin:8px 0 0;font-size:16px;font-weight:700"></p>
       <div id="ph-checks" style="margin-top:10px"></div>
       <button type="button" class="btn primary hidden" id="ph-all"><span data-en="▶ Fix all, one by one">▶ सब एक-एक करके ठीक करें</span></button>
       <p id="ph-heard" class="muted" style="font-size:14px;margin:8px 0 0"></p>
@@ -4957,14 +4974,24 @@ const WAKE_SAY = { mic: ['अब माइक की अनुमति मा�
 async function wakeFix(k) {
   ulog('tap', 'wake-fix-' + k);
   try { if (WAKE_SAY[k]) phoneSpeak(T(WAKE_SAY[k][0], WAKE_SAY[k][1]), LANG === 'en' ? 'en-IN' : 'hi-IN'); } catch (e) {}
-  try {
-    if (k === 'mic') { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((t) => t.stop()); return; }
-    if (k === 'notes') { try { await SN.requestPermissions({ permissions: ['notifications'] }); } catch (e) { await SN.openAppSettings(); } return; }
-    if (k === 'full') { toast(T('"सदा स्नेहा" को चालू कीजिए, फिर वापस आइए', 'Switch "SadaSneha" on, then come back'), 4000); await SN.openCallSettings(); return; }
-    if (k === 'battery') { toast(T('सूची में "सदा स्नेहा" → "ऑप्टिमाइज़ न करें"', 'SadaSneha → "Do not optimise"'), 5000); await SN.openBatterySettings(); return; }
-    if (k === 'auto') { store.set('gs_autostart', 'done'); toast(T('"सदा स्नेहा" का Autostart चालू कीजिए, फिर वापस आइए', 'Turn on Autostart for SadaSneha, then come back'), 5000); if (SN.openAutostart) await SN.openAutostart(); else await SN.openAppSettings(); return; }
-    if (k === 'listen') { const w = await SN.wakeState(); await SN.wakeSet({ on: true, always: w.always !== false }); return; }
-  } catch (e) {}
+  // every step has a way through: if the phone's own page cannot open, the app's page opens instead; never nothing
+  const appPage = async (hi, en) => {
+    try { await SN.openAppSettings(); toast(T(hi, en), 7000); try { phoneSpeak(T(hi, en), LANG === 'en' ? 'en-IN' : 'hi-IN'); } catch (e) {} return true; }
+    catch (e) { ulog('step', 'wake-fix-fail-' + k); toast(T('सेटिंग नहीं खुली। फ़ोन की "Settings" खोलिए → "Apps" → "सदा स्नेहा"', 'Could not open it. Open the phone Settings → Apps → SadaSneha'), 9000); return false; }
+  };
+  if (k === 'mic') {
+    try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((t) => t.stop()); return; }
+    catch (e) { return appPage('"अनुमतियाँ" → "माइक" → "अनुमति दें" दबाइए, फिर पीछे आइए', 'Permissions → Microphone → Allow, then come back'); }
+  }
+  if (k === 'notes') {
+    let ok = false; try { const r = await SN.requestPermissions({ permissions: ['notifications'] }); ok = !r || r.notifications === 'granted'; } catch (e) {}
+    if (!ok) return appPage('"सूचनाएँ" (Notifications) चालू कीजिए, फिर पीछे आइए', 'Turn Notifications on, then come back');
+    return;
+  }
+  if (k === 'full') { try { await SN.openCallSettings(); toast(T('"सदा स्नेहा" को चालू कीजिए, फिर वापस आइए', 'Switch "SadaSneha" on, then come back'), 6000); return; } catch (e) { return appPage('"सूचनाएँ" में जाकर "पूरी स्क्रीन सूचना" या "लॉक स्क्रीन पर दिखाएँ" चालू कीजिए', 'In Notifications, allow full-screen / lock-screen notifications'); } }
+  if (k === 'battery') { try { await SN.openBatterySettings(); toast(T('सूची में "सदा स्नेहा" → "ऑप्टिमाइज़ न करें"', 'SadaSneha → "Do not optimise"'), 7000); return; } catch (e) { return appPage('"बैटरी" दबाइए → "कोई रोक नहीं" (Unrestricted) चुनिए', 'Tap Battery → Unrestricted'); } }
+  if (k === 'auto') { store.set('gs_autostart', 'done'); try { if (SN.openAutostart) { await SN.openAutostart(); } else throw 0; toast(T('"सदा स्नेहा" का Autostart चालू कीजिए, फिर वापस आइए', 'Turn on Autostart for SadaSneha, then come back'), 7000); return; } catch (e) { return appPage('"Autostart" या "पीछे चलने दें" चालू कीजिए', 'Turn on Autostart / background activity'); } }
+  if (k === 'listen') { try { const w = await SN.wakeState(); await SN.wakeSet({ on: true, always: w.always !== false }); } catch (e) {} return; }
 }
 const WAKE_WIZ = { on: false };
 async function wakeStatus(view) {
@@ -6093,18 +6120,27 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) setT
 // ---- "📱 फ़ोन की तैयारी": one page for everything the phone needs; always reachable from the home screens ----
 async function phoneReady() {
   if (!NATIVE && params.get('pv') === 'phone') { phoneSample(); return; }
-  if (!NATIVE || !SN) { $('#ph-checks').innerHTML = `<p class="muted">${T('यह पन्ना Android ऐप में काम करता है।', 'This page works in the Android app.')}</p>`; return; }
+  const web = !NATIVE || !SN;
+  // on the website the phone's settings cannot be reached: say so plainly, and show the way to the app (founder, 6 Dec: father's phone was on the website)
+  $('#ph-web').classList.toggle('hidden', !web);
+  for (const id of ['#ph-wake', '#ph-ring']) $(id).classList.toggle('hidden', web);
+  if (web) {
+    try { $('#ph-dl').href = APP_DOWNLOAD; } catch (e) {}
+    ulog('step', 'phone-on-website');
+    if (!PH.spoke) { PH.spoke = true; try { phoneSpeak(T('यह सेटिंग सिर्फ़ सदा स्नेहा ऐप में होती है। अभी आप वेबसाइट में हैं। नीचे "ऐप डाउनलोड करें" दबाइए, इंस्टॉल कीजिए, और फिर फ़ोन की होम स्क्रीन पर सदा स्नेहा का आइकन खोलिए।', 'These settings work only in the SadaSneha app. You are on the website now. Tap “Download the app”, install it, then open the SadaSneha icon on the home screen.'), LANG === 'en' ? 'en-IN' : 'hi-IN'); } catch (e) {} }
+    return;
+  }
   let w = { on: false }; try { w = await SN.wakeState(); } catch (e) {}
   const mode = !w.on ? 'off' : w.always ? 'always' : 'charging';
-  document.querySelectorAll('[data-phmode]').forEach((b) => { const on = b.dataset.phmode === mode; b.classList.toggle('primary', on); b.classList.toggle('secondary', !on); });
+  phMark(mode);
   const r = w.on ? await wakeItems() : null;
   const items = r ? r.items : [];
   $('#ph-checks').innerHTML = !w.on ? `<p class="muted" style="margin:0">${T('अभी बंद है। ऊपर "हमेशा" दबाइए।', 'Off now. Tap “Always” above.')}</p>`
     : items.map((x) => `<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="font-size:20px">${x.ok ? '✅' : x.wait ? '⏳' : '❌'}</span><span style="flex:1;font-size:16px">${T(x.hi, x.en)}</span>${x.ok || x.wait ? '' : `<button type="button" class="btn secondary" style="width:auto;padding:6px 12px;margin:0" data-phfix="${x.k}">${T('ठीक करें', 'Fix')}</button>`}</div>`).join('');
-  $('#ph-checks').querySelectorAll('[data-phfix]').forEach((b) => b.onclick = () => wakeFix(b.dataset.phfix));
+  $('#ph-checks').querySelectorAll('[data-phfix]').forEach((b) => b.onclick = () => { b.textContent = T('खुल रहा है…', 'Opening…'); b.disabled = true; setTimeout(() => { b.disabled = false; b.textContent = T('फिर से', 'Again'); }, 4000); wakeFix(b.dataset.phfix); });
   const bad = items.filter((x) => !x.ok && !x.wait);
   $('#ph-all').classList.toggle('hidden', !bad.length);
-  $('#ph-all').onclick = () => { WAKE_WIZ.on = true; wakeFix(bad[0].k); };
+  $('#ph-all').onclick = () => { $('#ph-all').classList.add('pressed'); setTimeout(() => $('#ph-all').classList.remove('pressed'), 600); WAKE_WIZ.on = true; wakeFix(bad[0].k); };
   if (!PH.spoke) {
     PH.spoke = true;
     const say = !w.on ? T('यह आपके फ़ोन की सेटिंग है। अगर आप चाहते हैं कि फ़ोन लॉक होने पर भी "स्नेहा" कहते ही मैं जाग जाऊँ, तो ऊपर "हमेशा" दबाइए। फिर मैं आगे का हर कदम बताऊँगी।',
@@ -6119,7 +6155,20 @@ async function phoneReady() {
   try { ringCheck($('#ph-ring')); } catch (e) {}
   try { const i = await SN.info(); $('#ph-ver').textContent = T('ऐप संस्करण ', 'App version ') + i.version + (i.maker ? ' · ' + i.maker : ''); } catch (e) {}
 }
-document.querySelectorAll('[data-phmode]').forEach((b) => b.addEventListener('click', async () => { if (!NATIVE) return; await wakeTurn(b.dataset.phmode); setTimeout(phoneReady, 800); }));
+// the chosen mode is plain to see: filled, with a ✓, and a line saying what is on now
+function phMark(mode) {
+  document.querySelectorAll('[data-phmode]').forEach((b) => { const on = b.dataset.phmode === mode; b.classList.toggle('primary', on); b.classList.toggle('secondary', !on); b.classList.toggle('ph-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  const t = { always: T('✅ अभी: हमेशा चालू – लॉक फ़ोन पर भी "स्नेहा" सुनेगी', '✅ Now: always on – listens for “Sneha” even when locked'), charging: T('✅ अभी: सिर्फ़ चार्ज होते समय चालू', '✅ Now: on only while charging'), off: T('⭕ अभी: बंद – नाम से नहीं जागेगी', '⭕ Now: off – will not wake by name') }[mode] || '';
+  $('#ph-now').textContent = t;
+}
+document.querySelectorAll('[data-phmode]').forEach((b) => b.addEventListener('click', async () => {
+  if (!NATIVE) { phoneReady(); return; }
+  const m = b.dataset.phmode; let before = 'off'; try { const w = await SN.wakeState(); before = !w.on ? 'off' : w.always ? 'always' : 'charging'; } catch (e) {}
+  phMark(m);   // changes at once, so they see the tap worked
+  const ok = await wakeTurn(m);
+  if (ok === false) { phMark(before); try { phoneSpeak(T('पहले माइक की अनुमति चाहिए। मैं ऐप की सेटिंग खोल रही हूँ – वहाँ "अनुमतियाँ", फिर "माइक", फिर "अनुमति दें" दबाइए।', 'The microphone permission is needed first. I am opening the app settings – tap Permissions, then Microphone, then Allow.'), LANG === 'en' ? 'en-IN' : 'hi-IN'); } catch (e) {} try { await SN.openAppSettings(); } catch (e) {} return; }
+  PH.spoke = true; setTimeout(phoneReady, 800);
+}));
 $('#ph-test').addEventListener('click', () => { toast(T('अब फ़ोन लॉक कीजिए, 10 सेकंड रुकिए, फिर साफ़ बोलिए "स्नेहा"', 'Lock the phone now, wait 10 seconds, then say “Sneha” clearly'), 6000); ulog('tap', 'wake-test'); });
 $('#ph-say').addEventListener('click', () => { try { phoneSpeak('नमस्ते! मैं सखी हूँ। मेरी आवाज़ आपको सुनाई दे रही है?', 'hi-IN'); } catch (e) {} });
 // keeps itself fresh while open (after each setting they come back from)
