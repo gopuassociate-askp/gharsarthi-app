@@ -670,14 +670,9 @@ div.talk-sakhi.speaking { box-shadow: 0 0 0 10px rgba(20, 184, 166, .25), 0 0 0 
 
 .more-card { border: 2px dashed #f59e0b; }
 .more-card p { margin: 0 0 8px; }
-/* Sakhi's whole head inside her circle (founder, 6 Dec 2026: the top of her hair was cut off – her picture has hardly any
-   room above the hair): the picture a little smaller, standing on the circle's bottom, its top and side edges fading into
-   her own background, extended outward */
-div.talk-sakhi:not(.mono)::before { content: ''; position: absolute; inset: 0; background: url('face/lips/sakhi/surround.jpg') center / cover; }   /* her own background, extended (no second head) */
-div.talk-sakhi:not(.mono) > .sk-talk, div.talk-sakhi:not(.mono) > .mood-layer { inset: auto; top: 14%; left: 7%; width: 86%; height: 86%;   /* smaller by size, not 'scale' (older Android WebViews ignore 'scale': her hair was cut again on a Realme) */
- 
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 9%);
-  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 9%); mask-composite: intersect; }
+/* Sakhi's whole head inside her circle (founder, 7 Dec 2026): her pictures themselves now have room above her head
+   (tools/sakhi-face-build.py, from her full photo), so they simply fill the circle – no shrinking, no fading edges */
+div.talk-sakhi:not(.mono) > .sk-talk, div.talk-sakhi:not(.mono) > .mood-layer { inset: 0; width: 100%; height: 100%; }
 /* header on a narrow phone with the 📱 button (Realme, 6 Dec 2026: "सदा स्नेहा" wrapped one letter per line):
    words never break inside, the 📱 button shows only its picture, and the tagline steps aside when there is no room */
 header h1, header p { overflow-wrap: normal; word-break: keep-all; }
@@ -691,12 +686,8 @@ header h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Sakhi's mouths in the introduction (29-intro.js): one face that only moves its lips and tilts a little, like the talk screen */
 .intro-stage .if-sakhi .intro-lips img { animation: none; }
 .intro-stage .if-sakhi .intro-lips { animation: none; z-index: 2; }
-/* Sakhi's whole head inside her circle in the introduction too (founder, 6 Dec 2026, admin preview: the top of her hair touched
-   the edge): her picture a little smaller, standing on the circle's bottom, her own background extended round it */
-.intro-stage .if-sakhi { background: #ccfbf1 url('face/lips/sakhi/surround.jpg') center / cover; }
-.intro-stage .if-sakhi > img, .intro-stage .if-sakhi > .intro-lips { position: absolute; top: 13%; left: 6.5%; width: 87%; height: 87%;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 9%);
-  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 9%); mask-composite: intersect; }
+.intro-stage .if-sakhi { background: #ccfbf1; }
+.intro-stage .if-sakhi > img, .intro-stage .if-sakhi > .intro-lips { position: absolute; inset: 0; width: 100%; height: 100%; }
 .intro-stage .if-sakhi .if-name { z-index: 3; }
 .st-apk { text-align: center; margin: 14px 0 6px; font-weight: 700; } .st-apk a { color: var(--accent, #c2410c); }
 /* Sneha in the introduction: her picture with her own mouths (29-intro.js), like Sakhi's */
@@ -727,6 +718,9 @@ body.sg-open { overflow: hidden; }
 .par-form { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .par-form input { flex: 1 1 160px; font-size: 18px; text-align: center; letter-spacing: 1px; }
 .par-form .par-err { flex-basis: 100%; margin: 0; color: #b91c1c; font-size: 14px; }
+/* her label ("सखी – स्नेहा की डिजिटल सहेली") sat under her circle: the circle starts just below it */
+.talk-face div.talk-sakhi:not(.mono) { margin-top: 34px; }
+.talk-face .talk-ai { z-index: 7; }
   /* ==== Two looks (founder, 6 Dec 2026) ====
      body.ui-modern – family, free users and visitors: a clean, everyday-app look (white surfaces, one accent colour,
        16 px text, flat buttons, a quick-action grid, a bottom tab bar), WCAG 2.2 AA, 48 dp targets.
@@ -7022,7 +7016,8 @@ const AWAY_BREAKS = [
 // her face; the stage pulls back from the close-up to the whole room (going) and pushes in again on her face (coming back).
 // Where her face is in each clip's first (a) and last (z) frame: [centre x, centre y, width] in the 540×960 video;
 // and in her talking picture (face/lips/sneha/base.jpg), as parts of its width. Measured by matching her picture.
-const AWAY_VW = 540, AWAY_VH = 960, AWAY_PF = [500 / 1024, 385 / 1024, 280 / 1024];
+const AWAY_VW = 540, AWAY_VH = 960, AWAY_PFS = { sneha: [500 / 1024, 385 / 1024, 280 / 1024], sakhi: [0.4902, 0.4630, 0.2352] };   // Sakhi: her rebuilt picture (tools/sakhi-face-build.py)
+let AWAY_PF = AWAY_PFS.sneha;
 const AWAY_FACE = { tea: { a: [282, 343, 72], z: [284, 278, 66] }, plant: { a: [282, 343, 72], z: [300, 338, 70] }, puja: { a: [282, 343, 72], z: [321, 357, 58] } };
 const awayEase = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
 // her face in the clip, in stage pixels (the clip covers the W×H stage, as object-fit: cover; object-position: 50% 40%)
@@ -7141,7 +7136,7 @@ async function awayStart(asked) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   box.innerHTML = `<div class="away-stage" style="width:${W}px;height:${H}px">` + brk.clips.map((c) => `<video src="${c}" muted playsinline preload="auto" disablepictureinpicture></video>`).join('')
     + `<canvas class="away-cv" width="${Math.round(W * dpr)}" height="${Math.round(H * dpr)}" style="width:${W}px;height:${H}px"></canvas></div>`;
-  const port = new Image(); port.src = `face/lips/${brk.p}/base.jpg`;
+  AWAY_PF = AWAY_PFS[brk.p] || AWAY_PFS.sneha; const port = new Image(); port.src = `face/lips/${brk.p}/base.jpg`;
   // where her talking picture sits: Sneha's fills the frame; Sakhi's is a circle inside it (inside its ring)
   AWAY.h0 = host.offsetHeight || W; AWAY.R = null;
   const sk = brk.p === 'sakhi' && $('#talk-sakhi');
