@@ -5753,7 +5753,8 @@ setInterval(() => {
   const face = $('#talk-sakhi'); if (!face || face.classList.contains('hidden')) return;
   const v = face.querySelector('.sk-talk'); if (!v) return;
   const now = performance.now();
-  if (TALK.speaking) skVoiceAt = now;
+  // her nod and face move only once her voice is really heard (the phone's voice can start a second or two late)
+  if (TALK.speaking && !(LIPS.active && LIPS.mode === 'text' && !LIPS.started)) skVoiceAt = now;
   const talking = now - skVoiceAt < 250;
   face.classList.toggle('speaking', talking);
   if (v.tagName !== 'VIDEO') return;   // a picture (no video): the expressions and the nod do the rest
@@ -6011,7 +6012,7 @@ function moreCard() {
   c.querySelector('[data-later]').onclick = () => c.remove();
 }
 // ---- First impression: Sneha introduces herself (her picture, her lips moving with her own voice), then hands over to her
-// friend Sakhi (her picture and lips, the phone's voice). Words written underneath throughout (a phone may have no Hindi voice).
+// friend Sakhi (her picture and lips, her own recorded voice). Words written underneath throughout (a phone may have no Hindi voice).
 // Script (founder, 7 Dec 2026): lively, warm, gentle for elders – no "AI" word, never a claim to be a person ("डिजिटल
 // सहेली", "इस फ़ोन में रहने वाली"), no prices or buying; one phrase to remember: बस "स्नेहा" बोलिए.
 const INTRO_SNEHA = [   // her voice: video/intro/s1–s4.mp3 (Sarvam, the same voice as in the app)
@@ -6072,18 +6073,16 @@ function introOpen() {
     stage.dataset.mode = 'together'; who.textContent = T('स्नेहा और सखी', 'Sneha and Sakhi');
     await said; if (!live()) return;
     await wait(700); if (!live()) return;
-    // 3) Sakhi in front, Sneha stays in the corner; Sakhi talks (the phone's voice), her lips move with the words
+    // 3) Sakhi in front, Sneha stays in the corner; Sakhi talks in her own recorded voice (video/intro/k1–k7.mp3), and her
+    // lips move only while that sound plays – the same as Sneha (the phone's own voice started late or not at all on some
+    // phones, and her lips moved in silence)
     stage.dataset.mode = 'sakhi'; who.textContent = T('सखी – स्नेहा की सहेली', 'Sakhi – Sneha’s friend');
     await wait(500);
-    for (const line of INTRO_SAKHI) {
+    for (let i = 0; i < INTRO_SAKHI.length; i++) {
       if (!live()) return;
-      cc.textContent = line;
+      const line = INTRO_SAKHI[i]; cc.textContent = line;
       stage.classList.toggle('show-games', /लूडो/.test(line));   // the three family games pop up while she talks about them
-      const t0 = performance.now();
-      introOn(lk); TALK.speaking = true; try { lipStart(line, null, 0); } catch (e) {}
-      await Promise.race([phoneVoice(line, 'hi-IN'), wait(1500 + line.length * 85)]);
-      TALK.speaking = false; try { lipStop(); } catch (e) {}
-      const read = 1200 + line.length * 45 - (performance.now() - t0); if (read > 0) await wait(read);   // no voice on this phone: time to read
+      await introSay(lk, line, `video/intro/k${i + 1}.mp3`); if (!live()) return; await wait(300);
     }
     if (!live()) return;
     stage.classList.remove('show-games'); stage.dataset.mode = 'end'; cc.textContent = INTRO_TAG; cc.classList.add('intro-tag');
@@ -6104,7 +6103,7 @@ function introLips(img, p) {
   return L;
 }
 function introOn(L) { document.querySelectorAll('.mood-layer.lip-now').forEach((x) => x.classList.remove('lip-now')); if (L) L.classList.add('lip-now'); }
-// Sneha says one line from her recording; her lips follow it. Never stuck: no sound → time to read, then on
+// Sneha or Sakhi says one line from her recording; her lips follow it. Never stuck: no sound → time to read (lips still), then on
 function introSay(L, text, src) {
   return new Promise((ok) => {
     let done = false; const fin = () => { if (done) return; done = true; TALK.speaking = false; try { lipStop(); } catch (e) {} ok(); };
@@ -6899,7 +6898,11 @@ function lipStart(text, clock, dur, src) {
   } else {
     LIPS.line = lipLine(lipUnits(text)); const l = LIPS.line[LIPS.line.length - 1]; LIPS.loop = l ? l.b + 0.3 : 0;
     LIPS.brows = LIP_HAS_BROWS[LIPS.persona] ? lipBrowTimes(lipBrowSpans(text), LIPS.line) : [];
-    LIPS.started = false; LIPS.synced = false;   // the mouth waits for her voice to really begin (the phone says so; else ~350 ms)
+    LIPS.started = false; LIPS.synced = false;   // the mouth waits for her voice to really begin
+    // the phone tells when its voice really starts (browser: onstart; the Android app 2.6+: ttsStart) – then wait for that,
+    // however long the phone takes to warm up its voice; never lips moving in silence (founder, 7 Dec 2026). Only a phone
+    // that cannot tell falls back to ~350 ms.
+    LIPS.signal = NATIVE ? !!(SN && typeof SN.addListener === 'function') : !!window.speechSynthesis;
   }
   requestAnimationFrame(lipTick);
 }
@@ -6923,7 +6926,7 @@ function lipTick() {
     lipBrow(t >= 0 && LIPS.brows.some(([a, b]) => t >= a && t < b));   // Sneha: her words laid on her recording
   }
   else {
-    if (!LIPS.started && performance.now() - LIPS.t0 > 350) { LIPS.started = true; LIPS.t0 = performance.now(); }
+    if (!LIPS.started && !LIPS.signal && performance.now() - LIPS.t0 > 350) { LIPS.started = true; LIPS.t0 = performance.now(); }
     let t = LIPS.started ? (performance.now() - LIPS.t0) / 1000 : -1;
     if (LIPS.loop && t > LIPS.loop) t %= LIPS.loop;   // the phone's voice ran longer than its pace: keep talking (a word event puts it right)
     s = t < 0 ? 'closed' : lipAt(t);
