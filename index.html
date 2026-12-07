@@ -557,6 +557,8 @@
 .tour-card { background: var(--card); color: inherit; border-radius: 24px; padding: 22px 18px; width: 100%; max-width: 480px; max-height: 90vh; overflow: auto; text-align: center; }
 .tour-ic { font-size: 54px; line-height: 1; margin-bottom: 8px; }
 .tour-ic img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 4px solid #14b8a6; }
+.tour-ic .tour-games { display: inline-flex; gap: 8px; }
+.tour-ic .tour-games img { width: 84px; height: 84px; border-radius: 14px; border: 3px solid #fdba74; }
 .tour-card .chips { justify-content: center; margin: 12px 0; }
 .tour-dots { display: flex; gap: 6px; justify-content: center; margin: 12px 0; }
 .tour-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
@@ -615,6 +617,11 @@ div.talk-sakhi.speaking { box-shadow: 0 0 0 10px rgba(20, 184, 166, .25), 0 0 0 
 .intro-card { background: var(--card); color: inherit; border-radius: 24px; padding: 16px; width: 100%; max-width: 440px; text-align: center; }
 .intro-who { margin: 0 0 8px; font-weight: 700; color: #0f766e; }
 .intro-stage { position: relative; width: 100%; aspect-ratio: 1; }
+.intro-games { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: center; gap: 4%; pointer-events: none; }
+.intro-games img { width: 23%; aspect-ratio: 1; border-radius: 14px; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,.28); object-fit: cover; opacity: 0; transform: translateY(30px) scale(.6); transition: opacity .4s, transform .5s cubic-bezier(.3,1.5,.5,1); }
+.intro-stage.show-games .intro-games img { opacity: 1; transform: none; }
+.intro-stage.show-games .intro-games img:nth-child(2) { transition-delay: .25s; }
+.intro-stage.show-games .intro-games img:nth-child(3) { transition-delay: .5s; }
 .intro-stage .if { position: absolute; border-radius: 50%; overflow: hidden; transition: all .8s cubic-bezier(.3, .8, .3, 1); box-shadow: 0 6px 20px rgba(0, 0, 0, .15); }
 .intro-stage .if video, .intro-stage .if img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .intro-stage .if-sakhi img { animation: moodLife 8s ease-in-out infinite; transform-origin: 50% 92%; }
@@ -699,9 +706,10 @@ header h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .intro-cc.intro-tag { font-weight: 800; color: #c2410c; font-size: 1.15em; }
 /* घर के खेल (38-games.js): three big game buttons, and the game on its own upright screen */
 .sg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.sg-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px; min-height: 96px; border-radius: 16px; border: 2px solid #fdba74; background: #fff7ed; color: #7c2d12; font: inherit; font-size: 18px; cursor: pointer; }
+.sg-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; min-height: 96px; border-radius: 16px; border: 2px solid #fdba74; background: #fff7ed; color: #7c2d12; font: inherit; font-size: 18px; cursor: pointer; }
 .sg-btn:active { transform: scale(.97); }
 .sg-ic { font-size: 34px; line-height: 1; }
+.sg-pic { width: 100%; max-width: 96px; aspect-ratio: 1; border-radius: 12px; object-fit: cover; box-shadow: 0 2px 6px rgba(124,45,18,.18); }
 .sgame { position: fixed; inset: 0; z-index: 90; background: #1f2937; display: flex; flex-direction: column; }
 .sgame.hidden { display: none; }
 .sg-bar { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; background: #7c2d12; color: #fff; }
@@ -896,7 +904,7 @@ body.sg-open { overflow: hidden; }
       <button class="tile big" data-free="talk" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></span><span data-en="Talk to Sakhi">सखी से बात</span><small data-en="Chat, riddles, antakshari, anything">गपशप, पहेली, अंताक्षरी, कुछ भी</small></button>
       <button class="tile" data-free="radio" data-like="old_songs bollywood bhajan ghazal english_music" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Songs & radio">गाने और रेडियो</span><small data-en="India and the world">भारत और दुनिया</small></button>
       <button class="tile" data-free="tv" data-like="news cricket movies comedy" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-tv"/></svg></span><span data-en="TV">टीवी</span><small data-en="News, cricket, films">ख़बरें, क्रिकेट, फ़िल्में</small></button>
-      <button class="tile" data-free="fun" data-like="yoga spiritual games learning" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-gamepad-2"/></svg></span><span data-en="Yoga, satsang & games">योग, सत्संग और खेल</span><small data-en="Join live, play">लाइव जुड़ें, खेलें</small></button>
+      <button class="tile" data-free="fun" data-like="yoga spiritual games learning" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-gamepad-2"/></svg></span><span data-en="Yoga, satsang & games">योग, सत्संग और खेल</span><small data-en="Ludo · yoga · satsang">लूडो · योग · सत्संग</small></button>
       <button class="tile sos" id="f-help" type="button"><svg class="ico" aria-hidden="true"><use href="#i-siren"/></svg> <span data-en="Help – call 108">मदद – 108 पर फ़ोन</span></button>
     </div>
 
@@ -1008,7 +1016,8 @@ body.sg-open { overflow: hidden; }
         <li><b><span data-en="Songs, radio and TV">गाने, रेडियो और टीवी</span></b> – <span data-en="old and new songs, bhajans, radio from India and the world, news and cricket.">पुराने-नए गाने, भजन, भारत और दुनिया के रेडियो, ख़बरें और क्रिकेट।</span></li>
         <li><b><span data-en="With you at every step">हर कदम पर साथ</span></b> – <span data-en="anything unclear, or something doesn't feel right? Ask Sakhi – she explains calmly.">कुछ समझ न आए या किसी बात पर शक हो, तो सखी से पूछिए – वह आराम से समझा देती है।</span></li>
         <li><b><span data-en="Opens your apps by voice">बोलकर ऐप खोलें</span></b> – <span data-en="WhatsApp, YouTube, your local newspaper, Google Maps, live darshan, a taxi, medicines or groceries app – even the torch.">व्हाट्सऐप, यूट्यूब, अपना लोकल अख़बार, गूगल मैप, लाइव दर्शन, टैक्सी, दवाई या सामान मँगाने का ऐप – टॉर्च भी।</span></li>
-        <li><b><span data-en="Yoga, satsang and games">योग, सत्संग और खेल</span></b> – <span data-en="join live from home, every day.">रोज़ घर बैठे लाइव जुड़िए।</span></li>
+        <li><b><span data-en="Ludo, Snakes &amp; Ladders, Chausar">लूडो, साँप-सीढ़ी, चौसर</span></b> – <span data-en="the family's own board games – with the computer or together on one phone. Just say &quot;Let's play Ludo&quot;.">घर के अपने खेल – कंप्यूटर के साथ या एक ही फ़ोन पर मिलकर। बस बोलिए – "लूडो खेलना है"।</span></li>
+        <li><b><span data-en="Yoga, satsang and bhajan">योग, सत्संग और भजन</span></b> – <span data-en="join live from home, every day.">रोज़ घर बैठे लाइव जुड़िए।</span></li>
         <li><b><span data-en="Free, for every age">हर उम्र के लिए, मुफ़्त</span></b> – <span data-en="sign in with Google or your mobile number. Sakhi is an AI and says so.">Google या मोबाइल नंबर से लॉग इन। सखी एक AI है और यह साफ़ बताती है।</span></li>
       </ul>
       <button class="btn primary" type="button" data-door="start"><span data-en="Start free">मुफ़्त शुरू करें</span></button>
@@ -1152,15 +1161,15 @@ body.sg-open { overflow: hidden; }
 
   <!-- मिलन और खेल: community events (set by SadaSneha), games with Sneha by voice, and a card game -->
   <section id="v-fun" class="view hidden">
-    <div class="card"><h2><svg class="ico" aria-hidden="true"><use href="#i-calendar-heart"/></svg> <span data-en="Coming up – join from home">आने वाले कार्यक्रम – घर बैठे जुड़िए</span></h2><div id="fun-events"><p class="muted">…</p></div>
-      <div id="fun-player" class="tv-player hidden"></div></div>
     <div class="card sg-card"><h2><svg class="ico" aria-hidden="true"><use href="#i-gamepad-2"/></svg> <span data-en="Board games – play with family">घर के खेल – अपनों के साथ</span></h2>
       <p class="muted" style="margin:0 0 10px"><span data-en="Play with the computer, together on one phone, or online with family. Or just say: &quot;Let's play Ludo&quot;">कंप्यूटर के साथ, एक ही फ़ोन पर मिलकर, या दूर बैठे अपनों के साथ। या बस बोलिए – "लूडो खेलना है"</span></p>
       <div class="sg-grid">
-        <button class="sg-btn" type="button" data-sgame="ludo"><span class="sg-ic" aria-hidden="true">🎲</span><b data-en="Ludo">लूडो</b></button>
-        <button class="sg-btn" type="button" data-sgame="snake"><span class="sg-ic" aria-hidden="true">🐍</span><b data-en="Snakes &amp; Ladders">साँप-सीढ़ी</b></button>
-        <button class="sg-btn" type="button" data-sgame="chausar"><span class="sg-ic" aria-hidden="true">🎯</span><b data-en="Chausar">चौसर</b></button>
+        <button class="sg-btn" type="button" data-sgame="ludo"><img class="sg-pic" src="img/games/ludo.jpg" alt="" width="96" height="96" loading="lazy"><b data-en="Ludo">लूडो</b></button>
+        <button class="sg-btn" type="button" data-sgame="snake"><img class="sg-pic" src="img/games/snake.jpg" alt="" width="96" height="96" loading="lazy"><b data-en="Snakes &amp; Ladders">साँप-सीढ़ी</b></button>
+        <button class="sg-btn" type="button" data-sgame="chausar"><img class="sg-pic" src="img/games/chausar.jpg" alt="" width="96" height="96" loading="lazy"><b data-en="Chausar">चौसर</b></button>
       </div></div>
+    <div class="card"><h2><svg class="ico" aria-hidden="true"><use href="#i-calendar-heart"/></svg> <span data-en="Coming up – join from home">आने वाले कार्यक्रम – घर बैठे जुड़िए</span></h2><div id="fun-events"><p class="muted">…</p></div>
+      <div id="fun-player" class="tv-player hidden"></div></div>
     <div class="card"><h2><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg> <span data-en="Games with Sneha (just talk)">स्नेहा के साथ खेल (बस बोलिए)</span></h2>
       <div class="fun-grid">
         <button class="btn secondary" type="button" data-play="चलो पहेली खेलते हैं, एक पहेली पूछो"><svg class="ico" aria-hidden="true"><use href="#i-puzzle"/></svg> <span data-en="Riddles">पहेली</span></button>
@@ -1585,7 +1594,7 @@ body.sg-open { overflow: hidden; }
     <div class="card talk">
       <div class="talk-face"><canvas id="talk-canvas" width="512" height="512" aria-label="स्नेहा"></canvas>
         <video id="talk-self" class="hidden" playsinline muted></video>
-        <span class="talk-ai">स्नेहा – आपकी AI सहायिका</span><span id="talk-cam-on" class="talk-cam hidden">● कैमरा चालू</span><span id="talk-mood" class="talk-mood hidden"></span>
+        <span class="talk-ai">स्नेहा – आपकी डिजिटल सहेली</span><span id="talk-cam-on" class="talk-cam hidden">● कैमरा चालू</span><span id="talk-mood" class="talk-mood hidden"></span>
         <div id="face-notes" class="face-notes hidden" aria-hidden="true"><span>♪</span><span>♫</span><span>♩</span><span>♬</span><span>♪</span><p>🎵 गाना ढूँढ रही हूँ…</p></div></div>
       <button type="button" id="talk-switch" class="talk-switch hidden"></button>
       <div id="talk-sym" class="talk-sym idle" aria-live="polite"><span class="sym"><svg class="ico" aria-hidden="true"><use href="#i-pointer"/></svg></span><span class="lbl">बटन दबाइए</span></div>
@@ -5724,7 +5733,7 @@ function sakhiFace(on) {
   // family face recognition belongs to the family's phone; the report link names who answered
   const fo = $('#face-open'); if (fo) fo.classList.toggle('hidden', isFreeUser());
   const rp = $('#talk-report'); if (rp) rp.innerHTML = '🚩 ' + (on ? T('सखी का जवाब ठीक नहीं लगा? बताइए', 'Sakhi\'s reply felt wrong? Tell us') : T('स्नेहा का जवाब ठीक नहीं लगा? बताइए', 'Sneha\'s reply felt wrong? Tell us'));
-  const tag = box.querySelector('.talk-ai'); if (tag) tag.textContent = on ? T('सखी – स्नेहा की सहेली (AI)', 'Sakhi – Sneha\'s friend (AI)') : T('स्नेहा – आपकी AI सहायिका', 'Sneha – your AI companion');
+  const tag = box.querySelector('.talk-ai'); if (tag) tag.textContent = on ? T('सखी – स्नेहा की डिजिटल सहेली', 'Sakhi – Sneha\'s digital friend') : T('स्नेहा – आपकी डिजिटल सहेली', 'Sneha – your digital friend');
 }
 // One picture throughout: the video itself. While her voice sounds it plays (lips, face and head move); when she
 // stops, it plays on to the next moment her mouth is calmly closed and rests there – no switch, no jump.
@@ -5874,6 +5883,7 @@ $('#f-out').addEventListener('click', () => {
 // ---- the one-time tour: what the app is, then what they enjoy ----
 const TOUR = [
   ['💛', T('नमस्ते! मैं सखी हूँ', 'Hello! I am Sakhi'), T('स्नेहा की सहेली। गपशप, पहेलियाँ, अंताक्षरी, सवाल – कुछ भी पूछिए, मैं आपकी भाषा में बात करती हूँ।', 'Sneha\'s friend. Chat, riddles, antakshari, questions – I talk in your language.')],
+  ['🎲', T('लूडो, साँप-सीढ़ी, चौसर', 'Ludo, Snakes & Ladders, Chausar'), T('घर के अपने खेल – कंप्यूटर के साथ, या घर वालों के साथ एक ही फ़ोन पर। बस बोलिए – "लूडो खेलना है"।', 'The family\'s own board games – with the computer, or together on one phone. Just say "Let\'s play Ludo".')],
   ['🎶', T('गाने, रेडियो और टीवी', 'Songs, radio and TV'), T('पुराने-नए गाने, भजन, भारत और दुनिया के रेडियो, ख़बरें, क्रिकेट और फ़िल्में – सब मुफ़्त।', 'Old and new songs, bhajans, radio from India and the world, news, cricket and films – all free.')],
   ['🧘', T('योग, सत्संग और खेल', 'Yoga, satsang and games'), T('रोज़ सुबह योग, शाम की भजन संध्या, रविवार सत्संग – घर बैठे लाइव जुड़िए।', 'Daily morning yoga, evening bhajan sandhya, Sunday satsang – join live from home.')],
   ['👪', T('और माता-पिता के लिए स्नेहा', 'And Sneha for your parents'), T('दूर रहते हैं? स्नेहा रोज़ उनसे बात करती है और कुछ गड़बड़ हो तो आपको बताती है। 7 दिन मुफ़्त।', 'Far away? Sneha talks with them daily and tells you if anything is wrong. 7 days free.')],
@@ -5882,7 +5892,7 @@ const TOUR = [
 let tourAt = 0;
 function tourDraw() {
   const [ic, h, p] = TOUR[tourAt], last = tourAt === TOUR.length - 1;
-  $('#f-tour .tour-pages').innerHTML = `<div class="tour-ic">${tourAt === 0 ? '<img src="sakhi.jpg" alt="" onerror="this.replaceWith(document.createTextNode(\'💛\'))">' : ic}</div><h2>${h}</h2><p>${p}</p>${last ? '<div class="chips" id="tour-likes"></div>' : ''}`;
+  $('#f-tour .tour-pages').innerHTML = `<div class="tour-ic">${tourAt === 0 ? '<img src="sakhi.jpg" alt="" onerror="this.replaceWith(document.createTextNode(\'💛\'))">' : ic === '🎲' ? '<span class="tour-games">' + ['ludo', 'snake', 'chausar'].map((k) => `<img src="img/games/${k}.jpg" alt="">`).join('') + '</span>' : ic}</div><h2>${h}</h2><p>${p}</p>${last ? '<div class="chips" id="tour-likes"></div>' : ''}`;
   if (last) likesChips($('#tour-likes'), String(store.get('gs_ulikes') || '').split(',').filter(Boolean));
   $('#f-tour .tour-dots').innerHTML = TOUR.map((x, i) => `<span class="${i === tourAt ? 'on' : ''}"></span>`).join('');
   $('#tour-next').textContent = last ? T('शुरू करें', 'Start') : T('आगे', 'Next');
@@ -6006,6 +6016,7 @@ const INTRO_SAKHI = [
   'अरे स्नेहा, इतनी तारीफ़! नमस्ते जी, मैं सखी हूँ!',
   'पुराने गाने, भजन, ग़ज़ल – बस नाम लीजिए, गाना हाज़िर।',
   'और अंताक्षरी में मुझे हराना आसान नहीं – एक बार आज़माकर देखिए!',
+  'और जब मन करे – लूडो, साँप-सीढ़ी और चौसर! घर वालों के साथ एक बाज़ी हो जाए – बस बोलिए, "लूडो खेलना है"।',
   'क्रिकेट का स्कोर, आज की ख़बरें, टैक्सी या ट्रेन का टिकट – एक आवाज़, और काम हो गया।',
   'और जो अपने दूर रहते हैं – स्नेहा उन्हें रोज़ आपकी ख़ैरियत बताती है, ताकि उनके मन को भी चैन रहे।',
   'तो देर किस बात की? "शुरू करें" दबाइए, और बोलिए – "नमस्ते स्नेहा!"',
@@ -6020,6 +6031,7 @@ function introOpen() {
       <div class="intro-stage" data-mode="sneha">
         <div class="if if-sneha"><img class="iv-sneha" src="face/mood/sneha-happy.jpg" alt=""><span class="if-name">${T('स्नेहा', 'Sneha')}</span></div>
         <div class="if if-sakhi"><img class="iv-sakhi mood-still" src="face/mood/sakhi-happy.jpg" alt=""><span class="if-name">${T('सखी', 'Sakhi')}</span></div>
+        <div class="intro-games" aria-hidden="true"><img src="img/games/ludo.jpg" alt=""><img src="img/games/snake.jpg" alt=""><img src="img/games/chausar.jpg" alt=""></div>
       </div>
       <p class="intro-cc" aria-live="polite"></p>
       <div class="intro-btns"><button class="btn secondary" type="button" data-intro="skip">${T('छोड़ें', 'Skip')}</button><button class="btn secondary hidden" type="button" data-intro="tour">▶ ${T('ऐप की सैर देखें', 'Watch the app tour')}</button><button class="btn primary hidden" type="button" data-intro="start">${T('शुरू करें', 'Start')}</button></div></div>`;
@@ -6057,6 +6069,7 @@ function introOpen() {
     for (const line of INTRO_SAKHI) {
       if (!live()) return;
       cc.textContent = line;
+      stage.classList.toggle('show-games', /लूडो/.test(line));   // the three family games pop up while she talks about them
       const t0 = performance.now();
       introOn(lk); TALK.speaking = true; try { lipStart(line, null, 0); } catch (e) {}
       await Promise.race([phoneVoice(line, 'hi-IN'), wait(1500 + line.length * 85)]);
@@ -6064,7 +6077,7 @@ function introOpen() {
       const read = 1200 + line.length * 45 - (performance.now() - t0); if (read > 0) await wait(read);   // no voice on this phone: time to read
     }
     if (!live()) return;
-    stage.dataset.mode = 'end'; cc.textContent = INTRO_TAG; cc.classList.add('intro-tag');
+    stage.classList.remove('show-games'); stage.dataset.mode = 'end'; cc.textContent = INTRO_TAG; cc.classList.add('intro-tag');
     box.querySelector('[data-intro="start"]').classList.remove('hidden'); box.querySelector('[data-intro="tour"]').classList.remove('hidden'); box.querySelector('[data-intro="skip"]').classList.add('hidden');
     try { localStorage.setItem(introKey(), '1'); } catch (e) {}
   })();
