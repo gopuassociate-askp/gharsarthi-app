@@ -718,6 +718,15 @@ header h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sg-wait { position: absolute; top: 45%; left: 0; right: 0; text-align: center; color: #fff; font-size: 20px; }
 .sg-frame { flex: 1; width: 100%; border: 0; background: transparent; }
 body.sg-open { overflow: hidden; }
+
+/* more than one parent on one phone: their names at the top of the family home */
+.par-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+.par-chip { padding: 8px 16px; border-radius: 999px; border: 2px solid #fdba74; background: #fff7ed; color: #7c2d12; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; min-height: 44px; }
+.par-chip.on { background: #c2410c; border-color: #c2410c; color: #fff; }
+.par-add { padding: 6px 12px; border-radius: 999px; border: 1px dashed #c2410c; background: transparent; color: #c2410c; font: inherit; font-size: 14px; cursor: pointer; min-height: 40px; }
+.par-form { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.par-form input { flex: 1 1 160px; font-size: 18px; text-align: center; letter-spacing: 1px; }
+.par-form .par-err { flex-basis: 100%; margin: 0; color: #b91c1c; font-size: 14px; }
   /* ==== Two looks (founder, 6 Dec 2026) ====
      body.ui-modern – family, free users and visitors: a clean, everyday-app look (white surfaces, one accent colour,
        16 px text, flat buttons, a quick-action grid, a bottom tab bar), WCAG 2.2 AA, 48 dp targets.
@@ -2691,7 +2700,7 @@ document.addEventListener('click', async (e) => {
 $('#login-go').addEventListener('click', () => {
   const c = $('#code-in').value.trim().toUpperCase().replace(/\s/g, '');
   if (!/^GS-[A-Z0-9]{8}$/.test(c)) { $('#login-err').textContent = 'कोड ऐसा दिखना चाहिए: GS-XXXXXXXX'; return; }
-  store.set('gs_code', c); $('#login-err').textContent = ''; show('home');
+  store.set('gs_code', c); parAdd(c); $('#login-err').textContent = ''; show('home');
 });
 $('#logout').addEventListener('click', () => signOutAll());
 
@@ -3051,7 +3060,7 @@ async function onGoogle(credential) {
     if (!j.ok) { $('#g-msg').textContent = 'Google से लॉगिन नहीं हो पाया, फिर कोशिश करें / Google login failed, please try again'; return; }
     $('#g-msg').textContent = '';
     store.set('gs_g_email', j.email || ''); store.set('gs_g_name', j.name || '');
-    if (j.code) { store.set('gs_code', j.code); return askPermsThen('home'); }
+    if (j.code) { store.set('gs_code', j.code); parAdd(j.code); (j.others || []).forEach((o) => parAdd(o.code, o.elder)); return askPermsThen('home'); }
     // not a family owner: perhaps a member of someone's family circle
     try { const m = await circleCall({ action: 'login', cred: credential }); if (m.ok) { store.set('gs_member', m.key); return show('care'); } } catch (e) {}
     askPermsThen('signup');
@@ -5540,7 +5549,7 @@ function signupPhoneOk() { const f = $('#f-family_phone'); return !f || (store.g
 // ---- sign out (any home): this phone forgets who it was; a different number or Gmail can sign in next ----
 async function signOutAll() {
   if (!window.confirm(T('इस फ़ोन पर लॉग-आउट करें? फिर किसी दूसरे नंबर या Gmail से लॉग इन कर सकते हैं।', 'Sign out on this phone? You can then sign in with another number or Gmail.'))) return;
-  ['gs_code', 'gs_last', 'gs_role', 'gs_member', 'gs_user', 'gs_uname', 'gs_ulang', 'gs_ulikes', 'gs_phone_ok', 'gs_g_email', 'gs_g_name', 'gs_plan_pick', 'gs_buy'].forEach((k) => store.del(k));
+  ['gs_code', 'gs_parents', 'gs_last', 'gs_role', 'gs_member', 'gs_user', 'gs_uname', 'gs_ulang', 'gs_ulikes', 'gs_phone_ok', 'gs_g_email', 'gs_g_name', 'gs_plan_pick', 'gs_buy'].forEach((k) => store.del(k));
   try { if (OTP.fb) await OTP.fb.signOut(); } catch (e) {}
   ulog('step', 'sign-out'); show(entryView());
 }
@@ -7337,6 +7346,56 @@ function sgameHide() {
 const fsCloseBeforeGame = fsClose;
 fsClose = function (silent) { const el = FS; if (el && el.id === 'sgame') { FS = null; sgameHide(); if (!silent && history.state && history.state.fs) { try { history.back(); } catch (e) {} } return; } fsCloseBeforeGame(silent); };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-sgame]'); if (b) sgameOpen(b.dataset.sgame, 'card'); });
+// ---- More than one parent on one phone: Papa and Mummy may each have their own Sneha (two codes). The family home shows
+// a row of their names at the top; one tap switches to the other parent. The same APK, one sign-in.
+// Codes come from: Google sign-in (the server also sends the other parents under the same Gmail), the code login,
+// and "+ दूसरे माता-पिता" (type the other parent's code). Alerts: each parent's page, once opened, subscribes
+// this phone for that parent too (pushOn), so the calls/alerts of both reach this phone.
+function parList() { try { const l = JSON.parse(store.get('gs_parents') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function parAdd(code, name) {
+  code = String(code || '').trim().toUpperCase();
+  if (!/^GS-[A-Z0-9]{8}$/.test(code) || /^GS-(DEMO|FOUNDER)/.test(code)) return;
+  const l = parList(), x = l.find((p) => p.code === code);
+  if (x) { if (name) x.name = String(name).slice(0, 40); } else l.push({ code, name: String(name || '').slice(0, 40) });
+  store.set('gs_parents', JSON.stringify(l.slice(0, 6)));
+}
+function parSwitch(code) {
+  if (!code || code === store.get('gs_code')) return;
+  ulog('tap', 'parent-switch');
+  store.set('gs_code', code); store.del('gs_last'); store.del('gs_push');
+  location.reload();   // a clean start for the other parent: status, chat, medicines, calls – all for them
+}
+function parBar() {
+  const home = $('#v-home'); if (!home || store.get('gs_role') === 'elder') return;
+  let bar = $('#par-bar');
+  if (!bar) { bar = document.createElement('div'); bar.id = 'par-bar'; bar.className = 'par-bar'; home.prepend(bar); }
+  const l = parList(), now = store.get('gs_code');
+  const chips = l.length > 1 ? l.map((p) => `<button type="button" class="par-chip${p.code === now ? ' on' : ''}" data-par="${esc(p.code)}" aria-pressed="${p.code === now}">${p.code === now ? '● ' : ''}${esc(p.name || p.code)}</button>`).join('') : '';
+  bar.innerHTML = `${chips}<button type="button" class="par-add" data-par-add>+ ${T('दूसरे माता-पिता', 'Another parent')}</button>
+    <div class="par-form hidden"><input id="par-code" autocomplete="off" autocapitalize="characters" placeholder="GS-XXXXXXXX" aria-label="${T('उनका कोड', 'Their code')}"><button type="button" class="btn primary" data-par-go>${T('जोड़ें', 'Add')}</button>
+    <p class="muted small" style="margin:4px 0 0">${T('पापा और मम्मी के अलग कोड हों तो दूसरे का कोड यहाँ डालें – फिर ऊपर नाम दबाकर बदलें।', 'If Papa and Mummy have separate codes, enter the other code here – then switch by tapping the name above.')}</p><p class="par-err" role="alert"></p></div>`;
+}
+document.addEventListener('click', async (e) => {
+  const c = e.target.closest('[data-par]'); if (c) return parSwitch(c.dataset.par);
+  if (e.target.closest('[data-par-add]')) { const f = $('#par-bar .par-form'); f.classList.toggle('hidden'); if (!f.classList.contains('hidden')) $('#par-code').focus(); return; }
+  if (e.target.closest('[data-par-go]')) {
+    const code = $('#par-code').value.trim().toUpperCase().replace(/\s/g, ''), err = $('#par-bar .par-err');
+    if (!/^GS-[A-Z0-9]{8}$/.test(code)) { err.textContent = T('कोड ऐसा दिखना चाहिए: GS-XXXXXXXX', 'The code looks like GS-XXXXXXXX'); return; }
+    err.textContent = T('जाँच रहे हैं…', 'Checking…');
+    try {
+      const j = await (await fetch(API.status + '?code=' + encodeURIComponent(code))).json();
+      if (!j.ok || !j.family) { err.textContent = T('यह कोड नहीं मिला।', 'This code was not found.'); return; }
+      parAdd(store.get('gs_code')); parAdd(code, j.family.address_as || j.family.elder_name || ''); parSwitch(code);
+    } catch (x) { err.textContent = T('इंटरनेट नहीं मिला, फिर कोशिश करें।', 'No internet, please try again.'); }
+  }
+});
+// after the family home loads a parent: remember them (with their name) and draw the row
+const renderBeforeParents = render;
+render = function (j) {
+  try { renderBeforeParents(j); } finally {
+    try { const f = (j && j.family) || {}; parAdd(store.get('gs_code'), f.address_as || f.elder_name || ''); parBar(); } catch (e) {}
+  }
+};
 </script>
 </body>
 </html>
