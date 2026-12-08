@@ -721,6 +721,30 @@ body.sg-open { overflow: hidden; }
 /* her label ("सखी – स्नेहा की डिजिटल सहेली") sat under her circle: the circle starts just below it */
 .talk-face div.talk-sakhi:not(.mono) { margin-top: 34px; }
 .talk-face .talk-ai { z-index: 7; }
+/* Sneha guiding the sign-in right after the introduction (29-intro.js introGuide) */
+.st-guide { display: flex; gap: 12px; align-items: center; background: #fff7ed; border: 2px solid #fdba74; border-radius: 18px; padding: 10px 12px; margin: 10px 0; }
+.st-guide img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; border: 3px solid #f97316; transition: box-shadow .2s; }
+.st-guide.speaking img { box-shadow: 0 0 0 6px rgba(249, 115, 22, .25); }
+.st-guide p { margin: 0; font-size: 18px; line-height: 1.45; color: #7c2d12; }
+.st-glow { border-radius: 14px; box-shadow: 0 0 0 4px rgba(249, 115, 22, .55); animation: stGlow 1.4s ease-in-out infinite; }
+@keyframes stGlow { 50% { box-shadow: 0 0 0 9px rgba(249, 115, 22, .18); } }
+@media (prefers-reduced-motion: reduce) { .st-glow { animation: none; } }
+
+/* a new free user's welcome: Sneha small in the corner while Sakhi says hello, then she fades away (27-free.js) */
+.talk-face .wl-sneha { position: absolute; top: 10px; right: 10px; width: 76px; height: 76px; border-radius: 50%; overflow: hidden; z-index: 8;
+  border: 3px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,.22); transition: opacity 1.6s ease, transform 1.6s ease; }
+.talk-face .wl-sneha img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.talk-face .wl-sneha.speaking { box-shadow: 0 0 0 4px rgba(234, 120, 60, .55), 0 4px 14px rgba(0,0,0,.22); }
+.talk-face .wl-sneha.gone { opacity: 0; transform: scale(.7) translateY(-10px); }
+.wl-card { margin: 12px 0; }
+.wl-card .wl-q { font-size: 21px; font-weight: 700; margin: 0 0 10px; }
+.wl-card .wl-steps { text-align: left; margin: 0 0 10px; padding-left: 22px; font-size: 18px; line-height: 1.55; }
+.wl-card .wl-steps li { margin-bottom: 6px; }
+.wl-card .wl-btns { display: flex; flex-direction: column; gap: 10px; }
+.wl-card .wl-btns .btn { font-size: 19px; min-height: 52px; }
+.wl-help { display: block; margin: 10px auto 0; font-size: 18px; }
+.wl-card > p { text-align: left; }
+.wl-card .wl-q { text-align: center; }
   /* ==== Two looks (founder, 6 Dec 2026) ====
      body.ui-modern – family, free users and visitors: a clean, everyday-app look (white surfaces, one accent colour,
        16 px text, flat buttons, a quick-action grid, a bottom tab bar), WCAG 2.2 AA, 48 dp targets.
@@ -981,7 +1005,7 @@ body.sg-open { overflow: hidden; }
   <!-- Welcome: no code saved yet -->
   <section id="v-welcome" class="view">
     <div class="card sneha-hero">
-      <figure class="sneha-face"><img src="sneha.jpg" width="170" height="170" alt="स्नेहा / Sneha"><figcaption><span data-en="Sneha – your AI companion">स्नेहा – आपकी AI सहायिका</span></figcaption></figure>
+      <figure class="sneha-face"><img src="sneha.jpg" width="170" height="170" alt="स्नेहा / Sneha"><figcaption><span data-en="Sneha – your digital friend">स्नेहा – आपकी डिजिटल सहेली</span></figcaption></figure>
       <div class="clip"><button class="btn secondary" id="meet-sneha">▶ <span data-en="Meet Sneha">स्नेहा से मिलिए</span></button><video id="meet-video" class="hidden" src="video/welcome.mp4" poster="sneha.jpg" controls playsinline preload="none"></video></div>
       <h2><span data-en="Namaste, I am Sneha 🙏">नमस्ते, मैं स्नेहा हूँ 🙏</span></h2>
       <p><span data-en="I call your loved ones every day to lovingly ask how they are, remind them about meals and medicines, and listen to their old stories – and if anything seems wrong, I tell you at once.">मैं रोज़ आपके अपनों को फ़ोन करके प्यार से हालचाल पूछती हूँ, खाने और दवाई की याद दिलाती हूँ, उनकी पुरानी बातें सुनती हूँ – और कुछ भी गड़बड़ लगे तो तुरंत आपको बताती हूँ।</span></p>
@@ -1647,7 +1671,7 @@ body.sg-open { overflow: hidden; }
     <div class="card sneha-intro">
       <img src="sneha.jpg" width="96" height="96" alt="स्नेहा / Sneha">
       <div><h2><span data-en="Namaste, I am Sneha 🙏">नमस्ते, मैं स्नेहा हूँ 🙏</span></h2>
-      <p class="muted"><span data-en="Your AI companion. I talk on the phone in your family's language, with the same warm voice every day.">आपकी AI सहायिका। मैं रोज़ उसी प्यारी आवाज़ में, आपके परिवार की भाषा में फ़ोन पर बात करती हूँ।</span></p></div>
+      <p class="muted"><span data-en="Your digital friend. I talk on the phone in your family's language, with the same warm voice every day.">आपकी डिजिटल सहेली। मैं रोज़ उसी प्यारी आवाज़ में, आपके परिवार की भाषा में फ़ोन पर बात करती हूँ।</span></p></div>
     </div>
     <div class="card">
       <h2><span data-en="Hear Sneha">स्नेहा को सुनिए</span></h2>
@@ -2369,7 +2393,10 @@ function draftLoad() {
 // what is still empty (for "finish later" and the reminder)
 function draftPending() {
   let d = null; try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
-  if (!d) return null;
+  if (!d || !d.v) return null;
+  // only a sign-up someone really began: they typed a name, a number or how to address the elder (the form saves itself
+  // as soon as it loads, so an empty one must not say "your registration is unfinished" – founder, 8 Dec 2026)
+  if (!['family_name', 'family_phone', 'address_as', 'elder_name'].some((k) => String(d.v[k] || '').trim())) return null;
   const want = ['family_name', 'family_phone', 'elder_gender', 'address_as', 'language', 'elder_age', 'breakfast_time', 'lunch_time', 'consent'];
   return { at: d.at, left: want.filter((k) => !d.v[k] || (Array.isArray(d.v[k]) && !d.v[k].length)).length };
 }
@@ -4067,6 +4094,12 @@ $('#ecode-go').addEventListener('click', () => {
   const c = $('#ecode-in').value.trim().toUpperCase().replace(/\s/g, '');
   if (!/^GS-[A-Z0-9]{8}$/.test(c)) { $('#ecode-err').textContent = T('कोड ऐसा दिखना चाहिए: GS-XXXXXXXX', 'The code looks like GS-XXXXXXXX'); return; }
   if (typeof reviewerCode === 'function' && reviewerCode(c, 'elder')) return;
+  // a second parent's code on a phone that already has one (founder, 8 Dec 2026: Papa's code, then Mummy's – Papa was lost
+  // and the phone stayed on Mummy's elder screen): this is a son's or daughter's phone – keep both, open the family side
+  const prev = store.get('gs_code');
+  if (prev && prev !== c && /^GS-[A-Z0-9]{8}$/.test(prev) && !/^GS-(DEMO|FOUNDER)/.test(prev)) {
+    parAdd(prev); parAdd(c); store.set('gs_code', c); store.del('gs_last'); store.del('gs_push'); parCaretaker(); show('home'); return;
+  }
   store.set('gs_code', c); store.set('gs_role', 'elder'); show('elder');
 });
 $('#e-switch').addEventListener('click', () => { store.set('gs_role', 'family'); store.set('gs_elder_phone', 'yes'); show('home'); });
@@ -4768,6 +4801,8 @@ function talkStill() {
   } catch (e) { return ''; }
 }
 async function talkNudge(n) {
+  // a new free user's welcome with Sneha, or her handover to Sakhi: no "are you there?" in Sakhi's voice over it (27-free.js)
+  if (TALK.welcome || (typeof WL !== 'undefined' && (WL.busy || WL.check)) || $('#wl-card')) { talkState('बटन दबाकर बोलिए', 'Press the button and speak'); return; }
   TALK.busy = true; TALK.cut = false;
   try {
     const j = await (await fetch(API.talk, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -4915,7 +4950,7 @@ async function talkSend(blob, typed, extra) {
     // the filler she is saying right now ("अरे वाह…"), so her answer goes on from it instead of saying it again
     const fk = TALK.tm && TALK.tm.kind, fa = fk && FILLERS.kinds && FILLERS.kinds[fk] && FILLERS.kinds[fk].sneha ? FILLERS.kinds[fk].sneha.ack : [];
     const filled = String(TALK.lang || 'hi-IN').startsWith('hi') && fa && fa.length ? (Array.isArray(fa[0]) ? fa[0][1] : fa[0]) : '';
-    const body = { ears: storyEars() || undefined, filled: filled || undefined, wx: TALK_WX || undefined, loc: TALK_LOC || undefined, wx_here: TALK_LOC && TALK_LOC.at === 'other_city' ? TALK_WX_HERE || undefined : undefined, likes: likesForSneha(), intro: store.get('gs_intro') !== 'off', ctx: TALK.ctx || undefined, code: store.get('gs_code') || undefined, key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), voice: isFreeUser() ? 'phone' : undefined, persona: TALK.wantSakhi === istDay(new Date()) && TALK.persona === 'sakhi' ? 'sakhi' : undefined, lang: isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined, audio: b64, mime: blob ? blob.type : '', text: typed || undefined, history: TALK.history, mood: TALK.mood, cam: !!TALK.cam, cam_first: !!TALK.cam && !TALK.camSent, image: talkStill(), photo_ok: store.get('gs_photo_ok') === 'yes', who: whoNow,
+    const body = { ears: storyEars() || undefined, filled: filled || undefined, wx: TALK_WX || undefined, loc: TALK_LOC || undefined, wx_here: TALK_LOC && TALK_LOC.at === 'other_city' ? TALK_WX_HERE || undefined : undefined, likes: likesForSneha(), intro: store.get('gs_intro') !== 'off', ctx: TALK.ctx || undefined, code: store.get('gs_code') || undefined, key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), voice: isFreeUser() && !TALK.welcome ? 'phone' : undefined, welcome: TALK.welcome || undefined, welcome_shown: TALK.welcome && store.get(welcomeKey() + ':intro') ? true : undefined, persona: TALK.wantSakhi === istDay(new Date()) && TALK.persona === 'sakhi' ? 'sakhi' : undefined, lang: isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined, audio: b64, mime: blob ? blob.type : '', text: typed || undefined, history: TALK.history, mood: TALK.mood, cam: !!TALK.cam, cam_first: !!TALK.cam && !TALK.camSent, image: talkStill(), photo_ok: store.get('gs_photo_ok') === 'yes', who: whoNow,
         // an emergency being checked: her question after a symptom, her offer to call 108, no answer, a sharp voice
         check: TALK.check || undefined, offer: TALK.offer || undefined, check_silent: extra && extra.silent ? true : undefined, sharp: blob && TALK.sharp ? true : undefined };
     // Sneha's ordinary chat streams (her first sentence plays while the rest is written); never an emergency check,
@@ -4930,6 +4965,9 @@ async function talkSend(blob, typed, extra) {
     if (TALK.tm && st) TALK.tm.streamed = true;
     const j = st ? st.j : await (await fetch(API.talk, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
     TALK.check = j.check || null; TALK.offer = j.offer || ''; TALK.sharp = false;
+    // a new free user's welcome: keep what they told Sneha; once the server hands over, Sakhi from now on
+    if (TALK.welcome && j.ok !== false) { try { welcomeKeep(j.learnt); } catch (e) {} if (!j.welcome && !j.urgent && !store.get(welcomeKey() + ':pending')) welcomeEnd(); }
+    TALK.welcomeLast = !!(TALK.welcome && j.welcome && j.welcome_left <= 1);
     if (TALK.cam) TALK.camSent = true;
     if (TALK.tm) TALK.tm.reply = performance.now();
     if (!j.ok) {
@@ -4966,6 +5004,12 @@ async function talkSend(blob, typed, extra) {
     }
     // Sneha's share of the day is over: she said goodbye in her own voice; now Sakhi says hello in the phone's
     if (j.handover && !TALK.cut) { TALK.persona = 'sakhi'; sakhiFace(true); talkLog('s', SAKHI_HELLO); TALK.history.push({ r: 's', t: SAKHI_HELLO }); await talkSpeak('', '', SAKHI_HELLO); }
+    // she offered the app's introduction video and they said yes: it plays now; she goes on after it (27-free.js)
+    if (TALK.welcome && j.learnt && j.learnt.show && !j.urgent && !j.play && !j.open && !TALK.cut && TALK.open && !store.get(welcomeKey() + ':intro')) { welcomeIntro(); return; }
+    // the welcome's handover: Sakhi has answered them – Sneha asks if the talk with Sakhi worked (27-free.js)
+    if (typeof WL !== 'undefined' && WL.check && TALK.persona === 'sakhi' && !j.urgent && !TALK.cut && TALK.open && j.reply) { await welcomeSakhiCheck(); return; }
+    // the welcome's last reply: Sneha checks the phone's voice and hands over to Sakhi (27-free.js); after a song or an app, later
+    if (TALK.welcomeLast && !j.urgent && TALK.open) { TALK.welcomeLast = false; if (j.play || j.open || TALK.cut) store.set(welcomeKey() + ':pending', '1'); else { await welcomeHandover(); return; } }
     if (!(TALK.rec && TALK.rec.state === 'recording')) talkState('बटन दबाकर बोलिए', 'Press the button and speak');
     if (j.open && !TALK.cut) cmdOpen(j.open);
     else if (j.play && !TALK.cut) { SONG.facts = j.song_facts || null; songPlay(j.play, j.play_id); }
@@ -5348,6 +5392,18 @@ async function appOpen(o) {
     if (d) url = 'https://wa.me/' + (d.length === 10 ? '91' + d : d);
   }
   if (SN && SN.openApp) { try { await SN.openApp({ pkg: o.key === 'paper' ? '' : (o.pkg || ''), url }); return; } catch (e) {} }
+  // the website in Chrome on an Android phone (admin demo pages, founder, 8 Dec 2026: "WhatsApp and IRCTC opened in Chrome,
+  // not the installed app that is already logged in"): an Android link that opens the installed app itself, and the website
+  // only if the app is not on the phone. Chrome opens apps only from a tap, so it is a big button (tried at once if allowed).
+  if (o.pkg && o.key !== 'paper' && /Android/i.test(navigator.userAgent) && /^[a-zA-Z0-9_.]+$/.test(o.pkg)) {
+    const fb = url ? ';S.browser_fallback_url=' + encodeURIComponent(url) : '';
+    const m = /^https:\/\/([^#]+)$/.exec(url || '');
+    const href = o.key === 'whatsapp' && m ? `intent://${m[1]}#Intent;scheme=https;package=${o.pkg}${fb};end`
+      : `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${o.pkg}${fb};end`;
+    gsCard(`<a class="btn dial" href="${esc(href)}">📱 ${esc(o.n || T('ऐप', 'App'))} ${T('खोलें', 'open')}</a><p class="muted small" style="margin:6px 0 0">${T('फ़ोन में ऐप हो तो वही खुलेगा, नहीं तो वेबसाइट।', 'Opens the app if it is on this phone, otherwise the website.')}</p>`);
+    try { if (navigator.userActivation && navigator.userActivation.isActive) location.href = href; } catch (e) {}
+    return;
+  }
   // the website: a new tab; a blocked pop-up becomes a button to press
   if (url) { let w = null; try { w = window.open(url, '_blank'); if (w) w.opener = null; } catch (e) {} if (!w) gsCard(`<a class="btn dial" href="${esc(url)}" target="_blank" rel="noopener">↗ ${esc(o.n || T('खोलें', 'Open'))}</a>`); }
 }
@@ -5377,7 +5433,9 @@ const PV_SCREEN = window.__PREVIEW && params.get('pv');
 if (PV_SCREEN === 'free' || PV_SCREEN === 'intro') { store.set('gs_user', 'preview'); store.set('gs_uname', 'राम'); store.set('gs_role', 'free'); store.set('gs_wake_ask', 'done'); }
 if (params.get('demo') === '1' && store.get('gs_code') === DEMO_CODE) store.set('gs_role', params.get('pv') === 'elder' ? 'elder' : 'family');
 // phones set up before this was remembered: only an elder's phone has saved how Sneha addresses them (gs_addr)
-if (!store.get('gs_elder_phone') && store.get('gs_addr') && store.get('gs_code') && store.get('gs_code') !== 'GS-DEMO') store.set('gs_elder_phone', 'yes');
+const PAR_MANY = (() => { try { return JSON.parse(localStorage.getItem('gs_parents') || '[]').length > 1; } catch (e) { return false; } })();   // a son's/daughter's phone with both parents (39-parents.js)
+if (PAR_MANY) { store.del('gs_elder_phone'); if (store.get('gs_role') === 'elder') store.set('gs_role', 'family'); }
+if (!PAR_MANY && !store.get('gs_elder_phone') && store.get('gs_addr') && store.get('gs_code') && store.get('gs_code') !== 'GS-DEMO') store.set('gs_elder_phone', 'yes');
 if (store.get('gs_elder_phone') === 'yes' && store.get('gs_code') && store.get('gs_code') !== 'GS-DEMO' && !params.get('demo')) store.set('gs_role', 'elder');
 if (PV_SCREEN === 'intro') setTimeout(() => { try { introOpen(); } catch (e) {} }, 600);
 show(PV_SCREEN === 'start' ? 'start' : PV_SCREEN === 'buy' ? 'buy' : params.get('ack') ? 'seen' : params.get('join') ? 'join' : params.get('health') && (store.get('gs_code') || store.get('gs_member')) ? 'health' : params.get('trip') && (store.get('gs_code') || store.get('gs_member')) ? 'trip' : params.get('chat') && (store.get('gs_code') || store.get('gs_member')) ? 'chat'
@@ -5466,6 +5524,13 @@ function otpSignedIn(r, phone, want) {
   const m = (r.matches || []).filter((x) => !want || x.role === want);
   const free = () => { store.set('gs_role', 'free'); ulog('step', 'free-signup', null, 'chosen'); show('free'); introOnce(); };
   const open = (x) => { store.set('gs_code', x.code); store.set('gs_role', x.role); if (x.role !== 'elder') store.del('gs_elder_phone'); try { localStorage.removeItem('gs_last'); } catch (e) {} toast(T('स्वागत है! 🙏', 'Welcome! 🙏')); show(x.role === 'elder' ? 'elder' : 'home'); if (x.role !== 'elder') introOnce(); };
+  // simple sign-in (founder, 8 Dec 2026: "after the OTP it did not enter and kept waiting – it should be a simple login"):
+  // open their family at once, no question; with several parents the row at the top of the family home switches
+  // (39-parents.js). Only a number that is nothing but an elder's own opens the elder's screen.
+  if (m.length && !want) {
+    const fam = m.filter((x) => x.role !== 'elder'), go = fam[0] || (m.length === 1 ? m[0] : null);
+    if (go) { fam.forEach((x) => parAdd(x.code, x.elder || '')); open(go); return; }
+  }
   if (m.length) {
     // their family (or families), and always Sakhi's free side too: anyone may simply enjoy the free app
     const box = $('#v-start .start-card') || document.body; let pick = $('#acct-pick');
@@ -5509,7 +5574,14 @@ function googleButton(el, msgEl, onToken) {
     try { await onToken(await googleToken()); ulog('step', 'google-ok'); }
     catch (x) {
       const code = String((x && x.code) || (x && x.message) || x);
-      if (!/popup-closed|cancelled-popup|cancelled/.test(code)) say(/operation-not-allowed|config|unauthorized-domain/.test(code)
+      // in the Android app, a Google failure is a setup matter on our side (founder, 8 Dec 2026: "self-help"): no codes,
+      // just the other way in, which always works – the mobile number box, glowing
+      const otp = $('#st-otp');
+      if (!/cancelled/.test(code) && nativeGoogle() && otp && el.id === 'st-google') {
+        say(T('Google से अभी नहीं हो पाया। कोई बात नहीं – नीचे अपना मोबाइल नंबर लिखिए, बस इतना ही काफ़ी है 👇', 'Google did not work just now. No problem – type your mobile number below, that is all 👇'));
+        otp.classList.add('st-glow'); otp.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => otp.classList.remove('st-glow'), 6000);
+        const inp = otp.querySelector('input'); if (inp) setTimeout(() => { try { inp.focus(); } catch (e) {} }, 700);
+      } else if (!/popup-closed|cancelled-popup|cancelled/.test(code)) say(/operation-not-allowed|config|unauthorized-domain/.test(code)
         ? T('Google से लॉग इन अभी चालू नहीं है; मोबाइल नंबर या कोड से आगे बढ़ें', 'Google sign-in is not on yet; use your mobile number or code')
         : /popup-blocked/.test(code) ? T('ब्राउज़र ने Google की खिड़की रोक दी; फिर से दबाइए', 'The browser blocked the Google window; tap again')
         : T('Google से लॉग इन नहीं हो पाया, फिर कोशिश कीजिए', 'Google sign-in failed, please try again') + ' (' + code.replace(/^auth\//, '').slice(0, 40) + ')');
@@ -5720,7 +5792,212 @@ function phoneHush() { try { if (NATIVE && SN && SN.ttsStop) SN.ttsStop(); else 
 const nativeEars = () => !!(NATIVE && SN && typeof SN.sttListen === 'function');
 
 // ---- Sakhi on the talk screen: her picture instead of Sneha's moving face ----
-const sakhiNow = () => TALK.persona === 'sakhi' || isFreeUser();
+// a new free user's welcome (founder, 8 Dec 2026): Sneha talks with them first, in her own voice and face, and
+// finds out what they like and what is hard for them on the phone; the server says when it is over, then Sakhi as usual
+const welcomeKey = () => 'gs_welcome:' + String(store.get('gs_user') || '').slice(0, 12);
+const welcomeOn = () => isFreeUser() && !!store.get('gs_user') && (store.get(welcomeKey()) === 'on' || !!store.get(welcomeKey() + ':pending'));
+function welcomeEnd() { if (store.get('gs_user')) store.set(welcomeKey(), 'done'); TALK.welcome = false; }
+// what they told her (her hidden notes): their name for the app, likes as home tiles, city on this phone only
+const WELCOME_LIKES = [[/पुरान|old song|किशोर|रफ़ी|रफी|लता/i, 'old_songs'], [/भजन|कीर्तन|आरती/i, 'bhajan'], [/ग़ज़ल|गज़ल|गजल/i, 'ghazal'], [/फ़िल्मी गान|फिल्मी गान|बॉलीवुड|गाने|गाना|संगीत|music/i, 'bollywood'],
+  [/ख़बर|खबर|समाचार|news/i, 'news'], [/क्रिकेट|cricket/i, 'cricket'], [/योग|yoga|कसरत/i, 'yoga'], [/खेल|पहेली|game/i, 'games'], [/हँसी|हंसी|चुटकुल|कॉमेडी|comedy/i, 'comedy'],
+  [/खाना|रसोई|पकवान|cooking|recipe/i, 'cooking'], [/पूजा|अध्यात्म|सत्संग|प्रवचन|spiritual/i, 'spiritual'], [/फ़िल्म|फिल्म|सिनेमा|movie/i, 'movies'], [/सीखना|पढ़ना|पढना|learn/i, 'learning']];
+async function welcomeKeep(l) {
+  if (!l) return;
+  const set = { action: 'set' };
+  if (l.name && l.name.length < 30) { set.name = l.name; store.set('gs_uname', l.name); }
+  if (l.likes) {
+    const have = String(store.get('gs_ulikes') || '').split(',').filter(Boolean);
+    const add = WELCOME_LIKES.filter(([re]) => re.test(l.likes)).map(([, k]) => k);
+    if (add.length > 1) { const i = add.indexOf('bollywood'); if (i >= 0 && (add.includes('old_songs') || add.includes('bhajan') || add.includes('ghazal'))) add.splice(i, 1); }   // "पुराने गाने" is not Bollywood
+    if (add.some((k) => !have.includes(k))) { set.interests = [...new Set([...have, ...add])]; store.set('gs_ulikes', set.interests.join(',')); }
+  }
+  if (l.city) store.set('gs_ucity', l.city);
+  if (set.name || set.interests) { try { await meCall(set); } catch (e) {} }
+}
+// a new account (the server said so at sign-in): Sneha welcomes them on the talk screen, after the introduction
+// (or at once when it does not play); the introduction's "शुरू करें" already opens the talk screen
+function welcomeGo(ms) {
+  setTimeout(() => {
+    const intro = $('#intro'); if (intro && !intro.classList.contains('hidden')) return;
+    if (welcomeOn() && !store.get(welcomeKey() + ':hi') && $('#v-talk').classList.contains('hidden') && !$('#v-free').classList.contains('hidden')) show('talk');
+  }, ms || 0);
+}
+// Sneha's recorded welcome lines (video/intro/w1–w5.mp3, her own voice; no cost per person), her words written too
+const WELCOME_SAY = {
+  w1: 'नमस्ते! मैं स्नेहा, आपकी डिजिटल सहेली। आपसे मिलकर बहुत अच्छा लगा! पहले बताइए, मैं आपको किस नाम से बुलाऊँ?',
+  w2: 'अब मैं आपको अपनी प्यारी सहेली सखी से मिलवाती हूँ। रोज़ की बातों में, गानों में और खेलों में, वही आपके साथ रहेगी।',
+  w3: 'सखी फ़ोन की अपनी आवाज़ में बोलती है, और आपके फ़ोन में अभी वह आवाज़ चालू नहीं है। चलिए, मिलकर एक मिनट में चालू करते हैं। स्क्रीन पर लिखे क़दम देखिए।',
+  w4: 'तो अब मैं चलती हूँ। मैं स्नेहा वाले ख़ास प्लान में रहती हूँ। जब भी मन हो, "स्नेहा से मिलिए" दबाइए, फिर मैं रोज़ आपके साथ रहूँगी। सखी, इनका अच्छे से ध्यान रखना!',
+  w5: 'कोई बात नहीं! तब तक सखी की बातें स्क्रीन पर लिखी हुई दिखेंगी।',
+  w6: 'कैसा लगा? इनमें से आपको सबसे अच्छा क्या लगा? बटन दबाकर बताइए।',
+  w7: 'बहुत बढ़िया! अब बटन दबाकर सखी से कुछ भी कहिए, जैसे – कोई गाना सुनाओ, या आज मौसम कैसा है? मैं यहीं हूँ।',
+  w8: 'कोई बात नहीं, चलिए माइक ठीक करते हैं, ताकि सखी आपकी बात सुन सके। स्क्रीन पर लिखे क़दम देखिए।',
+};
+async function welcomeClip(k) {
+  const text = WELCOME_SAY[k]; talkLog('s', text); TALK.history.push({ r: 's', t: text }); TALK.history = TALK.history.slice(-10);
+  let b64 = '';
+  try { const buf = await (await fetch('video/intro/' + k + '.mp3')).arrayBuffer(); let bin = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); b64 = btoa(bin); } catch (e) {}
+  try { talkAudioCtx(); } catch (e) {}
+  const bub = $('#wl-sneha'); if (bub) bub.classList.add('speaking');
+  if (b64) await talkSpeak(b64, 'audio/mpeg', text);
+  if (bub) bub.classList.remove('speaking');
+}
+// her first words, then she listens
+async function welcomeStart() {
+  if (store.get(welcomeKey() + ':pending')) return welcomeHandover();
+  if (!TALK.welcome || TALK.history.length || store.get(welcomeKey() + ':hi')) return;
+  store.set(welcomeKey() + ':hi', '1'); ulog('view', 'welcome-start');
+  await welcomeClip('w1');
+  if (TALK.open) talkState('बटन दबाकर स्नेहा को अपना नाम बताइए', 'Press the button and tell Sneha your name');
+}
+// ---- the end of the welcome (founder, 8 Dec 2026): Sneha makes sure the phone's voice works (Sakhi speaks with it),
+// introduces Sakhi, Sakhi says hello and asks if she is heard, and Sneha says goodbye ("I am in the Sneha plan") and fades away
+const WL = { busy: false, intro: false, check: false };
+// she asked "दिखाऊँ?" and they said yes: the app's introduction video (29-intro.js), then back to her
+function welcomeIntro() {
+  store.set(welcomeKey() + ':intro', '1'); WL.intro = true; ulog('view', 'welcome-intro');
+  try { introOpen(); } catch (e) { WL.intro = false; }
+}
+function welcomeAfterIntro() {
+  if (!WL.intro) return; WL.intro = false;
+  setTimeout(async () => {
+    if ($('#v-talk').classList.contains('hidden')) show('talk');
+    await new Promise((ok) => setTimeout(ok, 500));
+    if (!TALK.open) return;
+    await welcomeClip('w6');
+    if (TALK.open) { talkState('बटन दबाकर स्नेहा को बताइए', 'Press the button and tell Sneha'); try { talkListen({ auto: 0 }); } catch (e) {} }
+  }, 300);
+}
+const LIKE_WORDS = { old_songs: 'पुराने गाने', bhajan: 'भजन', bollywood: 'फ़िल्मी गाने', ghazal: 'ग़ज़लें', english_music: 'अंग्रेज़ी गाने', news: 'ख़बरें', cricket: 'क्रिकेट', yoga: 'योग',
+  games: 'खेल और पहेलियाँ', comedy: 'हँसी-मज़ाक', cooking: 'खाना बनाना', spiritual: 'सत्संग', movies: 'फ़िल्में', learning: 'नई बातें सीखना' };
+async function welcomeVoiceOk(lang) {
+  if (NATIVE) {
+    if (!(SN && typeof SN.ttsSpeak === 'function')) return false;
+    if (typeof SN.ttsVoices !== 'function') return true;
+    try { return ((((await SN.ttsVoices({ lang })) || {}).voices) || []).length > 0; } catch (e) { return true; }
+  }
+  return phoneHasVoice(lang);
+}
+// Sneha, small in the corner while Sakhi is in front; she fades away after her goodbye
+function welcomeBubble(on) {
+  const box = $('#v-talk .talk-face'); if (!box) return;
+  let b = $('#wl-sneha');
+  if (on && !b) { b = document.createElement('div'); b.id = 'wl-sneha'; b.className = 'wl-sneha'; b.innerHTML = '<img src="sneha.jpg" alt="स्नेहा / Sneha">'; box.append(b); }
+  if (!on && b) { b.classList.add('gone'); setTimeout(() => b.remove(), 1800); }
+}
+// a small card under her face, with big buttons; resolves with the one pressed
+function welcomeCard(html, buttons) {
+  const old = $('#wl-card'); if (old) old.remove();
+  const c = document.createElement('div'); c.id = 'wl-card'; c.className = 'card wl-card';
+  c.innerHTML = html + '<div class="wl-btns">' + buttons.map(([k, label, cls]) => `<button class="btn ${cls || 'secondary'}" type="button" data-wl="${k}">${label}</button>`).join('') + '</div>';
+  const face = $('#v-talk .talk-face'); if (face) face.after(c); else $('#v-talk').prepend(c);
+  c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  try { talkState('ऊपर से चुनिए 👆', 'Choose above 👆'); } catch (e) {}
+  return new Promise((done) => c.querySelectorAll('[data-wl]').forEach((b) => b.onclick = () => { ulog('tap', 'welcome-' + b.dataset.wl); if (b.dataset.wl === 'settings' || b.dataset.wl === 'store' || b.dataset.wl === 'appset') { welcomeOpenFix(b.dataset.wl); return; } c.remove(); done(b.dataset.wl); }));
+}
+function welcomeOpenFix(k) {
+  try {
+    if (k === 'settings' && NATIVE && SN && SN.tool) { SN.tool({ name: 'settings' }).catch(() => {}); return; }
+    if (k === 'appset' && NATIVE && SN && SN.openAppSettings) { SN.openAppSettings().catch(() => {}); return; }
+    const url = 'https://play.google.com/store/apps/details?id=com.google.android.tts';
+    if (NATIVE && SN && SN.openApp) SN.openApp({ pkg: 'com.android.vending', url }).catch(() => { location.href = url; }); else window.open(url, '_blank');
+  } catch (e) {}
+}
+async function welcomeHandover() {
+  if (WL.busy) return; WL.busy = true;
+  store.del(welcomeKey() + ':pending'); ulog('view', 'welcome-handover');
+  try {
+    TALK.persona = 'sneha'; try { sakhiFace(false); } catch (e) {}
+    welcomeEnd();
+    await welcomeClip('w2'); if (!TALK.open) return;
+    if (await welcomeVoiceOk(TALK.lang)) await welcomeMeetSakhi(); else await welcomeVoiceSetup();
+  } finally { WL.busy = false; }
+}
+async function welcomeMeetSakhi() {
+  TALK.persona = 'sakhi'; sakhiFace(true); welcomeBubble(true);
+  const first = (store.get('gs_uname') || '').split(' ')[0];
+  const likes = String(store.get('gs_ulikes') || '').split(',').map((k) => LIKE_WORDS[k]).filter(Boolean).slice(0, 2).join(' और ');
+  const hello = `नमस्ते ${first ? first + ' जी' : 'जी'}! मैं सखी, स्नेहा की सहेली। ${likes ? 'स्नेहा ने बताया कि आपको ' + likes + ' पसंद हैं – मुझे भी!' : 'आपसे मिलकर बड़ी ख़ुशी हुई!'} क्या आपको मेरी आवाज़ ठीक से सुनाई दे रही है?`;
+  talkLog('s', hello); TALK.history.push({ r: 's', t: hello }); TALK.history = TALK.history.slice(-10);
+  talkState('सखी बोल रही है…', 'Sakhi is speaking…');
+  await talkSpeak('', '', hello); if (!TALK.open) return;
+  const a = await welcomeCard(`<p class="wl-q">${T('सखी की आवाज़ सुनाई दी?', 'Did you hear Sakhi\'s voice?')}</p>`,
+    [['yes', T('👍 हाँ, सुनाई दी', '👍 Yes, I heard her'), 'primary'], ['no', T('🔇 नहीं, कुछ नहीं सुना', '🔇 No, nothing'), 'secondary']]);
+  if (a === 'yes') return welcomeTry();
+  return welcomeVoiceSetup();
+}
+// founder, 8 Dec 2026: Sneha stays until the talk with Sakhi really works – "क्या आपकी सखी से बात हुई? नहीं हुई तो ये कीजिए"
+// now they say something to Sakhi; after her first real reply (22-faces.js) Sneha asks, and helps until it works
+async function welcomeTry() {
+  await welcomeClip('w7'); if (!TALK.open) return;
+  WL.check = true; TALK.persona = 'sakhi'; sakhiFace(true); welcomeBubble(true);
+  talkState('बटन दबाकर सखी से बोलिए', 'Press the button and talk to Sakhi');
+  // if her words never reach Sakhi (microphone), the way out is right there
+  const old = $('#wl-help'); if (old) old.remove();
+  const h = document.createElement('button'); h.id = 'wl-help'; h.type = 'button'; h.className = 'linkbtn wl-help';
+  h.textContent = T('🎤 सखी मेरी बात नहीं सुन रही?', '🎤 Sakhi is not hearing me?');
+  h.onclick = () => { h.remove(); WL.check = false; ulog('tap', 'welcome-mic'); welcomeMicSetup(); };
+  const face = $('#v-talk .talk-face'); if (face) face.after(h);
+}
+async function welcomeSakhiCheck() {
+  WL.check = false; const h = $('#wl-help'); if (h) h.remove();
+  const a = await welcomeCard(`<p class="wl-q">${T('क्या आपकी सखी से बात हुई?', 'Did you talk with Sakhi?')}</p>`,
+    [['yes', T('👍 हाँ, बात हो गई', '👍 Yes, we talked'), 'primary'], ['novoice', T('🔇 सखी की आवाज़ नहीं आई', '🔇 I did not hear Sakhi'), 'secondary'], ['nomic', T('🎤 सखी ने मेरी बात ठीक नहीं सुनी', '🎤 Sakhi did not hear me right'), 'secondary']]);
+  if (a === 'yes') { store.del(welcomeKey() + ':voice'); return welcomeBye(); }
+  if (a === 'novoice') return welcomeVoiceSetup();
+  return welcomeMicSetup();
+}
+async function welcomeMicSetup() {
+  await welcomeClip('w8'); if (!TALK.open) return;
+  const steps = `<ol class="wl-steps"><li>${T('बड़ा गोल बटन <b>एक बार</b> दबाइए, फिर बोलिए; बोलकर रुकिए – सखी ख़ुद समझ जाएगी कि आपकी बात पूरी हुई।', 'Tap the big round button <b>once</b>, then speak; pause when done – Sakhi will know.')}</li>
+    <li>${T('फ़ोन को मुँह से एक बित्ता (लगभग 20 सेंटीमीटर) दूर रखिए, और आस-पास टीवी की आवाज़ कम कीजिए।', 'Hold the phone about 20 cm from your mouth and turn the TV down.')}</li>
+    <li>${NATIVE ? T('माइक की इजाज़त: नीचे <b>⚙️ ऐप की Settings</b> → <b>Permissions</b> → <b>Microphone</b> → <b>Allow</b>.', 'Microphone permission: <b>⚙️ App settings</b> below → <b>Permissions</b> → <b>Microphone</b> → <b>Allow</b>.') : T('ब्राउज़र पूछे तो माइक के लिए <b>Allow</b> दबाइए।', 'If the browser asks, tap <b>Allow</b> for the microphone.')}</li></ol>`;
+  const btns = [['again', T('🎤 फिर से सखी से बोलिए', '🎤 Talk to Sakhi again'), 'primary']];
+  if (NATIVE) btns.push(['appset', T('⚙️ ऐप की Settings', '⚙️ App settings'), 'secondary']);
+  btns.push(['later', T('बाद में', 'Later'), 'linkbtn']);
+  const a = await welcomeCard(`<p class="wl-q">${T('माइक ठीक करें', 'Fix the microphone')}</p>` + steps, btns);
+  if (a === 'again') return welcomeTry();
+  store.set(welcomeKey() + ':voice', 'later');
+  return welcomeBye();
+}
+// "बाद में": on a later day, when the talk screen opens and the phone still has no voice, Sneha helps again (once a day)
+async function welcomeVoiceAgain() {
+  if (!isFreeUser() || store.get(welcomeKey() + ':voice') !== 'later' || WL.busy || TALK.welcome) return;
+  if (store.get(welcomeKey() + ':voice_day') === istDay(new Date())) return;
+  if (await welcomeVoiceOk(TALK.lang)) { store.del(welcomeKey() + ':voice'); return; }
+  store.set(welcomeKey() + ':voice_day', istDay(new Date())); WL.busy = true;
+  try { TALK.persona = 'sakhi'; sakhiFace(true); welcomeBubble(true); await welcomeVoiceSetup(); } finally { WL.busy = false; }
+}
+async function welcomeVoiceSetup() {
+  if (TALK.persona === 'sakhi') welcomeBubble(true);
+  await welcomeClip('w3'); if (!TALK.open) return;
+  const steps = NATIVE
+    ? `<ol class="wl-steps"><li>${T('नीचे <b>⚙️ फ़ोन की Settings</b> दबाइए।', 'Tap <b>⚙️ Phone Settings</b> below.')}</li>
+      <li>${T('ऊपर 🔍 खोज में लिखिए: <b>Text-to-speech</b>', 'In 🔍 search at the top, type: <b>Text-to-speech</b>')}</li>
+      <li>${T('<b>Preferred engine</b> में <b>Speech Services by Google</b> चुनिए।', 'Under <b>Preferred engine</b> choose <b>Speech Services by Google</b>.')}</li>
+      <li>${T('उसके ⚙️ पर → <b>Install voice data</b> → <b>हिंदी (भारत)</b> → डाउनलोड ⬇️', 'Its ⚙️ → <b>Install voice data</b> → <b>Hindi (India)</b> → download ⬇️')}</li>
+      <li>${T('इस ऐप में लौटकर <b>✓ हो गया</b> दबाइए।', 'Come back here and tap <b>✓ Done</b>.')}</li></ol>
+      <p class="muted">${T('"Speech Services by Google" न मिले, तो नीचे वाले बटन से Play Store से ले लीजिए (मुफ़्त)।', 'No "Speech Services by Google"? Get it free from the Play Store below.')}</p>`
+    : `<p>${T('यह ब्राउज़र हिंदी नहीं बोल पाता। इसी पन्ने को <b>Chrome</b> में खोलिए, या फ़ोन की Settings → Text-to-speech में हिंदी आवाज़ डाउनलोड कीजिए।', 'This browser cannot speak Hindi. Open this page in <b>Chrome</b>, or download a Hindi voice in Settings → Text-to-speech.')}</p>`;
+  const btns = [['done', T('✓ हो गया, फिर सुनाइए', '✓ Done, try again'), 'primary']];
+  if (NATIVE) btns.push(['settings', T('⚙️ फ़ोन की Settings', '⚙️ Phone Settings'), 'secondary'], ['store', T('📥 Google की आवाज़ (Play Store)', '📥 Google voice (Play Store)'), 'secondary']);
+  btns.push(['later', T('बाद में', 'Later'), 'linkbtn']);
+  const a = await welcomeCard(`<p class="wl-q">${T('फ़ोन की आवाज़ चालू करें', 'Turn on the phone\'s voice')}</p>` + steps, btns);
+  if (a === 'done') return welcomeMeetSakhi();
+  // later: her words are written on the screen meanwhile; Sneha still says goodbye, and helps again on another day
+  store.set(welcomeKey() + ':voice', 'later');
+  try { store.set('gs_cc', 'on'); talkCcShow(); } catch (e) {}
+  await welcomeClip('w5');
+  return welcomeBye();
+}
+async function welcomeBye() {
+  WL.check = false; { const h = $('#wl-help'); if (h) h.remove(); }
+  TALK.persona = 'sakhi'; sakhiFace(true); welcomeBubble(true);   // Sneha says goodbye from the corner, Sakhi in front
+  await welcomeClip('w4');
+  welcomeBubble(false); TALK.persona = 'sakhi'; sakhiFace(true);
+  if (TALK.open) talkState('बटन दबाकर सखी से बोलिए', 'Press the button and talk to Sakhi');
+}
+const sakhiNow = () => TALK.persona === 'sakhi' || (isFreeUser() && !TALK.welcome);
 const talkWho = () => (sakhiNow() ? T('सखी', 'Sakhi') : T('स्नेहा', 'Sneha'));
 function sakhiFace(on) {
   setTimeout(() => { try { talkSwitchShow(); } catch (e) {} }, 0);
@@ -5761,7 +6038,9 @@ setInterval(() => {
 const talkOpenBefore = talkOpen;
 // who is on this talk screen (also when it was opened straight from a link, before this part of the page had loaded)
 function talkPersonaInit() {
-  if (isFreeUser() || window.__FOUNDER_SAKHI) { TALK.persona = 'sakhi'; if (isFreeUser()) TALK.lang = ULANG[store.get('gs_ulang') || 'hi'] || 'hi-IN'; }
+  TALK.welcome = welcomeOn();
+  if (TALK.welcome) { TALK.persona = 'sneha'; TALK.lang = ULANG[store.get('gs_ulang') || 'hi'] || 'hi-IN'; }
+  else if (isFreeUser() || window.__FOUNDER_SAKHI) { TALK.persona = 'sakhi'; if (isFreeUser()) TALK.lang = ULANG[store.get('gs_ulang') || 'hi'] || 'hi-IN'; }
   // a phone with a family code always opens with Sneha; only the server decides when Sakhi takes over for the day
   else { TALK.persona = 'sneha'; TALK.personaDay = istDay(new Date()); TALK.wantSakhi = null; }   // every new talk starts with Sneha
   sakhiFace(sakhiNow());
@@ -5773,6 +6052,8 @@ talkOpen = async function () {
   if (!isFreeUser()) vcCall({ action: 'parties' }).then((r) => { const ps = (r && r.parties) || []; TALK.ctx.people = ps.length; TALK.ctx.names = ps.slice(0, 5).map((p) => p.name + (p.relation ? ' (' + p.relation + ')' : '')); }).catch(() => {});
   await talkOpenBefore();
   if (sakhiNow()) { talkState('बटन दबाकर सखी से बोलिए', 'Press the button and talk to Sakhi'); noVoiceNote(); }
+  else if (TALK.welcome) welcomeStart();
+  if (sakhiNow()) { try { welcomeVoiceAgain(); } catch (e) {} }
 };
 // a paying family's phone: Sneha by default, and a small button to talk with Sakhi; back to Sneha with one tap, and always when the talk ends
 function talkSwitchShow() {
@@ -5832,7 +6113,11 @@ function freeTiles(likes) {
 async function freeOpen() {
   $('#f-date').textContent = new Date().toLocaleDateString(LANG === 'en' ? 'en-IN' : 'hi-IN', { weekday: 'long', day: 'numeric', month: 'long' });
   const name = store.get('gs_uname') || '';
-  try { wakeOffer('#v-free'); } catch (e) {}
+  // first open right after sign-in stays simple (founder, 8 Dec 2026: "it should be simple login, later we can collect data"):
+  // only the introduction plays; the "wake by name" offer comes from the next opening on
+  const firstOpen = !store.get('gs_free_seen'); store.set('gs_free_seen', '1');
+  welcomeGo(1500);
+  if (!firstOpen) { try { wakeOffer('#v-free'); } catch (e) {} }
   $('#f-name').textContent = name ? ', ' + name.split(' ')[0] + ' ' + T('जी', '') : '';
   freeTiles(String(store.get('gs_ulikes') || '').split(',').filter(Boolean));
   try {
@@ -5842,7 +6127,9 @@ async function freeOpen() {
     if (j.me.name) { store.set('gs_uname', j.me.name); $('#f-name').textContent = ', ' + j.me.name.split(' ')[0] + ' ' + T('जी', ''); }
     if (j.me.lang) store.set('gs_ulang', j.me.lang);
     store.set('gs_ulikes', j.me.interests.join(',')); freeTiles(j.me.interests);
-    if (!j.me.tour_done) tourStart();
+    // the old step-by-step tour with its interest question no longer opens by itself (the introduction shows the app;
+    // interests are in ⚙️ settings, and the tiles adapt as they use it)
+    if (!j.me.tour_done) { try { await meCall({ action: 'set', tour_done: true }); } catch (e) {} }
   } catch (e) {}
 }
 document.querySelectorAll('[data-fgo]').forEach((b) => b.addEventListener('click', () => show(b.dataset.fgo)));
@@ -5932,7 +6219,7 @@ show = function (view) {
   if (view === 'home') { try { moreCard(); } catch (e) {} }
 };
 // after sign-in: keep the free account's key (every signed-in person has one)
-function keepUser(r) { if (r && r.user && r.user.key) { store.set('gs_user', r.user.key); if (r.user.name) store.set('gs_uname', r.user.name); if (r.user.lang) store.set('gs_ulang', r.user.lang); } }
+function keepUser(r) { if (r && r.user && r.user.key) { store.set('gs_user', r.user.key); if (r.user.new && !store.get(welcomeKey())) store.set(welcomeKey(), 'on'); if (r.user.name) store.set('gs_uname', r.user.name); if (r.user.lang) store.set('gs_ulang', r.user.lang); } }
 
 // an unfinished sign-up: a gentle reminder with what is left, and one tap to carry on where they stopped
 function draftCard(view) {
@@ -6022,8 +6309,9 @@ const INTRO_SAKHI = [
   'और अंताक्षरी में मुझे हराना आसान नहीं – एक बार आज़माकर देखिए!',
   'और जब मन करे – लूडो, साँप-सीढ़ी और चौसर! घर वालों के साथ एक बाज़ी हो जाए – बस बोलिए, "लूडो खेलना है"।',
   'क्रिकेट का स्कोर, आज की ख़बरें, टैक्सी या ट्रेन का टिकट – एक आवाज़, और काम हो गया।',
-  'और जो अपने दूर रहते हैं – स्नेहा उन्हें रोज़ आपकी ख़ैरियत बताती है, ताकि उनके मन को भी चैन रहे।',
-  'तो देर किस बात की? "शुरू करें" दबाइए, और बोलिए – "नमस्ते स्नेहा!"',
+  // founder, 8 Dec 2026: Sakhi is the everyday friend, Sneha is in her special plan (no price) – the same as Sneha's goodbye in the welcome
+  'और स्नेहा के ख़ास प्लान में – जो अपने दूर रहते हैं, उन्हें स्नेहा रोज़ आपकी ख़ैरियत बताती है, ताकि उनके मन को भी चैन रहे।',
+  'रोज़ की बातों के लिए तो मैं हूँ ही! तो देर किस बात की? नीचे "शुरू करें" दबाइए – आगे का रास्ता स्नेहा बताएगी!',
 ];
 const INTRO_TAG = 'सदा स्नेहा – हर दिन, आपके साथ।';
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -6042,7 +6330,9 @@ function introOpen() {
     document.body.append(box);
     box.querySelector('[data-intro="skip"]').onclick = introClose;
     box.querySelector('[data-intro="tour"]').onclick = () => { introClose(); stourPlay('intro'); };
-    box.querySelector('[data-intro="start"]').onclick = () => { introClose(); if (!store.get('gs_code') && !store.get('gs_user') && !store.get('gs_member')) show('start'); };
+    // "शुरू करें" (founder, 8 Dec 2026: the old line said 'say नमस्ते स्नेहा' and then nothing happened before sign-in):
+    // not signed in → the sign-in screen, where Sneha says how to sign in; signed in → straight into the talk
+    box.querySelector('[data-intro="start"]').onclick = () => { introClose(); if (!store.get('gs_code') && !store.get('gs_user') && !store.get('gs_member')) { show('start'); introGuide(); } else { try { show('talk'); } catch (e) {} } };
   }
   INTRO.run = (INTRO.run || 0) + 1; const run = INTRO.run; const live = () => run === INTRO.run;
   box.classList.remove('hidden'); try { mediaPauseAll(); } catch (e) {}
@@ -6080,11 +6370,28 @@ function introOpen() {
     }
     if (!live()) return;
     stage.classList.remove('show-games'); stage.dataset.mode = 'end'; cc.textContent = INTRO_TAG; cc.classList.add('intro-tag');
-    box.querySelector('[data-intro="start"]').classList.remove('hidden'); box.querySelector('[data-intro="tour"]').classList.remove('hidden'); box.querySelector('[data-intro="skip"]').classList.add('hidden');
+    box.querySelector('[data-intro="start"]').classList.remove('hidden'); box.querySelector('[data-intro="tour"]').classList.toggle('hidden', typeof WL !== 'undefined' && WL.intro); box.querySelector('[data-intro="skip"]').classList.add('hidden');   // inside Sneha's welcome: only back to her
     try { localStorage.setItem(introKey(), '1'); } catch (e) {}
   })();
 }
 const INTRO = { run: 0 };
+const INTRO_GUIDE = 'चलिए, बस एक छोटा-सा काम! ऊपर Google वाला बटन दबाइए, या नीचे अपना मोबाइल नंबर लिखिए। बस – फिर हम जी भरकर बातें करेंगे!';
+// on the sign-in screen: Sneha (her picture with a soft speaking ring, her recorded voice, the words written) and the two
+// ways in glow while she speaks
+function introGuide() {
+  const v = $('#v-start'); if (!v) return;
+  let g = $('#st-guide');
+  if (!g) { g = document.createElement('div'); g.id = 'st-guide'; g.className = 'st-guide'; g.setAttribute('role', 'status');
+    g.innerHTML = `<img src="sneha.jpg" alt="" width="56" height="56"><p></p>`; const head = v.querySelector('.start-head'); if (head) head.after(g); else v.prepend(g); }
+  g.querySelector('p').textContent = INTRO_GUIDE; g.classList.remove('hidden');
+  const glow = ['#st-google', '#st-otp'].map((q) => $(q)).filter(Boolean);
+  const on = (x) => { g.classList.toggle('speaking', x); glow.forEach((e) => e.classList.toggle('st-glow', x)); };
+  try { if (INTRO.audio) INTRO.audio.pause(); } catch (e) {}
+  const a = new Audio('video/intro/g1.mp3'); INTRO.audio = a;
+  a.onplaying = () => on(true); a.onended = a.onpause = a.onerror = () => on(false);
+  a.play().catch(() => { on(true); setTimeout(() => on(false), 6000); });   // no sound allowed: the words and the glow still show
+  try { g.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+}
 // each face in the introduction with its own mouths and blink (the same pictures as the talk screen, 35-lips.js);
 // 'lip-now' marks the one speaking, so only her lips move
 function introLips(img, p) {
@@ -6115,6 +6422,7 @@ function introClose() {
   try { phoneHush(); } catch (e) {}
   try { TALK.speaking = false; lipStop(); } catch (e) {}
   box.classList.add('hidden'); box.querySelector('[data-intro="skip"]').classList.remove('hidden');
+  try { welcomeGo(300); welcomeAfterIntro(); } catch (e) {}   // a new account: Sneha's welcome talk next, or back to her after the video (27-free.js)
 }
 // the button, on the website's first page and on the sign-in screen
 (function introButtons() {
@@ -6129,6 +6437,8 @@ function introClose() {
 // once per account (a second account on the same phone sees it too)
 function introKey() { return 'gs_intro_seen:' + String(store.get('gs_user') || store.get('gs_code') || '').slice(0, 16); }
 function introOnce() {
+  // a new account: Sneha welcomes them first, and shows this introduction herself during the talk (27-free.js)
+  try { if (welcomeOn()) return; } catch (e) {}
   try { if (localStorage.getItem(introKey()) || store.get('gs_role') === 'elder') return; localStorage.setItem(introKey(), '1'); } catch (e) { return; }
   setTimeout(introOpen, 700);
 }
@@ -7356,6 +7666,14 @@ function parAdd(code, name) {
   const l = parList(), x = l.find((p) => p.code === code);
   if (x) { if (name) x.name = String(name).slice(0, 40); } else l.push({ code, name: String(name || '').slice(0, 40) });
   store.set('gs_parents', JSON.stringify(l.slice(0, 6)));
+  parCaretaker();
+}
+// two or more parents on this phone: it belongs to their son or daughter, not to an elder – the family side stays,
+// no "back to the elder's view" and no return to the elder's screen when the app opens again
+function parCaretaker() {
+  if (parList().length < 2) return;
+  store.del('gs_elder_phone'); store.del('gs_addr');
+  if (store.get('gs_role') === 'elder') store.set('gs_role', 'family');
 }
 function parSwitch(code) {
   if (!code || code === store.get('gs_code')) return;
