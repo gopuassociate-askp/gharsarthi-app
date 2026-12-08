@@ -746,6 +746,31 @@ body.sg-open { overflow: hidden; }
 .wl-card > p { text-align: left; }
 .wl-card .wl-q { text-align: center; }
 .help-btn { display: block; margin: 12px auto 4px; font-size: 18px; }
+
+/* the family home belongs to the son or daughter: me on top, my parents inside */
+.me-card { background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 1px solid #fed7aa; }
+.me-top { display: flex; gap: 14px; align-items: center; }
+.me-face { flex: 0 0 auto; width: 84px; height: 84px; border-radius: 50%; border: 3px solid #f59e0b; background: #fff center/cover no-repeat; font-size: 30px; cursor: pointer; padding: 0; }
+.me-hi { flex: 1; min-width: 0; }
+.me-greet { margin: 0; font-size: 17px; color: var(--muted); }
+#me-card h2.me-name { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.me-line { margin: 4px 0 0; font-size: 15px; color: #7c2d12; }
+.me-edit { font-size: 14px; margin-top: 2px; }
+.me-ask { margin-top: 12px; }
+.me-row { display: flex; gap: 8px; margin-top: 6px; }
+.me-row input { flex: 1; min-width: 0; }
+.me-row .btn { width: auto; margin: 0; padding: 0 18px; }
+.me-tip { margin: 8px 0 0; }
+.me-h { margin: 14px 0 8px; font-size: 18px; }
+.me-card .par-bar { margin: 0; }
+.par-chip.par-big { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 6px; font-size: 18px; }
+.par-face { width: 40px; height: 40px; border-radius: 50%; background: #fed7aa center/cover no-repeat; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: #7c2d12; flex: 0 0 auto; }
+.par-chip.on .par-face { box-shadow: 0 0 0 2px #fff; }
+.hero.par-hero #greet { display: block; font-size: .62em; font-weight: 600; opacity: .85; }
+.hero.par-hero .g-comma { display: none; }
+.hero.par-hero .sky { width: 64px; height: 64px; }
+.hero.par-hero #next-call { padding-right: 60px; }
+.me-visit { display: block; margin: 10px 0 0; font-size: 16px; }
   /* ==== Two looks (founder, 6 Dec 2026) ====
      body.ui-modern – family, free users and visitors: a clean, everyday-app look (white surfaces, one accent colour,
        16 px text, flat buttons, a quick-action grid, a bottom tab bar), WCAG 2.2 AA, 48 dp targets.
@@ -880,7 +905,7 @@ body.sg-open { overflow: hidden; }
   .stour-foot { display: flex !important; justify-content: center; width: 100%; margin: 18px 0 0; font-size: 16px !important; font-weight: 700; color: #c2410c; background: none; border: 0; }
   body.ui-modern .stour-foot { font-size: 14px !important; }
 </style>
-<script>window.__WEB = 'v191';</script>
+<script>window.__WEB = 'v192';</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol><symbol id="i-ambulance" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10H6" /> <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /> <path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14" /> <path d="M8 8v4" /> <path d="M9 18h6" /> <circle cx="17" cy="18" r="2" /> <circle cx="7" cy="18" r="2" /></symbol><symbol id="i-apple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z" /> <path d="M10 2c1 .5 2 2 2 5" /></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol><symbol id="i-audio-lines" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" /></symbol><symbol id="i-bird" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h.01" /> <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20" /> <path d="m20 7 2 .5-2 .5" /> <path d="M10 18v3" /> <path d="M14 17.75V21" /> <path d="M7 18a6 6 0 0 0 3.84-10.61" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol><symbol id="i-calendar-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7" /> <path d="M8 2v4" /> <path d="M16 2v4" /> <path d="M21.29 14.7a2.43 2.43 0 0 0-2.65-.52c-.3.12-.57.3-.8.53l-.34.34-.35-.34a2.43 2.43 0 0 0-2.65-.53c-.3.12-.56.3-.79.53-.95.94-1 2.53.2 3.74L17.5 22l3.6-3.55c1.2-1.21 1.14-2.8.19-3.74Z" /></symbol><symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /> <circle cx="12" cy="13" r="3" /></symbol><symbol id="i-cassette-tape" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2" /> <circle cx="8" cy="10" r="2" /> <path d="M8 12h8" /> <circle cx="16" cy="10" r="2" /> <path d="m6 20 .7-2.9A1.4 1.4 0 0 1 8.1 16h7.8a1.4 1.4 0 0 1 1.4 1l.7 3" /></symbol><symbol id="i-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z" /> <path d="M8 14v.5" /> <path d="M16 14v.5" /> <path d="M11.25 16.25h1.5L12 17l-.75-.75Z" /></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-clapperboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z" /> <path d="m6.2 5.3 3.1 3.9" /> <path d="m12.4 3.4 3.1 4" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></symbol><symbol id="i-credit-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2" /> <line x1="2" x2="22" y1="10" y2="10" /></symbol><symbol id="i-droplet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" /></symbol><symbol id="i-ear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0" /> <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4" /></symbol><symbol id="i-fish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z" /> <path d="M18 12v.5" /> <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86" /> <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33" /> <path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4" /> <path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98" /></symbol><symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></symbol><symbol id="i-flower-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /> <circle cx="12" cy="8" r="2" /> <path d="M12 10v12" /> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" /></symbol><symbol id="i-gamepad-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /></symbol><symbol id="i-hand-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" /> <path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" /> <path d="m2 15 6 6" /> <path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z" /></symbol><symbol id="i-handshake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3" /> <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /> <path d="m21 3 1 11h-2" /> <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /> <path d="M3 4h8" /></symbol><symbol id="i-heart-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /> <path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></symbol><symbol id="i-hospital" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v4" /> <path d="M14 14h-4" /> <path d="M14 18h-4" /> <path d="M14 8h-4" /> <path d="M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2" /> <path d="M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18" /></symbol><symbol id="i-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14" /> <path d="M5 2h14" /> <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /> <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></symbol><symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-key-round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="i-laugh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M18 13a6 6 0 0 1-6 5 6 6 0 0 1-6-5h12Z" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /></symbol><symbol id="i-log-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol><symbol id="i-luggage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2" /> <path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14" /> <path d="M10 20h4" /> <circle cx="16" cy="20" r="2" /> <circle cx="8" cy="20" r="2" /></symbol><symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2" /> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></symbol><symbol id="i-message-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></symbol><symbol id="i-mic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="2" y2="22" /> <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2" /> <path d="M5 10v2a7 7 0 0 0 12 5" /> <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" /> <path d="M9 9v3a3 3 0 0 0 5.12 2.12" /> <line x1="12" x2="12" y1="19" y2="22" /></symbol><symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <line x1="12" x2="12" y1="19" y2="22" /></symbol><symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol><symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13" /> <circle cx="6" cy="18" r="3" /> <circle cx="18" cy="16" r="3" /></symbol><symbol id="i-newspaper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" /> <path d="M18 14h-8" /> <path d="M15 18h-5" /> <path d="M10 6h8v4h-8V6Z" /></symbol><symbol id="i-paperclip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.234 20.252 21 12.3" /> <path d="m16 6-8.414 8.586a2 2 0 0 0 0 2.828 2 2 0 0 0 2.828 0l8.414-8.586a4 4 0 0 0 0-5.656 4 4 0 0 0-5.656 0l-8.415 8.585a6 6 0 1 0 8.486 8.486" /></symbol><symbol id="i-phone-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" /> <line x1="22" x2="2" y1="2" y2="22" /></symbol><symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></symbol><symbol id="i-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" /> <path d="m8.5 8.5 7 7" /></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" /></symbol><symbol id="i-pointer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 14a8 8 0 0 1-8 8" /> <path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /> <path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1" /> <path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10" /> <path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></symbol><symbol id="i-puzzle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" /></symbol><symbol id="i-radio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" /> <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" /> <circle cx="12" cy="12" r="2" /> <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" /> <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" /></symbol><symbol id="i-send-horizontal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z" /> <path d="M6 12h16" /></symbol><symbol id="i-siren" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-6a5 5 0 1 1 10 0v6" /> <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z" /> <path d="M21 12h1" /> <path d="M18.5 4.5 18 5" /> <path d="M2 12h1" /> <path d="M12 2v1" /> <path d="m4.929 4.929.707.707" /> <path d="M12 12v6" /></symbol><symbol id="i-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol><symbol id="i-stethoscope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2v2" /> <path d="M5 2v2" /> <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /> <path d="M8 15a6 6 0 0 0 12 0v-3" /> <circle cx="20" cy="10" r="2" /></symbol><symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-switch-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" /> <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" /> <circle cx="12" cy="12" r="3" /> <path d="m18 22-3-3 3-3" /> <path d="m6 2 3 3-3 3" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /> <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /> <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /> <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></symbol><symbol id="i-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2" ry="2" /> <polyline points="17 2 12 7 7 2" /></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /></symbol><symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-volume-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <line x1="22" x2="16" y1="9" y2="15" /> <line x1="16" x2="22" y1="9" y2="15" /></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol></svg>
@@ -1424,7 +1449,7 @@ body.sg-open { overflow: hidden; }
   <section id="v-home" class="view hidden">
     <div id="hero" class="hero">
       <svg id="sky" class="sky" viewBox="0 0 100 100" aria-hidden="true"></svg>
-      <h2><span id="greet"><span data-en="Namaste">नमस्ते</span></span>,<span id="h-elder" class="who">—</span></h2>
+      <h2><span id="greet"><span data-en="Namaste">नमस्ते</span></span><span class="g-comma">,</span><span id="h-elder" class="who">—</span></h2>
       <p id="next-call">—</p>
       <span id="h-status" class="pill wait">—</span>
       <p id="h-status-text" style="font-size:15px;margin-top:6px"></p>
@@ -2128,7 +2153,7 @@ const STATUS = {
 const $ = (s) => document.querySelector(s);
 const store = {
   get: (k) => { if (window.__PREVIEW) return (window.__MEM || {})[k] ?? null; try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set: (k, v) => { if (window.__PREVIEW) { (window.__MEM = window.__MEM || {})[k] = v; return; } try { localStorage.setItem(k, v); if (k === 'gs_role' && v === 'elder') localStorage.setItem('gs_elder_phone', 'yes'); } catch (e) {} },
+  set: (k, v) => { if (window.__PREVIEW) { (window.__MEM = window.__MEM || {})[k] = v; return; } try { localStorage.setItem(k, v); if (k === 'gs_role' && v === 'elder' && localStorage.getItem('gs_visit') !== '1') localStorage.setItem('gs_elder_phone', 'yes'); } catch (e) {} },
   del: (k) => { if (window.__PREVIEW) { delete (window.__MEM || {})[k]; return; } try { localStorage.removeItem(k); } catch (e) {} },
 };
 
@@ -2482,16 +2507,68 @@ async function loadStatus() {
     if (last) { render(JSON.parse(last)); $('#h-updated').textContent = 'इंटरनेट नहीं; पिछली जानकारी / Offline: last known details'; }
   }
 }
-// whose phone is this: the family member (son, daughter…) or the elder using it themselves
-const FAM = { self: false, me: '', full: '', them: '' };
+// whose phone is this? The family home belongs to the son or daughter holding it (founder, 8 Dec 2026: "When I open,
+// I should see my face, my name, and inside it there will be options for parents, so that I feel this app is mine").
+// Their name and photo are their own, kept on this phone – not taken from a parent's form, which may name someone else
+// or say "मैं स्वयं". Only the elder's own phone, peeking at the family side, is "self".
+const FAM = { self: false, me: '', them: '' };
+const meName = () => String(store.get('gs_me_name') || '').trim();
 function famWho(f) {
-  const c0 = String((f.contacts || [])[0] || '');
-  FAM.self = f.self === true || /स्वयं|myself/i.test(c0);
-  FAM.full = String(f.family_name != null ? f.family_name : c0.replace(/\s*\(.*\)\s*$/, '')).trim();
-  FAM.me = FAM.full.split(/\s+/)[0] || '';
+  FAM.self = store.get('gs_elder_phone') === 'yes' && parList().length < 2;
+  if (!FAM.self && !meName()) { const g = String(store.get('gs_g_name') || store.get('gs_uname') || '').trim(); if (g && g !== 'preview') store.set('gs_me_name', g.slice(0, 40)); }
+  FAM.me = meName().split(/\s+/)[0] || '';
   FAM.them = f.address_as || f.elder_name || T('उन', 'them');
-  if (!FAM.self && FAM.me) store.set('gs_fam_name', FAM.me); else store.del('gs_fam_name');
 }
+const photoKey = () => 'gs_photo_' + (store.get('gs_code') || '');
+const parPhoto = (code) => store.get('gs_photo_' + code) || (code === store.get('gs_code') ? store.get('gs_photo') : '') || '';
+function shrinkPhoto(file, done) {
+  const img = new Image(); const url = URL.createObjectURL(file);
+  img.onload = () => {
+    // a small square, so it fits in the phone's storage; it never leaves the phone
+    const size = 360, c = document.createElement('canvas'); c.width = c.height = size;
+    const k = Math.max(size / img.width, size / img.height), w = img.width * k, h = img.height * k;
+    c.getContext('2d').drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+    URL.revokeObjectURL(url); done(c.toDataURL('image/jpeg', 0.8));
+  };
+  img.src = url;
+}
+// the top of the family home: my photo, my name, and my parents inside
+function meCard() {
+  const home = $('#v-home'); let card = $('#me-card');
+  if (FAM.self) { if (card) card.remove(); $('#hero').classList.remove('par-hero'); return; }
+  if (!card) {
+    card = document.createElement('div'); card.id = 'me-card'; card.className = 'card me-card';
+    home.prepend(card);
+  }
+  const mine = store.get('gs_me_photo'), name = meName(), part = partOfDay(new Date().getHours());
+  card.innerHTML = `<div class="me-top">
+      <button type="button" class="me-face" id="me-face" aria-label="${T('अपनी फ़ोटो लगाएँ', 'Add your photo')}" ${mine ? `style="background-image:url(${mine})"` : ''}>${mine ? '' : '<span>📷</span>'}</button>
+      <div class="me-hi"><p class="me-greet">${GREET[part]},</p>
+        ${name ? `<h2 class="me-name">${esc(name.split(/\s+/)[0])} ${T('जी', '')}</h2>` : ''}
+        <p class="me-line">${T('आप अपने माता-पिता का ध्यान रख रहे हैं – स्नेहा आपके साथ है 💛', 'You are caring for your parents – Sneha is with you 💛')}</p>
+        ${name ? `<button type="button" class="linkbtn me-edit" id="me-edit">✏️ ${T('नाम बदलें', 'Change name')}</button>` : ''}</div></div>
+    <div class="me-ask ${name ? 'hidden' : ''}" id="me-ask"><label for="me-in"><b>${T('आपका नाम क्या है?', 'What is your name?')}</b></label>
+      <div class="me-row"><input id="me-in" maxlength="40" autocomplete="given-name" value="${esc(name)}" placeholder="${T('जैसे: सत्येंद्र', 'e.g. Satyendra')}"><button type="button" class="btn primary" id="me-save">${T('ठीक है', 'Save')}</button></div></div>
+    ${mine ? '' : `<p class="muted small me-tip">${T('👆 अपनी फ़ोटो लगाइए – यह सिर्फ़ इसी फ़ोन में रहती है।', '👆 Add your photo – it stays only on this phone.')}</p>`}
+    <h3 class="me-h">${T('मेरे माता-पिता', 'My parents')}</h3><div id="me-pars"></div>
+    <button type="button" class="linkbtn me-visit" id="me-visit">👀 ${T(`${esc(FAM.them)} की स्क्रीन देखें (जैसी उनके फ़ोन पर है)`, `See ${esc(FAM.them)}'s screen (as on their phone)`)}</button>
+    <input id="me-photo-in" type="file" accept="image/*" class="hidden">`;
+  $('#hero').classList.add('par-hero');
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#me-face')) { $('#me-photo-in').click(); return; }
+  if (e.target.closest('#me-visit')) { visitElder(); return; }
+  if (e.target.closest('#me-edit')) { $('#me-ask').classList.remove('hidden'); $('#me-in').focus(); return; }
+  if (e.target.closest('#me-save')) {
+    const v = $('#me-in').value.replace(/[<>\[\]`"]/g, '').trim().slice(0, 40); if (!v) { $('#me-in').focus(); return; }
+    store.set('gs_me_name', v); ulog('step', 'me-name'); famWho({ address_as: FAM.them }); meCard(); try { parBar(); } catch (x) {}
+  }
+});
+document.addEventListener('change', (e) => {
+  if (e.target.id !== 'me-photo-in') return;
+  const file = e.target.files && e.target.files[0]; if (!file) return;
+  shrinkPhoto(file, (d) => { store.set('gs_me_photo', d); ulog('step', 'me-photo'); meCard(); try { parBar(); } catch (x) {} });
+});
 // cards worded for the right person
 function famWords() {
   const them = FAM.them;
@@ -2499,7 +2576,7 @@ function famWords() {
   const pt = $('.photo-text b'), ph = $('#photo-hint');
   if (FAM.self) return;
   if (pt) pt.textContent = T(`${them}, हर दिन आपके सामने ❤️`, `${them}, in front of you every day ❤️`);
-  if (ph && !store.get('gs_photo')) ph.textContent = T(`${them} की एक प्यारी-सी फ़ोटो यहाँ लगाइए। यह सिर्फ़ इसी फ़ोन में रहती है।`, `Add a lovely photo of ${them} here. It stays only on this phone.`);
+  if (ph && !parPhoto(store.get('gs_code'))) ph.textContent = T(`${them} की एक प्यारी-सी फ़ोटो यहाँ लगाइए। यह सिर्फ़ इसी फ़ोन में रहती है।`, `Add a lovely photo of ${them} here. It stays only on this phone.`);
   $('#photo').setAttribute('aria-label', T(`${them} की फ़ोटो लगाएँ`, `Add a photo of ${them}`));
   const wh = $('#when-title'); if (wh) wh.textContent = T(`आज स्नेहा ${them} को कब फ़ोन करेगी? 🪔`, `When will Sneha call ${them} today? 🪔`);
 }
@@ -2507,13 +2584,10 @@ function render(j) {
   const f = j.family; try { talkLangFrom(f.language); } catch (e) {}
   const [cls, label, text] = STATUS[f.status] || ['wait', f.status, ''];
   famWho(f);
-  // the family phone greets the family member by name; the parent is spoken of, not to
-  $('#h-elder').textContent = FAM.self ? FAM.them : FAM.me ? FAM.me + T(' जी', '') : T('आपको', 'there');
-  // which phone is this? (testers and families with two phones mix this up)
-  if (!$('#h-me')) $('#next-call').insertAdjacentHTML('beforebegin', '<p id="h-me" style="font-size:14px;margin:2px 0 6px;opacity:.9"></p>');
-  $('#h-me').textContent = FAM.self ? T('📱 यह फ़ोन: आपका अपना', '📱 This phone: your own')
-    : T(`📱 यह फ़ोन: परिवार – ${FAM.full || 'आप'} · यहाँ ${FAM.them} का हाल दिखता है`, `📱 This phone: family – ${FAM.full || 'you'} · ${FAM.them}'s day shows here`);
-  famWords();
+  // the family phone: me on top; this card is the chosen parent's day (they are spoken of, not to)
+  $('#h-elder').textContent = FAM.them;
+  if ($('#h-me')) $('#h-me').remove();
+  famWords(); meCard();
   const pill = $('#h-status'); pill.className = 'pill ' + cls; pill.textContent = label;
   $('#h-status-text').textContent = f.status === 'Active' ? '' : text;
   $('#t-breakfast').textContent = f.times.breakfast || '—';
@@ -2578,7 +2652,7 @@ function decorate(f) {
   const now = new Date(); const part = partOfDay(now.getHours());
   $('#hero').className = 'hero ' + part;
   $('#sky').innerHTML = SKY[part];
-  $('#greet').textContent = GREET[part];
+  $('#greet').textContent = FAM.self ? GREET[part] : T('आज का हाल', "Today's day of");
   // the next call today, in loving words
   const mins = (t) => { const [h, m] = String(t || '').split(':').map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
   const nowM = now.getHours() * 60 + now.getMinutes();
@@ -2596,9 +2670,9 @@ function decorate(f) {
   showPhoto();
 }
 function showPhoto() {
-  const ph = store.get('gs_photo');
+  const ph = parPhoto(store.get('gs_code'));
   const el = $('#photo');
-  if (ph) { el.style.backgroundImage = `url(${ph})`; el.textContent = ''; $('#photo-btn').textContent = 'फ़ोटो बदलें / Change photo'; $('#photo-hint').textContent = T('हर बार ऐप खोलें, अपनों को देखें।', 'See your loved ones every time you open the app.'); }
+  if (ph) { el.style.backgroundImage = `url(${ph})`; el.textContent = ''; $('#photo-btn').textContent = 'फ़ोटो बदलें / Change photo'; $('#photo-hint').textContent = FAM.self ? T('हर बार ऐप खोलें, अपनों को देखें।', 'See your loved ones every time you open the app.') : T(`हर बार ऐप खोलें, ${FAM.them} को देखें।`, `See ${FAM.them} every time you open the app.`); }
   else { el.style.backgroundImage = ''; el.textContent = '📷'; }
 }
 const pickPhoto = () => $('#photo-in').click();
@@ -2606,15 +2680,7 @@ $('#photo').addEventListener('click', pickPhoto);
 $('#photo-btn').addEventListener('click', pickPhoto);
 $('#photo-in').addEventListener('change', (e) => {
   const file = e.target.files && e.target.files[0]; if (!file) return;
-  const img = new Image(); const url = URL.createObjectURL(file);
-  img.onload = () => {
-    // shrink to a small square so it fits in the phone's storage; it never leaves the phone
-    const size = 360, c = document.createElement('canvas'); c.width = c.height = size;
-    const k = Math.max(size / img.width, size / img.height), w = img.width * k, h = img.height * k;
-    c.getContext('2d').drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-    store.set('gs_photo', c.toDataURL('image/jpeg', 0.8)); URL.revokeObjectURL(url); showPhoto();
-  };
-  img.src = url;
+  shrinkPhoto(file, (d) => { store.set(photoKey(), d); showPhoto(); try { parBar(); } catch (x) {} });
 });
 
 // ---- messages from family: spoken or typed text, read out by Sneha ----
@@ -4156,9 +4222,27 @@ function elderBack() {
   b.textContent = '👵 ' + T(`वापस ${store.get('gs_addr') || 'बुज़ुर्ग'} वाले रूप में (स्नेहा)`, `Back to the elder's view (Sneha)`);
 }
 setInterval(elderBack, 1500);
+// the other way round (founder, 8 Dec 2026: "Even if I opt for going to their interface, it should come back to my
+// interface … Both ways it should apply"): a son's or daughter's phone may look at the parent's screen, but only as a
+// visit – a big way back, and back by itself when the app is opened again or after 3 minutes away
+const famVisit = () => store.get('gs_visit') === '1' && store.get('gs_role') === 'elder';
+function visitElder() { store.set('gs_visit', '1'); store.set('gs_role', 'elder'); ulog('tap', 'visit-elder'); show('elder'); }
+function visitEnd() { store.del('gs_visit'); store.set('gs_role', 'family'); ulog('tap', 'visit-back'); show('home'); }
+function visitBar() {
+  const v = $('#v-elder'); if (!v) return;
+  let b = v.querySelector('.visit-back'); const sw = $('#e-switch');
+  if (sw) sw.closest('p').classList.toggle('hidden', famVisit());
+  if (!famVisit()) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary visit-back'; b.style.cssText = 'margin:0 0 10px;font-size:20px';
+    b.onclick = visitEnd; v.prepend(b); }
+  const me = String(store.get('gs_me_name') || '').trim().split(/\s+/)[0];
+  b.textContent = '↩ ' + T(`मेरी स्क्रीन पर लौटें${me ? ` (${me} जी)` : ''}`, `Back to my screen${me ? ` (${me})` : ''}`);
+}
+setInterval(visitBar, 1500);
 let ELDER_AWAY = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { ELDER_AWAY = Date.now(); return; }
+  if (famVisit() && Date.now() - ELDER_AWAY > 3 * 60 * 1000 && $('#v-talk').classList.contains('hidden')) { visitEnd(); return; }
   if (elderPhone() && store.get('gs_role') !== 'elder' && Date.now() - ELDER_AWAY > 3 * 60 * 1000 && $('#v-talk').classList.contains('hidden')) { store.set('gs_role', 'elder'); show('elder'); }
 });
 
@@ -4170,7 +4254,7 @@ async function loadElder() {
   try {
     const j = await (await fetch(API.status + '?code=' + encodeURIComponent(store.get('gs_code')))).json();
     if (!j.ok) { $('#e-name').textContent = '—'; return; }
-    ELDER = j; $('#e-name').textContent = j.family.address_as || j.family.elder_name; talkLangFrom(j.family.language);
+    ELDER = j; $('#e-name').textContent = j.family.address_as || j.family.elder_name; $('#e-date').textContent = d.toLocaleDateString(LANG === 'en' ? 'en-IN' : 'hi-IN', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + T('📱 यह फ़ोन: ', '📱 This phone: ') + (j.family.address_as || j.family.elder_name || '') + (famVisit() ? T(' (आप देख रहे हैं)', ' (you are viewing)') : ''); talkLangFrom(j.family.language);
     if (j.family.address_as) store.set('gs_addr', j.family.address_as); try { wakeOffer('#v-elder'); } catch (e) {}
     const songs = (j.messages || []).filter((m) => m.direction === 'to_elder' && m.category === 'song' && Date.now() - Date.parse(m.created_at) < 3 * 864e5);
     const box = $('#e-new');
@@ -5210,7 +5294,7 @@ async function wakeGreet(who) {
   if (sakhi && !isFreeUser()) { TALK.persona = 'sakhi'; TALK.wantSakhi = istDay(new Date()); }
   if (!sakhi) TALK.persona = 'sneha';
   try { sakhiFace(sakhi); } catch (e) {}
-  const addr = isFreeUser() ? ((store.get('gs_uname') || '').split(' ')[0] ? (store.get('gs_uname') || '').split(' ')[0] + ' जी' : 'जी') : store.get('gs_role') === 'elder' ? (store.get('gs_addr') || 'जी') : (store.get('gs_fam_name') ? store.get('gs_fam_name') + ' जी' : 'जी');
+  const addr = isFreeUser() ? ((store.get('gs_uname') || '').split(' ')[0] ? (store.get('gs_uname') || '').split(' ')[0] + ' जी' : 'जी') : store.get('gs_role') === 'elder' ? (store.get('gs_addr') || 'जी') : (String(store.get('gs_me_name') || '').trim() ? String(store.get('gs_me_name')).trim().split(/\s+/)[0] + ' जी' : 'जी');
   const text = `हाँ ${addr}, क्या हुआ? कुछ चाहिए? मैं यहीं हूँ।`;
   talkLog('s', text); TALK.history.push({ r: 's', t: text });
   try {
@@ -5476,6 +5560,7 @@ if (PV_SCREEN === 'free' || PV_SCREEN === 'intro') { store.set('gs_user', 'previ
 if (params.get('demo') === '1' && store.get('gs_code') === DEMO_CODE) store.set('gs_role', params.get('pv') === 'elder' ? 'elder' : 'family');
 // phones set up before this was remembered: only an elder's phone has saved how Sneha addresses them (gs_addr)
 const PAR_MANY = (() => { try { return JSON.parse(localStorage.getItem('gs_parents') || '[]').length > 1; } catch (e) { return false; } })();   // a son's/daughter's phone with both parents (39-parents.js)
+if (store.get('gs_visit') === '1') { store.del('gs_visit'); if (!store.get('gs_elder_phone')) store.set('gs_role', 'family'); }
 if (PAR_MANY) { store.del('gs_elder_phone'); if (store.get('gs_role') === 'elder') store.set('gs_role', 'family'); }
 if (!PAR_MANY && !store.get('gs_elder_phone') && store.get('gs_addr') && store.get('gs_code') && store.get('gs_code') !== 'GS-DEMO') store.set('gs_elder_phone', 'yes');
 if (store.get('gs_elder_phone') === 'yes' && store.get('gs_code') && store.get('gs_code') !== 'GS-DEMO' && !params.get('demo')) store.set('gs_role', 'elder');
@@ -5565,7 +5650,7 @@ function otpSignedIn(r, phone, want) {
   keepUser(r);
   const m = (r.matches || []).filter((x) => !want || x.role === want);
   const free = () => { store.set('gs_role', 'free'); ulog('step', 'free-signup', null, 'chosen'); show('free'); introOnce(); };
-  const open = (x) => { store.set('gs_code', x.code); store.set('gs_role', x.role); if (x.role !== 'elder') store.del('gs_elder_phone'); try { localStorage.removeItem('gs_last'); } catch (e) {} toast(T('स्वागत है! 🙏', 'Welcome! 🙏')); show(x.role === 'elder' ? 'elder' : 'home'); if (x.role !== 'elder') introOnce(); };
+  const open = (x) => { if (x.role === 'elder' && (store.get('gs_me_name') || parList().length > 1)) store.set('gs_visit', '1'); store.set('gs_code', x.code); store.set('gs_role', x.role); if (x.role !== 'elder') store.del('gs_elder_phone'); try { localStorage.removeItem('gs_last'); } catch (e) {} toast(T('स्वागत है! 🙏', 'Welcome! 🙏')); show(x.role === 'elder' ? 'elder' : 'home'); if (x.role !== 'elder') introOnce(); };
   // simple sign-in (founder, 8 Dec 2026: "after the OTP it did not enter and kept waiting – it should be a simple login"):
   // open their family at once, no question; with several parents the row at the top of the family home switches
   // (39-parents.js). Only a number that is nothing but an elder's own opens the elder's screen.
@@ -6087,7 +6172,7 @@ function talkPersonaInit() {
   else { TALK.persona = 'sneha'; TALK.personaDay = istDay(new Date()); TALK.wantSakhi = null; }   // every new talk starts with Sneha
   sakhiFace(sakhiNow());
   // who uses this phone and whom they can call on the app – so Sneha and Sakhi guide correctly
-  TALK.ctx = { role: window.__FOUNDER_SAKHI || store.get('gs_code') === 'GS-FOUNDER' ? 'founder' : isFreeUser() ? 'free' : store.get('gs_role') === 'elder' ? 'elder' : 'family', people: isFreeUser() ? 0 : undefined, names: [] };
+  TALK.ctx = { role: window.__FOUNDER_SAKHI || store.get('gs_code') === 'GS-FOUNDER' ? 'founder' : isFreeUser() ? 'free' : store.get('gs_role') === 'elder' ? 'elder' : 'family', people: isFreeUser() ? 0 : undefined, names: [], me: !isFreeUser() && store.get('gs_role') !== 'elder' ? String(store.get('gs_me_name') || '').trim().slice(0, 40) || undefined : undefined };
 }
 talkOpen = async function () {
   talkPersonaInit();
@@ -7772,10 +7857,14 @@ function parSwitch(code) {
 }
 function parBar() {
   const home = $('#v-home'); if (!home || store.get('gs_role') === 'elder') return;
-  let bar = $('#par-bar');
-  if (!bar) { bar = document.createElement('div'); bar.id = 'par-bar'; bar.className = 'par-bar'; home.prepend(bar); }
+  let bar = $('#par-bar'); const slot = $('#me-pars');
+  if (!bar) { bar = document.createElement('div'); bar.id = 'par-bar'; bar.className = 'par-bar'; }
+  if (slot) { if (bar.parentNode !== slot) slot.append(bar); } else if (bar.parentNode !== home) home.prepend(bar);
   const l = parList(), now = store.get('gs_code');
-  const chips = l.length > 1 ? l.map((p) => `<button type="button" class="par-chip${p.code === now ? ' on' : ''}" data-par="${esc(p.code)}" aria-pressed="${p.code === now}">${p.code === now ? '● ' : ''}${esc(p.name || p.code)}</button>`).join('') : '';
+  // in my card: each parent as a face (their photo, or the first letter) with their name; tap to see their day
+  const face = (p) => { const ph = typeof parPhoto === 'function' ? parPhoto(p.code) : ''; return ph ? `<span class="par-face" style="background-image:url(${ph})"></span>` : `<span class="par-face">${esc(String(p.name || '?').trim().charAt(0))}</span>`; };
+  const chips = slot ? l.map((p) => `<button type="button" class="par-chip par-big${p.code === now ? ' on' : ''}" data-par="${esc(p.code)}" aria-pressed="${p.code === now}">${face(p)}<span>${esc(p.name || p.code)}</span></button>`).join('')
+    : l.length > 1 ? l.map((p) => `<button type="button" class="par-chip${p.code === now ? ' on' : ''}" data-par="${esc(p.code)}" aria-pressed="${p.code === now}">${p.code === now ? '● ' : ''}${esc(p.name || p.code)}</button>`).join('') : '';
   bar.innerHTML = `${chips}<button type="button" class="par-add" data-par-add>+ ${T('दूसरे माता-पिता', 'Another parent')}</button>
     <div class="par-form hidden"><input id="par-code" autocomplete="off" autocapitalize="characters" placeholder="GS-XXXXXXXX" aria-label="${T('उनका कोड', 'Their code')}"><button type="button" class="btn primary" data-par-go>${T('जोड़ें', 'Add')}</button>
     <p class="muted small" style="margin:4px 0 0">${T('पापा और मम्मी के अलग कोड हों तो दूसरे का कोड यहाँ डालें – फिर ऊपर नाम दबाकर बदलें।', 'If Papa and Mummy have separate codes, enter the other code here – then switch by tapping the name above.')}</p><p class="par-err" role="alert"></p></div>`;
