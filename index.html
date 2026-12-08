@@ -745,6 +745,7 @@ body.sg-open { overflow: hidden; }
 .wl-help { display: block; margin: 10px auto 0; font-size: 18px; }
 .wl-card > p { text-align: left; }
 .wl-card .wl-q { text-align: center; }
+.help-btn { display: block; margin: 12px auto 4px; font-size: 18px; }
   /* ==== Two looks (founder, 6 Dec 2026) ====
      body.ui-modern – family, free users and visitors: a clean, everyday-app look (white surfaces, one accent colour,
        16 px text, flat buttons, a quick-action grid, a bottom tab bar), WCAG 2.2 AA, 48 dp targets.
@@ -915,6 +916,7 @@ body.sg-open { overflow: hidden; }
         <button class="linkbtn st-family-code" type="button" data-who="family"><span data-en="I am family, not the elder – open the family view">मैं घर वाला हूँ, बुज़ुर्ग नहीं – परिवार वाला रूप खोलें</span></button>
         <p id="st-code-err" class="err" aria-live="polite"></p>
       </details>
+      <button type="button" class="linkbtn help-btn" data-help="start">🙋 <span data-en="Need help?">मदद चाहिए?</span></button>
       <p class="st-apk" id="st-apk"><a href="download/">📲 <span data-en="Download the Android app (APK)">Android ऐप (APK) डाउनलोड करें</span></a></p>
       <p class="muted small st-legal"><span data-en="By continuing you accept the">आगे बढ़कर आप</span> <a href="terms.html"><span data-en="terms">शर्तें</span></a> <span data-en="and the">और</span> <a href="privacy.html"><span data-en="privacy policy">गोपनीयता नीति</span></a><span data-en="."> मानते हैं।</span></p>
     </div>
@@ -1659,6 +1661,7 @@ body.sg-open { overflow: hidden; }
         <button class="btn secondary fs-go fs-hide" id="song-big" type="button">⛶ <span data-en="Full screen">पूरी स्क्रीन</span></button>
         <button class="btn secondary fs-hide" id="song-stop" type="button">⏹ <span data-en="Stop the song">गाना बंद करें</span></button></div>
       <button type="button" class="linkbtn" id="talk-cc" style="font-size:14px"></button>
+      <button type="button" class="linkbtn help-btn" data-help="talk">🙋 <span data-en="Need help?">मदद चाहिए?</span></button>
       <button type="button" class="linkbtn" id="talk-report" style="font-size:14px">🚩 <span data-en="Sneha's reply felt wrong? Tell us">स्नेहा का जवाब ठीक नहीं लगा? बताइए</span></button>
       <div id="talk-log" class="talk-log hidden"></div>
       <p class="muted" style="font-size:14px"><span data-en="Nothing is recorded or saved. With the camera on, she sees a small picture only to understand your mood.">कुछ भी रिकॉर्ड या सेव नहीं होता। कैमरा चालू हो तो वह सिर्फ़ आपका मन समझने के लिए एक छोटी तस्वीर देखती है।</span>
@@ -1904,7 +1907,10 @@ function ulog(kind, name, ms, detail) {
     name = String(name).slice(0, 60);
     if (kind === 'view' || kind === 'tap' || kind === 'step') { const k = kind + '|' + name; ULOG.agg[k] = (ULOG.agg[k] || 0) + 1; }
     else if (ULOG.list.length < 40) ULOG.list.push([kind, name, 1, ms == null ? null : Math.round(ms), detail ? String(detail).slice(0, 500) : '']);
-    clearTimeout(ULOG.t); ULOG.t = setTimeout(ulogFlush, 60000);
+    // a problem goes to the server within seconds (founder, 9 Dec 2026: fixed within hours, not found days later)
+    const bad = kind === 'error' || kind === 'crash';
+    if (bad && !/^help:/.test(name)) ULOG.lastErr = name + (detail ? ': ' + String(detail).slice(0, 120) : '');
+    clearTimeout(ULOG.t); ULOG.t = setTimeout(ulogFlush, bad ? 3000 : 60000);
   } catch (e) {}
 }
 function ulogFlush() {
@@ -6232,6 +6238,41 @@ function draftCard(view) {
     <button class="btn primary" type="button">${T('जहाँ छोड़ा था, वहीं से पूरा करें', 'Carry on where you stopped')}</button>`;
   c.querySelector('button').onclick = () => { store.set('gs_role', 'family'); show('signup'); setTimeout(() => { try { draftLoad(); } catch (e) {} }, 300); };
 }
+
+// ---- "मदद चाहिए?" (founder, 9 Dec 2026: "I cannot be everywhere"): on the sign-in and talk screens. The person picks what
+// is wrong, gets the self-help at once, and the problem (with the screen and the last error, never their details) reaches
+// the server within seconds, for the regular check that fixes it
+const HELP = {
+  start: [
+    ['google', T('Google से अंदर नहीं जा पा रहे', 'Google sign-in does not work'), T('कोई बात नहीं – नीचे अपना मोबाइल नंबर लिखिए और "OTP भेजें" दबाइए। SMS से आया कोड लिखते ही आप अंदर आ जाएँगे।', 'No problem – type your mobile number below and tap "Send OTP". Type the code from the SMS and you are in.')],
+    ['code', T('मोबाइल पर कोड नहीं आया', 'The code did not come'), T('एक-दो मिनट रुकिए, और देख लीजिए कि नंबर सही लिखा है। फिर "OTP दोबारा भेजें" दबाइए। SMS में 6 अंकों का कोड आता है।', 'Wait a minute or two and check the number. Then tap "Resend OTP". The SMS has a 6-digit code.')],
+    ['other', T('कुछ और', 'Something else'), T('ठीक है – हमने आपकी बात टीम तक पहुँचा दी है। तब तक मोबाइल नंबर से अंदर आने की कोशिश कीजिए।', 'Okay – we have told the team. Meanwhile, try signing in with your mobile number.')],
+  ],
+  talk: [
+    ['novoice', T('उनकी आवाज़ नहीं आ रही', 'I cannot hear her'), T('फ़ोन के किनारे वाला आवाज़ (volume) बटन ऊपर दबाइए, और देखिए कि फ़ोन साइलेंट पर न हो।', 'Press the volume-up button on the side, and check the phone is not on silent.')],
+    ['nomic', T('मेरी बात नहीं सुन रहीं', 'She does not hear me'), T('बड़ा गोल बटन एक बार दबाइए, फिर बोलिए, और बोलकर रुकिए। फ़ोन मुँह से एक बित्ता दूर रखिए; टीवी की आवाज़ कम कीजिए। ऐप माइक की इजाज़त माँगे तो "Allow" दबाइए।', 'Tap the big round button once, speak, then pause. Hold the phone a hand-span away; turn the TV down. If the app asks for the microphone, tap "Allow".')],
+    ['face', T('चेहरा या तस्वीर नहीं दिख रही', 'Her face does not show'), T('इंटरनेट धीमा हो तो पहली बार तस्वीर आने में थोड़ा समय लगता है; उसके बाद हर बार तुरंत दिखेगी।', 'On a slow connection her picture takes a moment the first time; after that it shows at once.')],
+    ['other', T('कुछ और', 'Something else'), T('ठीक है – हमने आपकी बात टीम तक पहुँचा दी है, जल्दी ठीक करेंगे।', 'Okay – we have told the team; we will fix it soon.')],
+  ],
+};
+function helpOpen(where, btn) {
+  ulog('tap', 'help-' + where);
+  const old = document.getElementById('help-card'); if (old) old.remove();
+  const c = document.createElement('div'); c.id = 'help-card'; c.className = 'card wl-card help-card';
+  c.innerHTML = `<p class="wl-q">${T('क्या दिक्कत है?', 'What is the problem?')}</p><div class="wl-btns">` +
+    HELP[where].map(([k, label]) => `<button class="btn secondary" type="button" data-h="${k}">${label}</button>`).join('') + '</div>';
+  btn.after(c); c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  c.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => {
+    const it = HELP[where].find((x) => x[0] === b.dataset.h);
+    ulog('error', 'help:' + where + '-' + it[0], null, 'screen ' + where + (ULOG.lastErr ? ' | last error ' + ULOG.lastErr : ''));
+    c.innerHTML = `<p class="wl-q">${it[1]}</p><p style="text-align:left;font-size:18px;line-height:1.55">${it[2]}</p>` +
+      (where === 'talk' && it[0] === 'novoice' && isFreeUser() ? `<div class="wl-btns"><button class="btn primary" type="button" data-hv="1">${T('🔊 सखी की आवाज़ चालू करें', '🔊 Turn on Sakhi\'s voice')}</button></div>` : '') +
+      `<p class="muted" style="margin-top:10px">${T('🙏 हमने यह बात टीम तक भी पहुँचा दी है।', '🙏 We have also told the team.')}</p>`;
+    const hv = c.querySelector('[data-hv]'); if (hv) hv.onclick = () => { c.remove(); try { welcomeVoiceSetup(); } catch (e) {} };
+    if (where === 'start' && it[0] === 'google') { const otp = document.getElementById('st-otp'); if (otp) { otp.classList.add('st-glow'); setTimeout(() => otp.classList.remove('st-glow'), 6000); } }
+  });
+}
+document.querySelectorAll('[data-help]').forEach((b) => b.addEventListener('click', () => helpOpen(b.dataset.help, b)));
 // ---- Starting Sneha from the free home: for my parents, or for myself (v-buy), then the sign-up form ----
 // "For myself": the same form with the relation "Myself (the elder)", and after sign-up this phone becomes the elder's.
 // A free user's memories with Sakhi go along to the new family (app-me 'link'), so Sneha already knows them.
