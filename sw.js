@@ -1,15 +1,27 @@
 // SadaSneha service worker: lets the app open from the home screen, even on
 // a weak network. The family's last status is kept by the page itself.
-const CACHE = 'ghar-sarthi-v189';
+const CACHE = 'ghar-sarthi-v190';
 const SHELL = ['./', './index.html', './manifest.json', './sneha.jpg', './icon-192.png', './icon-512.png'];
+// Sneha's and Sakhi's faces, kept on the phone from the start (founder, 9 Dec 2026: "pictures appeared very late, talk began first")
+const FACES = ['./sakhi.jpg', './face/base.jpg', './face/blink.png', './face/mouth.png', './face/face.json', './face/mood/sneha-calm.jpg', './face/mood/sneha-happy.jpg', './face/mood/sneha-caring.jpg', './face/mood/sakhi-calm.jpg', './face/mood/sakhi-happy.jpg', './face/mood/sakhi-caring.jpg', './face/lips/sneha/aa.webp', './face/lips/sneha/base.jpg', './face/lips/sneha/blink.webp', './face/lips/sneha/brows.webp', './face/lips/sneha/e.webp', './face/lips/sneha/ee.webp', './face/lips/sneha/m.webp', './face/lips/sneha/o.webp', './face/lips/sneha/oo.webp', './face/lips/sneha/slight.webp', './face/lips/sakhi/aa.webp', './face/lips/sakhi/ah.webp', './face/lips/sakhi/base.jpg', './face/lips/sakhi/blink.webp', './face/lips/sakhi/brows.webp', './face/lips/sakhi/e.webp', './face/lips/sakhi/ee.webp', './face/lips/sakhi/eh.webp', './face/lips/sakhi/fv.webp', './face/lips/sakhi/lt.webp', './face/lips/sakhi/m.webp', './face/lips/sakhi/o.webp', './face/lips/sakhi/oo.webp', './face/lips/sakhi/rest.webp', './face/lips/sakhi/slight.webp'];
+// pictures and recorded voices: from the phone at once, refreshed quietly from the internet for next time
+const MEDIA = /\/(face|video\/intro|voice)\/|\.(jpg|jpeg|png|webp|mp3)$/;
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL).then(() => Promise.all(FACES.map((u) => c.add(u).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin || e.request.headers.has('range')) return;   // videos stream in parts: straight from the network
+  if (MEDIA.test(new URL(e.request.url).pathname)) {
+    e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true }).then((hit) => {
+      const fresh = fetch(e.request).then((res) => { if (res.ok) c.put(e.request, res.clone()); return res; });
+      if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
+      return fresh;
+    })));
+    return;
+  }
   e.respondWith(fetch(e.request).then((res) => {
     const copy = res.clone();
     caches.open(CACHE).then((c) => c.put(e.request, copy));
