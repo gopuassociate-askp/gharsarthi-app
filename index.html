@@ -937,7 +937,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v198';</script>
+<script>window.__WEB = 'v199';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -3914,6 +3914,16 @@ function pushCard() {
 }
 // keep this phone's subscription fresh (quietly, only if permission was already given)
 setTimeout(() => { if (NATIVE || (pushOK() && Notification.permission === 'granted')) pushOn(true).then(pushCard); }, 4000);
+// founder, 9 Dec 2026: his father's freshly installed app signed in AFTER this first try, so it never told our server
+// where to ring – the video call reached only the old, uninstalled app. Now: whenever this phone is signed in to a family
+// (or switched to another parent) and has not yet registered for calls, it registers – quietly, within 15 seconds.
+const PUSH_RETRY = { busy: false };
+setInterval(() => {
+  const a = vcAuth(); if (!a || PUSH_RETRY.busy || document.hidden) return;
+  if (!(NATIVE || (pushOK() && Notification.permission === 'granted'))) return;
+  if (store.get('gs_push') === (a.code || a.key || 'yes')) return;
+  PUSH_RETRY.busy = true; pushOn(true).then(() => { try { pushCard(); } catch (e) {} }).finally(() => { PUSH_RETRY.busy = false; });
+}, 15000);
 
 
 // ---- Family chat: text, voice notes, photos, files (kept on our own server, for this family only) ----
@@ -5301,15 +5311,16 @@ async function wakeItems() {
   if (i.mic !== undefined) items.push({ k: 'mic', ok: !!i.mic, hi: 'माइक की अनुमति', en: 'Microphone' });
   items.push({ k: 'notes', ok: i.notifications !== false, hi: 'सूचनाएँ चालू', en: 'Notifications on' });
   items.push({ k: 'full', ok: i.fullScreen !== false, hi: 'लॉक स्क्रीन पर जगाने की अनुमति (पूरी स्क्रीन सूचना)', en: 'Wake the locked screen (full-screen notifications)' });
-  items.push({ k: 'battery', ok: !!i.battery, hi: 'बैटरी की रोक हटी (पीछे चलती रहे)', en: 'No battery restriction (keeps running)' });
+  items.push({ k: 'battery', ok: !!i.battery || store.get('gs_battery_skip') === '1', hi: 'बैटरी की रोक हटी (पीछे चलती रहे)', en: 'No battery restriction (keeps running)' });
   if (OEM.test(i.maker || '')) items.push({ k: 'auto', ok: store.get('gs_autostart') === 'done', hi: `${i.maker}: "Autostart / पीछे चलने दें" चालू`, en: `${i.maker}: allow Autostart / background` });
   items.push({ k: 'listen', ok: w.state === 'listening' || (!w.always && w.state === 'waiting'), hi: w.state === 'loading' ? 'तैयार हो रही है (40 MB, वाई-फ़ाई पर)…' : 'नाम सुन रही है', en: w.state === 'loading' ? 'Getting ready (40 MB)…' : 'Listening for the name', wait: w.state === 'loading' });
   return { w, i, items };
 }
+const WAKE_BAT = { n: 0 };
 const WAKE_SAY = { mic: ['अब माइक की अनुमति माँगी जाएगी – "अनुमति दें" दबाइए।', 'The phone will ask for the microphone – tap “Allow”.'],
   notes: ['अब सूचनाओं की अनुमति – "अनुमति दें" दबाइए।', 'Now notifications – tap “Allow”.'],
   full: ['अब जो पन्ना खुलेगा, उसमें हमारे ऐप वाला बटन चालू कीजिए, फिर पीछे आ जाइए।', 'On the page that opens, switch SadaSneha on, then come back.'],
-  battery: ['अब हमारे ऐप का अपना पन्ना खुलेगा। उसमें "बैटरी" दबाइए, फिर "कोई रोक नहीं" या "Unrestricted" चुनिए, फिर पीछे आइए।', 'Battery settings will open. Choose SadaSneha, pick “Don’t optimise” or “No restrictions”, then come back.'],
+  battery: ['अब हमारे ऐप का अपना पन्ना खुलेगा।', 'The app’s own settings page will open.'],
   auto: ['अब "ऑटोस्टार्ट" की सेटिंग खुलेगी। हमारे ऐप के आगे वाला बटन चालू कीजिए, फिर पीछे आइए। सूची में उसका नाम हिंदी में है, इसलिए वह अक्सर सबसे नीचे मिलता है।', 'Autostart settings will open. Switch SadaSneha on, then come back.'] };
 async function wakeFix(k) {
   ulog('tap', 'wake-fix-' + k);
@@ -5332,7 +5343,21 @@ async function wakeFix(k) {
   if (k === 'full') { try { await SN.openCallSettings(); toast(T('"सदा स्नेहा" को चालू कीजिए, फिर वापस आइए', 'Switch "SadaSneha" on, then come back'), 6000); return; } catch (e) { return appPage('"सूचनाएँ" में जाकर "पूरी स्क्रीन सूचना" या "लॉक स्क्रीन पर दिखाएँ" चालू कीजिए', 'In Notifications, allow full-screen / lock-screen notifications'); } }
   // founder, 9 Dec 2026: in the phone's long list the app's Hindi name sits at the very bottom and was not found; the app's
   // own page has "बैटरी" right there
-  if (k === 'battery') { try { await SN.openAppSettings(); toast(T('"बैटरी" दबाइए → "कोई रोक नहीं" (Unrestricted) चुनिए, फिर पीछे आइए', 'Tap Battery → Unrestricted, then come back'), 9000); return; }
+  if (k === 'battery') {
+    // founder, 9 Dec 2026: tapped 18 times on a OnePlus/Oppo phone, "very hard to find". Each maker names it differently:
+    // say this phone's own words; after the third try, offer to leave it for now (calls and the name still mostly work)
+    let mk = ''; try { mk = String((await SN.info()).maker || '').toLowerCase(); } catch (e) {}
+    const hint = /oppo|realme|oneplus/.test(mk) ? ['"बैटरी उपयोग" (Battery usage) दबाइए → "पीछे चलने दें" (Allow background activity) चालू कीजिए, फिर पीछे आइए', 'Battery usage → turn on "Allow background activity", then come back']
+      : /xiaomi|redmi|poco/.test(mk) ? ['"बैटरी सेवर" (Battery saver) दबाइए → "कोई रोक नहीं" (No restrictions) चुनिए, फिर पीछे आइए', 'Battery saver → "No restrictions", then come back']
+      : /vivo|iqoo/.test(mk) ? ['"बैटरी" दबाइए → "पीछे ज़्यादा बिजली की अनुमति" (Allow high background power usage) चालू कीजिए', 'Battery → allow high background power usage']
+      : /samsung/.test(mk) ? ['"बैटरी" दबाइए → "Unrestricted" (कोई रोक नहीं) चुनिए, फिर पीछे आइए', 'Battery → Unrestricted, then come back']
+      : ['"बैटरी" दबाइए → "कोई रोक नहीं" (Unrestricted) चुनिए, फिर पीछे आइए', 'Tap Battery → Unrestricted, then come back'];
+    WAKE_BAT.n++;
+    if (WAKE_BAT.n > 3) {
+      if (window.confirm(T('बैटरी वाली सेटिंग नहीं मिल रही? कोई बात नहीं – अभी इसे छोड़ दें? (कॉल और नाम ज़्यादातर फिर भी चलेंगे; बाद में "फ़ोन सेटिंग" से कर सकते हैं)', 'Cannot find the battery setting? No problem – skip it for now? (Calls and the name mostly still work; you can do it later from Phone settings)'))) {
+        store.set('gs_battery_skip', '1'); ulog('step', 'battery-skip', null, mk.slice(0, 20)); return; }
+    }
+    try { await SN.openAppSettings(); toast(T(hint[0], hint[1]), 12000); try { phoneSpeak(T(hint[0], hint[1]), LANG === 'en' ? 'en-IN' : 'hi-IN'); } catch (e) {} return; }
     catch (e) { try { await SN.openBatterySettings(); toast(T('सूची में सबसे नीचे "सदा स्नेहा" → "ऑप्टिमाइज़ न करें"', 'SadaSneha (at the bottom) → "Do not optimise"'), 9000); } catch (x) {} return; } }
   if (k === 'auto') { store.set('gs_autostart', 'done'); try { if (SN.openAutostart) { await SN.openAutostart(); } else throw 0; toast(T('"सदा स्नेहा" का Autostart चालू कीजिए, फिर वापस आइए', 'Turn on Autostart for SadaSneha, then come back'), 7000); return; } catch (e) { return appPage('"Autostart" या "पीछे चलने दें" चालू कीजिए', 'Turn on Autostart / background activity'); } }
   if (k === 'listen') { try { const w = await SN.wakeState(); await SN.wakeSet({ on: true, always: w.always !== false }); } catch (e) {} return; }
@@ -5725,6 +5750,9 @@ function otpBox(box, opts) {
     try {
       const auth = await otpFirebase();
       if (OTP.verifier) { try { OTP.verifier.clear(); } catch (x) {} }
+      // a fresh, empty box for Google's check each time (founder, 9 Dec 2026: after going to the phone's settings and
+      // coming back, "OTP भेजें" failed with "reCAPTCHA has already been rendered in this element")
+      { const old = document.getElementById(`${opts.id}-captcha`); if (old) old.replaceWith(Object.assign(document.createElement('div'), { id: old.id, className: old.className })); }
       OTP.verifier = new window.firebase.auth.RecaptchaVerifier(`${opts.id}-captcha`, { size: 'invisible' });
       OTP.confirm = await auth.signInWithPhoneNumber('+91' + p, OTP.verifier); OTP.phone = p;
       box.querySelector('.otp-code').classList.remove('hidden'); box.querySelector('.otp-in').focus();
@@ -8199,6 +8227,34 @@ function busyOff(b, all) {
   };
   wrapped.__busy = true; window.fetch = wrapped;
 })();
+
+// ---- A tap means they have understood (founder, 9 Dec 2026: "people already click the link button without hearing her –
+// she should continue only if the button is not clicked"). Any tap on a button or link outside the talk screen and the
+// introduction stops the guiding voice at once; a step that speaks after its own tap starts fresh after this.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button, a, .btn, [role="button"]');
+  if (!b || b.closest('#v-talk, #intro, #f-tour')) return;
+  try { phoneHush(); } catch (x) {}
+}, true);
+// the app download: the button itself shows it is working (rolling dots), and a second tap does not start a second download
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href$=".apk"]');
+  if (!a) return;
+  if (a.classList.contains('is-busy')) { e.preventDefault(); return; }
+  // founder: "otherwise the phone downloads it twice or thrice and goes slow" – a download started in the last 10 minutes
+  // (even before the page was opened again) is not started again; they are told where to find it
+  let at = 0; try { at = +localStorage.getItem('gs_apk_at') || 0; } catch (x) {}
+  if (Date.now() - at < 600000) { e.preventDefault(); ulog('tap', 'apk-download-again');
+    toast(T('डाउनलोड पहले से चल रहा है 👍 फ़ोन के ऊपर सूचना में या "Files → Downloads" में "sadasneha-test" देखिए। पूरा होने पर उसे खोलकर "Install" दबाइए।', 'The download is already running 👍 See the notification at the top, or Files → Downloads → "sadasneha-test". When done, open it and tap Install.'), 9000);
+    try { phoneSpeak(T('डाउनलोड पहले से चल रहा है। दोबारा दबाने की ज़रूरत नहीं। पूरा होने पर फ़ाइल खोलकर इंस्टॉल दबाइए।', 'The download is already running. No need to tap again. When it finishes, open the file and tap Install.'), LANG === 'en' ? 'en-IN' : 'hi-IN'); } catch (x) {}
+    return; }
+  try { localStorage.setItem('gs_apk_at', String(Date.now())); } catch (x) {}
+  ulog('tap', 'apk-download');
+  const face = a.innerHTML;
+  a.classList.add('is-busy'); a.setAttribute('aria-busy', 'true');
+  a.textContent = T('डाउनलोड शुरू हो रहा है… ऊपर सूचना में दिखेगा', 'Download starting… it shows in the notifications at the top');
+  setTimeout(() => { a.classList.remove('is-busy'); a.removeAttribute('aria-busy'); a.innerHTML = face; }, 20000);
+});
 </script>
 <!-- a separate script: runs even if something above failed, so the page never stays faded -->
 <script>document.documentElement.classList.remove('booting');</script>
