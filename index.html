@@ -959,7 +959,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v200';</script>
+<script>window.__WEB = 'v201';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -2322,7 +2322,7 @@ function show(view) {
   if (view === 'join') loadJoin();
   if (view === 'meds') loadMeds();
   if (view === 'signup') applyGoogle();
-  try { TALK.open = view === 'talk'; } catch (e) {}
+  try { TALK.open = view === 'talk'; if (!TALK.open) TALK.langSet = ''; } catch (e) {}   // a language asked for in a talk lasts till they leave it
   if (view === 'talk') talkOpen(); else if (window.talkClose) talkClose();
 }
 // A short buzz and a visible press on every button, so elders know the tap worked.
@@ -5076,8 +5076,8 @@ async function talkNudge(n) {
   TALK.busy = true; TALK.cut = false;
   try {
     const j = await (await fetch(API.talk, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ code: store.get('gs_code'), key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), nudge: n, history: TALK.history,
-        lang: isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined, persona: TALK.persona === 'sakhi' ? 'sakhi' : undefined, voice: TALK.persona === 'sakhi' || isFreeUser() ? 'phone' : undefined }) })).json();
+      body: JSON.stringify({ code: store.get('gs_code'), key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), nudge: n, history: TALK.history, ctx: TALK.ctx || undefined,
+        lang: TALK.langSet || (isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined), lang_said: TALK.langSet ? 1 : undefined, persona: TALK.persona === 'sakhi' ? 'sakhi' : undefined, voice: TALK.persona === 'sakhi' || isFreeUser() ? 'phone' : undefined }) })).json();
     TALK.busy = false;
     if (!j.ok || !TALK.open) return;
     talkLog('s', j.reply);
@@ -5222,7 +5222,7 @@ async function talkSend(blob, typed, extra) {
     // the filler she is saying right now ("अरे वाह…"), so her answer goes on from it instead of saying it again
     const fk = TALK.tm && TALK.tm.kind, fa = fk && FILLERS.kinds && FILLERS.kinds[fk] && FILLERS.kinds[fk].sneha ? FILLERS.kinds[fk].sneha.ack : [];
     const filled = String(TALK.lang || 'hi-IN').startsWith('hi') && fa && fa.length ? (Array.isArray(fa[0]) ? fa[0][1] : fa[0]) : '';
-    const body = { ears: storyEars() || undefined, filled: filled || undefined, wx: TALK_WX || undefined, loc: TALK_LOC || undefined, wx_here: TALK_LOC && TALK_LOC.at === 'other_city' ? TALK_WX_HERE || undefined : undefined, likes: likesForSneha(), intro: store.get('gs_intro') !== 'off', ctx: TALK.ctx || undefined, code: store.get('gs_code') || undefined, key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), voice: isFreeUser() && !TALK.welcome ? 'phone' : undefined, welcome: TALK.welcome || undefined, welcome_shown: TALK.welcome && store.get(welcomeKey() + ':intro') ? true : undefined, persona: TALK.wantSakhi === istDay(new Date()) && TALK.persona === 'sakhi' ? 'sakhi' : undefined, lang: isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined, audio: b64, mime: blob ? blob.type : '', text: typed || undefined, history: TALK.history, mood: TALK.mood, cam: !!TALK.cam, cam_first: !!TALK.cam && !TALK.camSent, image: talkStill(), photo_ok: store.get('gs_photo_ok') === 'yes', who: whoNow,
+    const body = { ears: storyEars() || undefined, filled: filled || undefined, wx: TALK_WX || undefined, loc: TALK_LOC || undefined, wx_here: TALK_LOC && TALK_LOC.at === 'other_city' ? TALK_WX_HERE || undefined : undefined, likes: likesForSneha(), intro: store.get('gs_intro') !== 'off', ctx: TALK.ctx || undefined, code: store.get('gs_code') || undefined, key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), voice: isFreeUser() && !TALK.welcome ? 'phone' : undefined, welcome: TALK.welcome || undefined, welcome_shown: TALK.welcome && store.get(welcomeKey() + ':intro') ? true : undefined, persona: TALK.wantSakhi === istDay(new Date()) && TALK.persona === 'sakhi' ? 'sakhi' : undefined, lang: TALK.langSet || (isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined), lang_said: TALK.langSet ? 1 : undefined, audio: b64, mime: blob ? blob.type : '', text: typed || undefined, history: TALK.history, mood: TALK.mood, cam: !!TALK.cam, cam_first: !!TALK.cam && !TALK.camSent, image: talkStill(), photo_ok: store.get('gs_photo_ok') === 'yes', who: whoNow,
         // an emergency being checked: her question after a symptom, her offer to call 108, no answer, a sharp voice
         check: TALK.check || undefined, offer: TALK.offer || undefined, check_silent: extra && extra.silent ? true : undefined, sharp: blob && TALK.sharp ? true : undefined };
     // Sneha's ordinary chat streams (her first sentence plays while the rest is written); never an emergency check,
@@ -5254,6 +5254,7 @@ async function talkSend(blob, typed, extra) {
     if (TALK.leaveAsk && j.heard && !j.urgent && await talkLeaveCheck(j.heard)) return;
     TALK.leaveAsk = false;
     // who answered: Sakhi (free, or after Sneha's share of the day) or Sneha
+    if (j.lang_set) TALK.langSet = j.lang_set === 'hi' && !isFreeUser() ? '' : j.lang_set;
     TALK.persona = TALK.wantSakhi === istDay(new Date()) && !j.urgent && !j.handover ? 'sakhi' : j.handover ? 'sneha' : (j.persona || (isFreeUser() || window.__FOUNDER_SAKHI ? 'sakhi' : 'sneha'));
     if (j.urgent) TALK.urgentAt = Date.now();   // no tea break for a long while after anything urgent (36-away.js)
     if (j.urgent && !isFreeUser()) TALK.wantSakhi = null; TALK.personaDay = istDay(new Date()); sakhiFace(TALK.persona === 'sakhi');
@@ -5279,7 +5280,8 @@ async function talkSend(blob, typed, extra) {
       return;
     }
     // Sneha's share of the day is over: she said goodbye in her own voice; now Sakhi says hello in the phone's
-    if (j.handover && !TALK.cut) { TALK.persona = 'sakhi'; sakhiFace(true); talkLog('s', SAKHI_HELLO); TALK.history.push({ r: 's', t: SAKHI_HELLO }); await talkSpeak('', '', SAKHI_HELLO); }
+    if (j.handover && !TALK.cut) { TALK.persona = 'sakhi'; sakhiFace(true); talkLog('s', SAKHI_HELLO); TALK.history.push({ r: 's', t: SAKHI_HELLO }); await talkSpeak('', '', SAKHI_HELLO);
+      if (j.heard && String(j.heard).trim().length > 3 && !LEAVE.test(j.heard) && TALK.open && !TALK.cut) { const q = j.heard; setTimeout(() => { if (TALK.open && !TALK.busy) talkSend(null, q); }, 200); return; } }
     // she offered the app's introduction video and they said yes: it plays now; she goes on after it (27-free.js)
     if (TALK.welcome && j.learnt && j.learnt.show && !j.urgent && !j.play && !j.open && !TALK.cut && TALK.open && !store.get(welcomeKey() + ':intro')) { welcomeIntro(); return; }
     // the welcome's handover: Sakhi has answered them – Sneha asks if the talk with Sakhi worked (27-free.js)
