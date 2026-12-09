@@ -921,6 +921,28 @@ body.sg-open { overflow: hidden; }
 /* a new Gmail: "already in a family?" (24-phone-login.js joinAsk) */
 .join-ask { border: 2px solid var(--brand, #c2410c); }
 .join-ask .btn { width: 100%; margin-top: 8px; }
+
+/* screen 1: how this phone signed in last time */
+.st-last { background: #fff7ed; border-radius: 12px; padding: 10px 12px; font-size: 17px; margin: 0 0 10px; }
+/* screen 2/3: big doors with a line of explanation under each */
+.nw-door { display: block; width: 100%; text-align: left; margin: 0 0 10px; padding: 14px 16px; white-space: normal; }
+.nw-door b { display: block; font-size: 18px; }
+.nw-door small { display: block; font-weight: 400; font-size: 15px; opacity: .85; margin-top: 4px; }
+.nw-door.on { outline: 3px solid var(--brand, #c2410c); outline-offset: 2px; }
+.nw-note { background: #fff7ed; border-radius: 12px; padding: 10px 12px; font-size: 16px; margin: 4px 0 0; }
+/* screen 2a/2b: welcome back, for a moment on the way in */
+.wb-card { position: fixed; left: 16px; right: 16px; top: 30%; z-index: 9998; background: #fff; border: 2px solid #ea580c; border-radius: 20px;
+  padding: 22px 18px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.2); transition: opacity .4s; }
+.wb-card h2 { margin: 0 0 6px; color: #9a3412; } .wb-card p { margin: 0; font-size: 18px; }
+.wb-card.wb-out { opacity: 0; }
+.e-invite { border-top: 1px dashed #e7d3c2; margin-top: 10px; padding-top: 4px; }
+.e-invite input, .e-invite select { font-size: 18px; }
+.howto-links { text-align: center; margin: 12px 0 4px; font-size: 17px; }
+.howto-links .linkbtn { font-size: 17px; font-weight: 700; }
+#howto-pop { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.88); display: flex; align-items: center; justify-content: center; padding: 12px; }
+#howto-pop .hw-box { width: min(420px, 100%); text-align: center; }
+#howto-pop video { width: 100%; max-height: 78vh; border-radius: 16px; background: #000; display: block; margin: 0 auto 10px; }
+#howto-pop .hw-wait { color: #fff; margin: 0 0 10px; }
 </style>
 <!-- while the page is still arriving (a slow phone connection), nothing looks ready that is not: the buttons wait faded,
      and a small note says it is opening (founder, 9 Dec 2026: "स्नेहा से मिलिए, मेरे पास कोड है, both are not working") -->
@@ -937,7 +959,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v199';</script>
+<script>window.__WEB = 'v200';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -962,22 +984,45 @@ body.sg-open { overflow: hidden; }
           <p class="muted"><span data-en="Talk with Sakhi and Sneha, songs, bhajans, radio, TV and yoga. And care for your parents from afar.">सखी और स्नेहा से बातें, गाने, भजन, रेडियो, टीवी और योग। दूर रहकर भी माता-पिता का ध्यान।</span></p>
         </div>
       </div>
+      <p id="st-last" class="st-last hidden" aria-live="polite"></p>
       <div id="st-google" class="g-btn"></div>
       <p id="st-gmsg" class="err" aria-live="polite"></p>
       <p class="otp-or" id="st-or"><span data-en="or with your mobile number">या मोबाइल नंबर से</span></p>
       <div id="st-otp" class="otp-box"></div>
-      <p class="otp-or"><span data-en="or, on a parent's phone">या, माता-पिता के फ़ोन पर</span></p>
-      <!-- the third door: the code the family got for their parent – this phone becomes the elder's, Sneha talks here -->
-      <details class="st-code st-elder" id="st-code">
-        <summary><span class="st-door">👵 <span data-en="Elder's code (Sneha's phone)">बुज़ुर्ग का कोड (स्नेहा वाला फ़ोन)</span><small><span data-en="The GS-… code your family got">घर वालों को मिला GS-… कोड</span></small></span></summary>
-        <input id="st-code-in" autocomplete="off" autocapitalize="characters" placeholder="GS-XXXXXXXX" aria-label="कोड / Code">
-        <button class="btn primary" type="button" data-who="elder"><span data-en="Start Sneha on this phone">इस फ़ोन पर स्नेहा शुरू करें</span></button>
-        <button class="linkbtn st-family-code" type="button" data-who="family"><span data-en="I am family, not the elder – open the family view">मैं घर वाला हूँ, बुज़ुर्ग नहीं – परिवार वाला रूप खोलें</span></button>
-        <p id="st-code-err" class="err" aria-live="polite"></p>
-      </details>
       <button type="button" class="linkbtn help-btn" data-help="start">🙋 <span data-en="Need help?">मदद चाहिए?</span></button>
       <p class="st-apk" id="st-apk"><a href="download/">📲 <span data-en="Download the Android app (APK)">Android ऐप (APK) डाउनलोड करें</span></a></p>
       <p class="muted small st-legal"><span data-en="By continuing you accept the">आगे बढ़कर आप</span> <a href="terms.html"><span data-en="terms">शर्तें</span></a> <span data-en="and the">और</span> <a href="privacy.html"><span data-en="privacy policy">गोपनीयता नीति</span></a><span data-en="."> मानते हैं।</span></p>
+    </div>
+  </section>
+  <!-- Screen 2 (after Google / mobile, nobody found by that number or Gmail) and screen 3 (with a code: whose phone?).
+       Founder, 9 Dec 2026: one door for everyone; only after it, "new, or a code?" – and the code is for the parents' phone. -->
+  <section id="v-new" class="view hidden">
+    <div class="card start-card" id="nw-ask">
+      <h2 style="margin:0 0 4px"><span data-en="Namaste! 🙏 You are new to SadaSneha.">नमस्ते! 🙏 आप सदा स्नेहा में पहली बार आए हैं।</span></h2>
+      <p style="margin:0 0 12px"><span data-en="Tell us, what would you like to do?">बताइए, आप क्या करना चाहते हैं?</span></p>
+      <button class="btn primary nw-door" type="button" id="nw-fresh"><b><span data-en="💛 I am new – start for myself">💛 मैं नया हूँ – अपने लिए शुरू करें</span></b>
+        <small><span data-en="Talk with Sakhi, songs, radio, yoga – all free. Sneha for your parents starts from here too.">सखी से बात, गाने, रेडियो, योग – सब मुफ़्त। माता-पिता के लिए स्नेहा भी यहीं से।</span></small></button>
+      <button class="btn secondary nw-door" type="button" id="nw-code"><b><span data-en="🔑 I have a GS code">🔑 मेरे पास GS कोड है</span></b>
+        <small><span data-en="You get it when someone starts Sneha for the parents.">यह कोड तब मिलता है जब कोई माता-पिता के लिए स्नेहा शुरू करता है।</span></small></button>
+      <button class="btn secondary nw-door" type="button" id="nw-other"><b><span data-en="🔄 I joined before, with another number / Gmail">🔄 मैं पहले से जुड़ा हूँ, पर दूसरे नंबर / Gmail से</span></b>
+        <small><span data-en="Sign in with that number or Gmail – this one gets joined to it.">उसी नंबर या Gmail से लॉग इन कीजिए – यह वाला भी उसी से जुड़ जाएगा।</span></small></button>
+      <p class="howto-links">▶ <span data-en="Understand in 40 seconds:">40 सेकंड में समझिए:</span> <button class="linkbtn" type="button" data-howto="parents"><span data-en="For my parents">माता-पिता के लिए</span></button> | <button class="linkbtn" type="button" data-howto="self"><span data-en="For myself">अपने लिए</span></button></p>
+      <p class="nw-note">ℹ <span data-en="Remember: the GS code is for the parents' phone. On your own phone, always come in with your mobile number or Google.">याद रखिए: <b>GS कोड माता-पिता के फ़ोन के लिए है।</b> अपने फ़ोन पर आप हमेशा अपने मोबाइल नंबर या Google से आइए।</span></p>
+    </div>
+    <div class="card start-card hidden" id="nw-codebox">
+      <h2 style="margin:0 0 10px"><span data-en="Whose phone is this?">यह फ़ोन किसका है?</span></h2>
+      <div class="nw-who">
+        <button class="btn secondary nw-door" type="button" data-nwwho="elder"><b><span data-en="👴👵 The parents' – Sneha will talk with them here">👴👵 माता-पिता का – स्नेहा यहाँ उनसे बात करेगी</span></b></button>
+        <button class="btn secondary nw-door" type="button" data-nwwho="family"><b><span data-en="🙋 Mine – I am family (son / daughter / relative)">🙋 मेरा – मैं घर से हूँ (बेटा / बेटी / रिश्तेदार)</span></b></button>
+      </div>
+      <div id="nw-codein" class="hidden">
+        <label for="nw-code-in"><span data-en="The GS code">GS कोड</span></label>
+        <input id="nw-code-in" autocomplete="off" autocapitalize="characters" placeholder="GS-XXXXXXXX" aria-label="कोड / Code">
+        <button class="btn primary" type="button" id="nw-go"><span data-en="Continue">आगे बढ़ें</span></button>
+        <p id="nw-code-err" class="err" aria-live="polite"></p>
+      </div>
+      <p class="howto-links nw-how">▶ <span data-en="Understand in 40 seconds:">40 सेकंड में समझिए:</span> <button class="linkbtn" type="button" data-howto="parents"><span data-en="For my parents">माता-पिता के लिए</span></button> | <button class="linkbtn" type="button" data-howto="self"><span data-en="For myself">अपने लिए</span></button></p>
+      <button class="linkbtn" type="button" id="nw-back">← <span data-en="Back">पीछे</span></button>
     </div>
   </section>
   <!-- Everyone's free home (signed in, no family plan): Sakhi, songs, radio, TV, yoga and games; Sneha for the family -->
@@ -1074,7 +1119,6 @@ body.sg-open { overflow: hidden; }
       <button class="btn primary hidden" id="g-preview" type="button"><span data-en="Continue with Google">G&nbsp; Google से आगे बढ़ें</span></button>
       <p id="g-msg" class="err"></p>
       <p class="muted" style="font-size:15px"><span data-en="One tap with your Google account. No password, no typing.">अपने Google खाते से एक टैप। न पासवर्ड, न टाइपिंग।</span></p>
-      <button class="btn secondary" data-go="login"><span data-en="I have a code">मेरे पास कोड है</span></button>
     </div>
   </section>
 
@@ -1242,6 +1286,14 @@ body.sg-open { overflow: hidden; }
     <details class="card" style="margin-top:12px">
       <summary style="font-size:18px;font-weight:700;cursor:pointer">👥 <span data-en="Who can see my news">मेरी ख़बर कौन देख सकता है</span></summary>
       <div id="e-circle"><p class="muted">—</p></div>
+      <div id="e-invite" class="e-invite">
+        <p style="margin:10px 0 6px"><b><span data-en="Add your children or a caretaker">बच्चों या देखभाल करने वाले को जोड़िए</span></b></p>
+        <label for="ei-name"><span data-en="Their name">उनका नाम</span></label><input id="ei-name" maxlength="40" placeholder="जैसे: राहुल">
+        <label for="ei-rel"><span data-en="Relation">रिश्ता</span></label>
+        <select id="ei-rel"><option>बेटा</option><option>बेटी</option><option>बहू</option><option>दामाद</option><option>पोता</option><option>पोती</option><option>नाती</option><option>नातिन</option><option>भाई</option><option>बहन</option><option>पड़ोसी</option><option>देखभाल करने वाले</option><option>दोस्त</option><option>अन्य</option></select>
+        <button class="btn primary" id="ei-go" type="button">💬 <span data-en="Send the link on WhatsApp">WhatsApp पर लिंक भेजें</span></button>
+        <p id="ei-msg" class="muted"></p>
+      </div>
     </details>
     <div class="card push-card" style="margin-top:12px"></div>
     <p style="text-align:center"><button class="linkbtn" id="e-switch" type="button"><span data-en="Open the family app on this phone">इस फ़ोन पर परिवार वाला ऐप खोलें</span></button></p>
@@ -2208,7 +2260,7 @@ const store = {
 // the family's page in four tabs: आज (today), बात (talk), परिवार (family), खाता (account)
 let HOMETAB = 'today';
 const NAV = { skip: false };
-const ROOTS = ['elder', 'home', 'care', 'welcome', 'role', 'start', 'free'];
+const ROOTS = ['elder', 'home', 'care', 'welcome', 'role', 'start', 'free', 'new'];
 function toast(text, ms) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; document.body.append(t); setTimeout(() => t.remove(), ms || 2200); }
 // the back key goes one screen back; on the first screen it asks for a second press instead of closing the app
 window.addEventListener('popstate', (e) => {
@@ -2234,7 +2286,7 @@ function homeTab(t) {
 function show(view) {
   ulog('view', view);
   if (FS) fsClose(true);
-  if (!NAV.skip) { try { const cur = history.state && history.state.view; if (!cur) { history.replaceState({ view: ROOTS.includes(view) ? view : homeView(), guard: true }, ''); history.pushState({ view }, ''); } else if (cur !== view && ['elder', 'home', 'care', 'free'].includes(view) && ['welcome', 'role', 'start', 'login', 'elogin', 'signup', 'done', 'join'].includes(cur)) history.replaceState({ view }, ''); else if (cur !== view) history.pushState({ view }, ''); } catch (e) {} }
+  if (!NAV.skip) { try { const cur = history.state && history.state.view; if (!cur) { history.replaceState({ view: ROOTS.includes(view) ? view : homeView(), guard: true }, ''); history.pushState({ view }, ''); } else if (cur !== view && ['elder', 'home', 'care', 'free'].includes(view) && ['welcome', 'role', 'start', 'new', 'login', 'elogin', 'signup', 'done', 'join'].includes(cur)) history.replaceState({ view }, ''); else if (cur !== view) history.pushState({ view }, ''); } catch (e) {} }
   document.querySelectorAll('.view').forEach((v) => v.classList.add('hidden'));
   $('#v-' + view).classList.remove('hidden');
   const tabbed = ['home', 'pay', 'meds', 'sneha', 'help'].includes(view);
@@ -2545,7 +2597,7 @@ async function loadStatus() {
   try {
     const r = await fetch(API.status + '?code=' + encodeURIComponent(code));
     const j = await r.json();
-    if (!j.ok) { $('#st-code-err').textContent = T('यह कोड नहीं मिला। घर वालों से सही कोड पूछिए।', 'This code was not found.'); $('#st-code').open = true; store.del('gs_code'); return show('start'); }
+    if (!j.ok) { store.del('gs_code'); return newCode(code, T('यह कोड नहीं मिला। घर वालों से सही कोड पूछिए।', 'This code was not found.')); }
     store.set('gs_last', JSON.stringify(j));
     try { accessBanner(); } catch (e) {}
     render(j);
@@ -3301,7 +3353,7 @@ function payDone(code) {
   let box = $('#pn-done'); if (!box) { box = document.createElement('div'); box.id = 'pn-done'; box.className = 'card pay-done'; $('#pn-msg').after(box); }
   box.innerHTML = `<h2>✓ ${T('भुगतान मिल गया', 'Payment received')}</h2><p>${T('आपका कोड', 'Your code')}:</p><div class="code">${esc(code)}</div>
     <a class="btn primary" href="${openInAppLink(code)}">📱 ${T('ऐप में खोलें – स्नेहा चालू करें', 'Open in the app – switch Sneha on')}</a>
-    <p class="muted small">${T('ऐप नहीं है? Play Store से "सदा स्नेहा" डाउनलोड करें, फिर "कोड है?" में यह कोड डालें। माता-पिता के फ़ोन में भी यही कोड डालें और "बुज़ुर्ग का" चुनें।', 'No app? Download "SadaSneha" from the Play Store, then enter this code under "Have a code?". On your parents\' phone enter the same code and choose "the elder\'s".')}</p>
+    <p class="muted small">${T('ऐप नहीं है? "सदा स्नेहा" ऐप डाउनलोड करें, अपने मोबाइल नंबर से आइए, फिर "मेरे पास GS कोड है" → "मेरा" चुनकर यह कोड डालें। माता-पिता के फ़ोन में यही कोड डालकर "माता-पिता का" चुनें।', 'No app? Download the "SadaSneha" app, sign in with your mobile number, then "I have a GS code" → "Mine" and enter this code. On your parents\' phone enter the same code and choose "The parents\'".')}</p>
     <button class="btn secondary" type="button" data-go="home">${T('यहीं अपनी सेवा देखें', 'See my service here')}</button>`;
   box.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
@@ -4411,6 +4463,21 @@ $('#t-help').addEventListener('click', async () => {
     if (j.ok) helpWatch(Date.now());
   } catch (e) { elderPanel('<h2>' + T('इंटरनेट नहीं', 'Offline') + '</h2><a class="btn warm" href="tel:108" style="text-decoration:none;text-align:center">📞 108</a>'); }
   emergencyNums();
+});
+// the elder (or someone who took Sneha for themselves) adds their own children: name, relation, a link on WhatsApp
+// – they are the one agreeing, so no separate consent tick; friends ("दोस्त") get calls only
+$('#ei-go').addEventListener('click', async () => {
+  const name = $('#ei-name').value.trim(), rel = $('#ei-rel').value, msg = (hi, en) => { $('#ei-msg').textContent = T(hi, en); };
+  if (!name) { msg('पहले उनका नाम लिखिए।', 'Write their name first.'); $('#ei-name').focus(); return; }
+  msg('बना रहे हैं…', 'Making…');
+  try {
+    const level = rel === 'दोस्त' ? 'friend' : rel === 'देखभाल करने वाले' || rel === 'पड़ोसी' ? 'care' : 'family';
+    const j = await circleCall({ action: 'invite', code: store.get('gs_code'), name, relation: rel, level, consent: true });
+    if (!j.ok) return msg(j.why === 'full' ? 'ज़्यादा से ज़्यादा 10 लोग।' : 'नहीं बन पाया, फिर कोशिश करें।', j.why === 'full' ? 'At most 10 people.' : 'Could not make it; try again.');
+    $('#ei-name').value = ''; elderCircle();
+    msg('✓ लिंक बन गया (7 दिन चलेगा)। अब ' + name + ' को भेजिए।', '✓ Link ready (valid 7 days). Now send it to ' + name + '.');
+    shareLink(j.link, `नमस्ते ${/जी$/.test(name) ? name : name + ' जी'}, सदा स्नेहा में आपको मेरे परिवार में जोड़ा गया है, ताकि आप मुझसे वीडियो कॉल कर सकें और मेरी ख़बर मिलती रहे। यह लिंक खोलिए:`);
+  } catch (e) { msg('इंटरनेट नहीं', 'Offline'); }
 });
 // who can see my news (the elder may remove anyone)
 async function elderCircle() {
@@ -5792,10 +5859,10 @@ function otpBox(box, opts) {
 }
 // after a verified number: open that family, choose if there are several, or go on to sign up
 function otpSignedIn(r, phone, want) {
-  keepUser(r);
+  keepUser(r); if (phone) lastLoginKeep('phone', phone);
   const m = (r.matches || []).filter((x) => !want || x.role === want);
   const free = () => { store.set('gs_role', 'free'); ulog('step', 'free-signup', null, 'chosen'); show('free'); introOnce(); };
-  const open = (x) => { joinLink(x.code, x.role); if (x.role === 'elder' && (store.get('gs_me_name') || parList().length > 1)) store.set('gs_visit', '1'); store.set('gs_code', x.code); store.set('gs_role', x.role); if (x.role !== 'elder') store.del('gs_elder_phone'); try { localStorage.removeItem('gs_last'); } catch (e) {} toast(T('स्वागत है! 🙏', 'Welcome! 🙏')); show(x.role === 'elder' ? 'elder' : 'home'); if (x.role !== 'elder') introOnce(); };
+  const open = (x) => { joinLink(x.code, x.role); if (x.role === 'elder' && (store.get('gs_me_name') || parList().length > 1)) store.set('gs_visit', '1'); store.set('gs_code', x.code); store.set('gs_role', x.role); if (x.role !== 'elder') store.del('gs_elder_phone'); try { localStorage.removeItem('gs_last'); } catch (e) {} welcomeBack(x, r); show(x.role === 'elder' ? 'elder' : 'home'); };
   // simple sign-in (founder, 8 Dec 2026: "after the OTP it did not enter and kept waiting – it should be a simple login"):
   // open their family at once, no question; with several parents the row at the top of the family home switches
   // (39-parents.js). Only a number that is nothing but an elder's own opens the elder's screen.
@@ -5815,8 +5882,10 @@ function otpSignedIn(r, phone, want) {
     return;
   }
   if (want === 'elder') { toast(T('यह नंबर अभी किसी परिवार में नहीं जुड़ा। घर वालों से लिंक माँगिए।', 'This number is not in a family yet. Ask your family for the link.'), 5000); return; }
-  // someone new: their free home (Sakhi, songs, radio, yoga…); a family plan starts from "स्नेहा से मिलिए" with the number already checked
-  store.set('gs_role', 'free'); ulog('step', 'free-signup', null, 'otp'); show(!NATIVE && store.get('gs_plan_pick') ? 'buy' : 'free'); introOnce();
+  // nobody found by this number: screen 2 – new, a code, or joined before with something else (founder, 9 Dec 2026).
+  // On the website, a plan already chosen goes straight on to buying.
+  if (!NATIVE && store.get('gs_plan_pick')) { store.set('gs_role', 'free'); show('buy'); return; }
+  newAsk();
 }
 // ---- Continue with Google, through the same Firebase project (sadasneha-85005) ----
 // Google does not allow its sign-in page inside an app's web view: the Android app (1.8+) uses Android's own account
@@ -5865,11 +5934,11 @@ function googleButton(el, msgEl, onToken) {
 async function onGoogleToken(id_token) {
   const r = await (await fetch(API.otp, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ id_token }) })).json();
   if (!r.ok || !r.email) throw new Error(r.why || 'server');
-  store.set('gs_g_email', r.email); store.set('gs_g_name', r.name || ''); keepUser(r);
+  store.set('gs_g_email', r.email); store.set('gs_g_name', r.name || ''); keepUser(r); lastLoginKeep('google', r.email);
   if (r.matches && r.matches.length) return otpSignedIn(r, '', '');
   try { const m = await circleCall({ action: 'login', cred: id_token }); if (m.ok) { store.set('gs_member', m.key); return show('care'); } } catch (e) {}
-  store.set('gs_role', 'free'); ulog('step', 'free-signup', null, 'google'); show(!NATIVE && store.get('gs_plan_pick') ? 'buy' : 'free'); introOnce();
-  joinAsk();
+  if (!NATIVE && store.get('gs_plan_pick')) { store.set('gs_role', 'free'); show('buy'); return; }
+  newAsk();   // screen 2 (26-start.js)
 }
 // A new Gmail may still be someone who is already in a family by mobile number or by a code (founder, 9 Dec 2026: "the
 // Gmail ID and mobile number should be clubbed… he should reach his existing ID"). Right on top of the free home: one
@@ -6007,7 +6076,7 @@ async function codeLogin(raw, who, err, btn) {
     try { joinLink(c, elder ? 'elder' : 'family'); } catch (e) {}
     if (store.get('gs_user')) meCall({ action: 'link', code: c, role: elder ? 'elder' : 'family' }).catch(() => {});   // remembered on their account for the next sign-in; Sakhi's memories go along (only if it is theirs)
     ulog('step', 'code-login', null, elder ? 'elder' : 'family');
-    show(elder ? 'elder' : 'home');
+    show(elder ? 'elder' : 'home'); if (!elder) introOnce();
   } catch (e) { err.textContent = T('इंटरनेट नहीं; फिर कोशिश कीजिए।', 'Offline; please try again.'); }
   finally { busy(btn, false); }
 }
@@ -6017,10 +6086,75 @@ function codeBox(scope, input, err) { scope.querySelectorAll('[data-who]').forEa
   otpBox(box, { id: 'otpst', done: (r, p) => otpSignedIn(r, p, '') });
   if (!NATIVE || nativeGoogle()) googleButton($('#st-google'), $('#st-gmsg'), onGoogleToken);
   else { $('#st-google').classList.add('hidden'); $('#st-or').classList.add('hidden'); }
-  codeBox($('#v-start'), $('#st-code-in'), $('#st-code-err'));
+  lastLoginShow();
 })();
 // where "sign in" leads: the app goes straight to it; the website shows what SadaSneha is first
 function entryView() { return (NATIVE ? 'start' : 'role'); }
+
+// ---- Screen 1 remembers how this phone signed in last time (founder, 9 Dec 2026): the number is filled in, partly hidden
+// on screen; a Gmail shows its first letter and the Google button glows. Kept after "लॉग-आउट" – that is the point.
+function lastLoginKeep(how, v) { if (v) store.set('gs_last_login', JSON.stringify({ how, v: String(v) })); }
+function lastLoginShow() {
+  const el = $('#st-last'); if (!el) return;
+  let l = null; try { l = JSON.parse(store.get('gs_last_login') || 'null'); } catch (e) {}
+  if (!l || !l.v) { el.classList.add('hidden'); return; }
+  if (l.how === 'phone' && /^\d{10}$/.test(l.v)) {
+    const inp = $('#st-otp .otp-phone'); if (inp && !inp.value) inp.value = l.v;
+    el.innerHTML = T(`पिछली बार आपने <b>${l.v.slice(0, 2)}••••${l.v.slice(-4)}</b> से लॉग इन किया था – नीचे "OTP भेजें" दबाइए`, `Last time you signed in with <b>${l.v.slice(0, 2)}••••${l.v.slice(-4)}</b> – tap "Send OTP" below`);
+  } else if (l.how === 'google') {
+    const [u, d] = l.v.split('@');
+    el.innerHTML = T(`पिछली बार आपने Google (<b>${esc(u.slice(0, 1))}•••@${esc(d || '')}</b>) से लॉग इन किया था – वही बटन दबाइए`, `Last time you used Google (<b>${esc(u.slice(0, 1))}•••@${esc(d || '')}</b>) – tap that button`);
+    const g = $('#st-google'); if (g) { g.classList.add('st-glow'); setTimeout(() => g.classList.remove('st-glow'), 6000); }
+  } else { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+}
+// ---- Screen 2a/2b: found by that number or Gmail – a moment of welcome on the way in
+function welcomeBack(x, r) {
+  const name = (r && r.user && r.user.name) || store.get('gs_g_name') || store.get('gs_uname') || '';
+  const first = String(name).trim().split(/\s+/)[0] || '';
+  const text = x && x.role === 'elder'
+    ? T(`नमस्ते${x.elder ? ' ' + x.elder : ''} जी 🙏\nयह आपका स्नेहा वाला फ़ोन है`, `Namaste${x.elder ? ' ' + x.elder : ''} 🙏\nThis is your Sneha phone`)
+    : T(`फिर से स्वागत है${first ? ', ' + first + ' जी' : ''} 🙏\nआप पहले से जुड़े हैं – आपका परिवार खुल रहा है…`, `Welcome back${first ? ', ' + first : ''} 🙏\nYou are already registered – opening your family…`);
+  const c = document.createElement('div'); c.className = 'wb-card'; c.setAttribute('role', 'status');
+  c.innerHTML = text.split('\n').map((t, i) => i ? `<p>${esc(t)}</p>` : `<h2>${esc(t)}</h2>`).join('');
+  document.body.append(c); setTimeout(() => c.classList.add('wb-out'), 2200); setTimeout(() => c.remove(), 2700);
+}
+// ---- Screen 2c (nobody found) and screen 3 (a code: whose phone?)
+const NEWQ = { who: '' };
+function newAsk() {
+  $('#nw-ask').classList.remove('hidden'); $('#nw-codebox').classList.add('hidden');
+  show('new'); ulog('view', 'new-ask');
+  try { phoneSpeak(T('नमस्ते! आप पहली बार आए हैं। नए हैं तो पहला बटन दबाइए। अगर किसी ने आपको GS कोड दिया है, तो दूसरा बटन। कोड माता-पिता के फ़ोन के लिए होता है।',
+    'Namaste! You are new here. If you are new, tap the first button. If someone gave you a GS code, tap the second. The code is for the parents\' phone.'), LANG === 'en' ? 'en-IN' : 'hi-IN'); } catch (e) {}
+}
+function newCode(code, err) {
+  NEWQ.who = ''; $('#nw-ask').classList.add('hidden'); $('#nw-codebox').classList.remove('hidden'); $('#nw-codein').classList.add('hidden');
+  document.querySelectorAll('[data-nwwho]').forEach((b) => b.classList.remove('on'));
+  if (code) $('#nw-code-in').value = code;
+  $('#nw-code-err').textContent = err || '';
+  if (err) $('#nw-codein').classList.remove('hidden');
+  show('new');
+}
+function newFresh() {
+  store.set('gs_role', 'free'); ulog('step', 'free-signup', null, 'new-ask');
+  show(!NATIVE && store.get('gs_plan_pick') ? 'buy' : 'free'); introOnce();
+}
+(function newScreen() {
+  if (!$('#v-new')) return;
+  $('#nw-fresh').onclick = newFresh;
+  $('#nw-code').onclick = () => { ulog('tap', 'new-code'); newCode(); };
+  $('#nw-other').onclick = () => {
+    ulog('tap', 'new-other'); store.set('gs_link_key', store.get('gs_user') || '');
+    show('start'); lastLoginShow();
+    toast(T('जिस नंबर या Gmail से पहले जुड़े थे, उसी से लॉग इन कीजिए। यह वाला भी उसी से जुड़ जाएगा।', 'Sign in with the number or Gmail you joined with before. This one gets joined to it.'), 7000);
+  };
+  document.querySelectorAll('[data-nwwho]').forEach((b) => b.onclick = () => {
+    NEWQ.who = b.dataset.nwwho; document.querySelectorAll('[data-nwwho]').forEach((x) => x.classList.toggle('on', x === b));
+    $('#nw-codein').classList.remove('hidden'); setTimeout(() => { try { $('#nw-code-in').focus(); } catch (e) {} }, 200);
+  });
+  $('#nw-go').onclick = (e) => codeLogin($('#nw-code-in').value, NEWQ.who || 'family', $('#nw-code-err'), e.currentTarget);
+  $('#nw-back').onclick = () => { $('#nw-codebox').classList.add('hidden'); $('#nw-ask').classList.remove('hidden'); if (!store.get('gs_user')) show('start'); };
+})();
 // ---- Everyone's free home (v-free) and Sakhi, Sneha's friend ----
 // Anyone who signs in (Google or mobile OTP) without a family plan gets this home: Sakhi to talk with, songs, radio, TV,
 // yoga, satsang and games. Sakhi's ears and voice are the phone's own (free); her brain is on our server (safety/n8n:
@@ -6617,7 +6751,7 @@ $('#v-done [data-go="home"]').addEventListener('click', (e) => {
   if (store.get('gs_user') && store.get('gs_code')) meCall({ action: 'link', code: store.get('gs_code') }).catch(() => {});
   store.del('gs_buy');
   if (self) { e.preventDefault(); e.stopImmediatePropagation(); store.set('gs_role', 'elder'); show('elder'); }
-  else store.set('gs_role', 'family');
+  else { store.set('gs_role', 'family'); setTimeout(introOnce, 400); }
 }, true);
 
 codeBox($('#f-code'), $('#f-code-in'), $('#f-code-err'));
@@ -6629,9 +6763,8 @@ codeBox($('#f-code'), $('#f-code-in'), $('#f-code-err'));
   try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
   if (store.get('gs_code') === c) { toast(T('भुगतान मिल गया ✓ स्नेहा चालू है', 'Payment received ✓ Sneha is on'), 4000); return; }
   setTimeout(() => {
-    show(store.get('gs_user') ? 'free' : 'start');
-    const box = store.get('gs_user') ? $('#f-code') : $('#st-code'); const inp = store.get('gs_user') ? $('#f-code-in') : $('#st-code-in');
-    if (box && inp) { box.open = true; inp.value = c; box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (store.get('gs_user')) { show('free'); const box = $('#f-code'), inp = $('#f-code-in'); if (box && inp) { box.open = true; inp.value = c; box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
+    else newCode(c);
     toast(T('भुगतान का कोड मिला। बताइए यह फ़ोन किसका है, और स्नेहा चालू।', 'Your code is here. Choose whose phone this is, and Sneha is on.'), 6000);
   }, 600);
 })();
@@ -6820,12 +6953,14 @@ function introClose() {
   const st = $('#v-start .start-head'); if (st) st.after(make());
 })();
 
-// once, right after the first sign-in on this phone (not on an elder's phone): the introduction plays by itself
+// once, when setup is done on this phone (founder, 9 Dec 2026: after setup, not right after login) – a family member's
+// first home after the sign-up or after joining with a GS code; not on the elder's phone (Sneha's own tour plays there)
 // once per account (a second account on the same phone sees it too)
 function introKey() { return 'gs_intro_seen:' + String(store.get('gs_user') || store.get('gs_code') || '').slice(0, 16); }
 function introOnce() {
   // a new account: Sneha welcomes them first, and shows this introduction herself during the talk (27-free.js)
   try { if (welcomeOn()) return; } catch (e) {}
+  try { if (store.get(welcomeKey() + ':intro')) return; } catch (e) {}
   try { if (localStorage.getItem(introKey()) || store.get('gs_role') === 'elder') return; localStorage.setItem(introKey(), '1'); } catch (e) { return; }
   setTimeout(introOpen, 700);
 }
@@ -6856,19 +6991,21 @@ function doneGuide(code) {
   let g = box.querySelector('.done-guide');
   if (!g) { g = document.createElement('div'); g.className = 'done-guide'; $('#done-code').after(g); }
   const self = store.get('gs_buy') === 'self';
-  const share = encodeURIComponent(T(`सदा स्नेहा: पापा/मम्मी के फ़ोन में यह ऐप खोलें – https://sadasneha.in – "कोड है?" दबाएँ, यह कोड डालें: ${code}, और "बुज़ुर्ग का" चुनें। फिर स्नेहा रोज़ उनसे बात करेगी। 💛`,
-    `SadaSneha: on Papa/Mummy's phone open https://sadasneha.in – tap "Have a code?", enter ${code} and choose "the elder's". Then Sneha talks with them every day. 💛`));
+  // the new sign-in (founder, 9 Dec 2026): on the parents' phone, their own mobile number – or "मेरे पास GS कोड है" → "माता-पिता का"
+  const share = encodeURIComponent(T(`सदा स्नेहा 💛 पापा/मम्मी के फ़ोन में सदा स्नेहा ऐप खोलिए (या https://sadasneha.in) → उनका मोबाइल नंबर डालकर OTP से आइए। अगर कहे "पहली बार आए हैं", तो "मेरे पास GS कोड है" → "माता-पिता का" चुनिए और यह कोड डालिए: ${code}। फिर स्नेहा रोज़ उनसे बात करेगी। भाई-बहन अपने फ़ोन पर यही कोड डालकर "मेरा" चुनें।`,
+    `SadaSneha 💛 On Papa/Mummy's phone open the SadaSneha app (or https://sadasneha.in) → sign in with their mobile number and OTP. If it says "new here", choose "I have a GS code" → "The parents'" and enter: ${code}. Then Sneha talks with them every day. Brothers and sisters enter the same code on their own phone and choose "Mine".`));
   g.innerHTML = `<div class="done-btns"><button class="btn secondary" type="button" data-copy>📋 ${T('कोड कॉपी करें', 'Copy the code')}</button>
       <a class="btn secondary" href="https://wa.me/?text=${share}" target="_blank" rel="noopener">💬 ${T('WhatsApp पर भेजें', 'Send on WhatsApp')}</a></div>` +
     (self ? `<ol class="done-steps"><li>${T('यह फ़ोन अब आपका स्नेहा वाला फ़ोन है – नीचे "मेरी सेवा देखें" दबाइए।', 'This phone is now your Sneha phone – tap "See my service" below.')}</li>
-        <li>${T('अपने बच्चों को जोड़ने के लिए: "मेरी ख़बर कौन देख सकता है" में उन्हें लिंक भेजिए।', 'To add your children: send them a link from "Who can see my news".')}</li></ol>`
+        <li>${T('अपने बच्चों को जोड़ने के लिए: "मेरी ख़बर कौन देख सकता है" खोलिए → उनका नाम लिखिए → "WhatsApp पर लिंक भेजें"।', 'To add your children: open "Who can see my news" → write their name → "Send the link on WhatsApp".')}</li></ol>`
     : `<p><b>${T('अब माता-पिता के फ़ोन में (2 मिनट):', 'Now on your parent\'s phone (2 minutes):')}</b></p>
       <ol class="done-steps"><li>${T('उनके फ़ोन में सदा स्नेहा खोलें: ऐप डाउनलोड करें, या Chrome में sadasneha.in', 'Open SadaSneha on their phone: the app, or sadasneha.in in Chrome')}</li>
-        <li>${T('"कोड है? (GS-…)" दबाएँ', 'Tap "Have a code? (GS-…)"')}</li>
-        <li>${T(`यह कोड डालें: <b>${esc(code)}</b>`, `Enter this code: <b>${esc(code)}</b>`)}</li>
-        <li>${T('"बुज़ुर्ग का (स्नेहा से बात)" चुनें – बस! अब स्नेहा रोज़ उनसे बात करेगी।', 'Choose "the elder\'s" – done! Sneha now talks with them every day.')}</li></ol>
+        <li>${T('उनका मोबाइल नंबर डालकर OTP से आइए', 'Sign in with their mobile number and OTP')}</li>
+        <li>${T('अगर कहे "पहली बार आए हैं": "मेरे पास GS कोड है" → "माता-पिता का" चुनिए', 'If it says "new here": "I have a GS code" → "The parents\'"')}</li>
+        <li>${T(`यह कोड डालिए: <b>${esc(code)}</b> – बस! अब स्नेहा रोज़ उनसे बात करेगी।`, `Enter this code: <b>${esc(code)}</b> – done! Sneha now talks with them every day.`)}</li></ol>
       <p class="muted">${T('आप ख़ुद इसी फ़ोन पर उनका हाल देखेंगे – नीचे "मेरी सेवा देखें"।', 'You see how they are on this phone – "See my service" below.')}</p>
       <button class="btn secondary" type="button" data-here>👵 ${T('माता-पिता यहीं हैं – इसी फ़ोन को उनका बनाएँ', 'My parent is here – make this phone theirs')}</button>`);
+  g.insertAdjacentHTML('beforeend', `<p class="howto-links">▶ <button class="linkbtn" type="button" data-howto="${self ? 'self' : 'parents'}">${T('40 सेकंड का वीडियो: आगे क्या करें', 'A 40-second video: what to do next')}</button></p>`);
   g.querySelector('[data-copy]').onclick = async (e) => { try { await navigator.clipboard.writeText(code); e.currentTarget.textContent = '✓ ' + T('कॉपी हो गया', 'Copied'); } catch (x) { toast(code, 6000); } };
   const here = g.querySelector('[data-here]'); if (here) here.onclick = () => { store.set('gs_role', 'elder'); store.del('gs_buy'); show('elder'); };
 }
@@ -6939,6 +7076,45 @@ function updShow(apk) {
 setTimeout(updCheck, 8000);
 setInterval(updCheck, 30 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(updCheck, 1500); });
+
+// ---- After installing from the downloaded file: free the phone's space (founder, 9 Dec 2026: "many phones are occupied
+// with the space"). The file in Downloads is not needed once the app is in. Said once per app version, on a home screen,
+// never over the introduction, a tour or another pop-up; "बाद में" asks again the next day.
+const CLEAN = { start: Date.now() };
+async function cleanTip() {
+  if (!NATIVE || !SN || !SN.info || document.hidden) return;
+  if (!(store.get('gs_code') || store.get('gs_user') || store.get('gs_member'))) return;
+  if (Date.now() - CLEAN.start < 30000 || $('#upd-pop') || $('#clean-pop') || $('#intro')) return;
+  // never over anything else that is open: a tour (Sneha's app tour too), a pop-up, a call
+  if ([...document.querySelectorAll('.tour, .stour, [aria-modal="true"]')].some((d) => !d.classList.contains('hidden') && d.getClientRects().length)) return;
+  const home = ['#v-elder', '#v-home', '#v-free', '#v-care'].some((v) => { const s = $(v); return s && !s.classList.contains('hidden'); });
+  if (!home) return;
+  let i = {}; try { i = await SN.info(); } catch (e) { return; }
+  if (i.installer === 'com.android.vending') return;   // from the Play Store: no file was left behind
+  const ver = String(i.version || '');
+  if (store.get('gs_apk_clean') === ver) return;
+  if (Date.now() - (+store.get('gs_apk_clean_later') || 0) < 24 * 3600e3) return;
+  const box = document.createElement('div'); box.id = 'clean-pop'; box.className = 'tour'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+  const say = T('ऐप लग गया है। अब फ़ोन में जगह बचाइए: "फ़ाइलें" यानी Files खोलिए, फिर "Downloads" में "sadasneha-test" वाली फ़ाइल मिटा दीजिए। लगभग 46 MB जगह खाली होगी, और ऐप पर कोई असर नहीं होगा।',
+    'The app is installed. Now free some space: open Files, then in Downloads delete the file "sadasneha-test". About 46 MB is freed, and the app is not affected.');
+  box.innerHTML = `<div class="tour-card" style="text-align:center"><p style="font-size:44px;margin:0">🧹</p>
+    <h2 style="margin:6px 0">${T('ऐप लग गया ✓ अब जगह बचाइए', 'App installed ✓ Now free some space')}</h2>
+    <p style="font-size:18px;text-align:left">${T('डाउनलोड वाली फ़ाइल की अब ज़रूरत नहीं:', 'The downloaded file is no longer needed:')}</p>
+    <ol style="text-align:left;font-size:18px;line-height:1.6;margin:0 0 10px 20px;padding:0">
+      <li>${T('फ़ोन में <b>"फ़ाइलें" (Files)</b> खोलिए', 'Open <b>Files</b> on the phone')}</li>
+      <li>${T('<b>"Downloads"</b> दबाइए', 'Tap <b>Downloads</b>')}</li>
+      <li>${T('<b>"sadasneha-test"</b> वाली फ़ाइल को दबाकर रखिए → <b>मिटाएँ (Delete)</b>', 'Press and hold <b>"sadasneha-test"</b> → <b>Delete</b>')}</li>
+    </ol>
+    <p class="muted" style="font-size:16px">${T('लगभग 46 MB जगह खाली होगी। ऐप पर कोई असर नहीं होगा।', 'About 46 MB is freed. The app is not affected.')}</p>
+    <div class="tour-btns"><button class="btn secondary" type="button" data-clean="later">${T('बाद में', 'Later')}</button>
+      <button class="btn primary" type="button" data-clean="ok">${T('ठीक है ✓', 'OK ✓')}</button></div></div>`;
+  document.body.append(box);
+  ulog('view', 'apk-clean-tip');
+  try { phoneSpeak(say, LANG === 'en' ? 'en-IN' : 'hi-IN'); } catch (e) {}
+  box.querySelector('[data-clean="ok"]').onclick = () => { store.set('gs_apk_clean', ver); box.remove(); ulog('tap', 'apk-clean-ok'); };
+  box.querySelector('[data-clean="later"]').onclick = () => { store.set('gs_apk_clean_later', String(Date.now())); box.remove(); ulog('tap', 'apk-clean-later'); };
+}
+setInterval(() => { cleanTip().catch(() => {}); }, 20000);
 // ---- "📱 फ़ोन की तैयारी": one page for everything the phone needs; always reachable from the home screens ----
 async function phoneReady() {
   if (!NATIVE && params.get('pv') === 'phone') { phoneSample(); return; }
@@ -8255,6 +8431,26 @@ document.addEventListener('click', (e) => {
   a.textContent = T('डाउनलोड शुरू हो रहा है… ऊपर सूचना में दिखेगा', 'Download starting… it shows in the notifications at the top');
   setTimeout(() => { a.classList.remove('is-busy'); a.removeAttribute('aria-busy'); a.innerHTML = face; }, 20000);
 });
+// ---- the two short how-to clips (Sneha's voice, the app's real screens): "for my parents" and "for myself" ----
+// They load only when tapped (about 0.7–0.8 MB each), so they never slow down opening the app.
+const HOWTO = { parents: 'video/howto/clip-parents.mp4', self: 'video/howto/clip-self.mp4' };
+function howtoPlay(which) {
+  const src = HOWTO[which]; if (!src) return;
+  try { phoneHush(); } catch (e) {}
+  ulog('tap', 'howto-' + which);
+  const o = document.createElement('div'); o.id = 'howto-pop'; o.setAttribute('aria-modal', 'true'); o.setAttribute('role', 'dialog');
+  o.innerHTML = `<div class="hw-box"><video src="${src}" playsinline controls autoplay preload="auto"></video>
+    <p class="hw-wait">⏳ ${T('वीडियो आ रहा है…', 'Loading the video…')}</p>
+    <button class="btn primary" type="button" data-close>✕ ${T('बंद करें', 'Close')}</button></div>`;
+  document.body.appendChild(o);
+  const v = o.querySelector('video'), close = () => { try { v.pause(); } catch (e) {} o.remove(); };
+  v.addEventListener('playing', () => { const w = o.querySelector('.hw-wait'); if (w) w.remove(); });
+  v.addEventListener('ended', () => setTimeout(close, 800));
+  o.querySelector('[data-close]').onclick = close;
+  o.addEventListener('click', (e) => { if (e.target === o) close(); });
+  v.play().catch(() => {});
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-howto]'); if (b) { e.preventDefault(); howtoPlay(b.dataset.howto); } });
 </script>
 <!-- a separate script: runs even if something above failed, so the page never stays faded -->
 <script>document.documentElement.classList.remove('booting');</script>
