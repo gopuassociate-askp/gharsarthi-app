@@ -1040,7 +1040,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v213';</script>
+<script>window.__WEB = 'v214';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -2773,7 +2773,25 @@ function photoHelp(file) {
       'This photo is in the phone\'s newer "HEIC" format, which cannot open here.\n\nEasy way: open the photo in your gallery, take a screenshot of it, and choose that screenshot.\n\nFor next time: turn off "High efficiency / HEIF" in the camera settings.')
     : T('यह फ़ोटो नहीं खुल पाई। कोई दूसरी फ़ोटो चुनिए।', 'Could not open this photo. Please choose another.');
 }
-function squarePhoto(file, done) {
+// HEIC is now turned into an ordinary JPEG on the phone itself (vendor/heic2any.min.js, loaded only when needed; the photo
+// never leaves the phone for this). The type is checked from the file's own first bytes too, as some phones send no type or name.
+async function photoSniffHeic(file) {
+  try { const b = new Uint8Array(await file.slice(0, 12).arrayBuffer()); const s = String.fromCharCode(...b.slice(4, 12)); return /^ftyp(hei[cxsm]|hev[cxsm]|mif1|msf1)/.test(s); } catch (e) { return false; }
+}
+function photoLoadHeic() {
+  if (window.heic2any) return Promise.resolve(window.heic2any);
+  return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'vendor/heic2any.min.js'; sc.onload = () => (window.heic2any ? ok(window.heic2any) : no()); sc.onerror = no; document.head.append(sc); });
+}
+async function photoReadable(file) {
+  if (!file || !(photoIsHeic(file) || await photoSniffHeic(file))) return file;
+  try { toast(T('फ़ोटो तैयार हो रही है…', 'Getting the photo ready…'), 2500); } catch (e) {}
+  try {
+    const h = await photoLoadHeic(); const out = await h({ blob: file, toType: 'image/jpeg', quality: 0.85 });
+    const j = Array.isArray(out) ? out[0] : out; ulog('step', 'photo-heic-ok'); return new File([j], 'photo.jpg', { type: 'image/jpeg' });
+  } catch (e) { ulog('error', 'photo-heic', null, String((e && e.message) || e).slice(0, 80)); return file; }
+}
+function squarePhoto(file0, done) { photoReadable(file0).then((file) => squarePhoto2(file, done)); }
+function squarePhoto2(file, done) {
   const img = new Image(); const url = URL.createObjectURL(file);
   img.onerror = () => { URL.revokeObjectURL(url); ulog('error', 'photo-read', null, String(file.type || '')); alert(photoHelp(file)); };
   img.onload = () => {
@@ -4187,7 +4205,7 @@ async function chatSend(body) {
 }
 const fileB64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
 // photos are made small on the phone before sending (about 150 KB)
-function shrinkPhoto(file) { return new Promise((ok, no) => { const img = new Image(); img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+async function shrinkPhoto(file0) { const file = await photoReadable(file0); return new Promise((ok, no) => { const img = new Image(); img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height)); const c = document.createElement('canvas');
   c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob((b) => (b ? ok(b) : no()), 'image/jpeg', 0.72); }; img.onerror = no; img.src = URL.createObjectURL(file); }); }
 $('#chat-send').addEventListener('click', async () => { const t = $('#chat-text').value.trim(); if (!t) return; if (await chatSend({ kind: 'text', text: t })) { $('#chat-text').value = ''; $('#chat-send').classList.add('hidden'); $('#chat-mic').classList.remove('hidden'); } });
 $('#chat-vcall').addEventListener('click', () => chatCallList(true));
