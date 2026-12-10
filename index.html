@@ -1040,7 +1040,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v212';</script>
+<script>window.__WEB = 'v213';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -2764,9 +2764,18 @@ const photoKey = () => 'gs_photo_' + (store.get('gs_code') || '');
 const parPhoto = (code) => store.get('gs_photo_' + code) || (code === store.get('gs_code') ? store.get('gs_photo') : '') || '';
 // (named apart from the chat's shrinkPhoto: two functions with one name – the later one won, and "my photo" was never saved;
 // founder, 10 Dec 2026: "I tried to upload my photograph on my app. It did not upload.")
+// HEIC/HEIF (the newer phones' camera format) cannot be opened inside the app; the simple way round: a screenshot of it
+// (founder's upload, 10 Dec 2026: photo-read image/heic)
+function photoIsHeic(file) { return /hei[cf]/i.test(String((file && file.type) || '')) || /\.hei[cf]$/i.test(String((file && file.name) || '')); }
+function photoHelp(file) {
+  return photoIsHeic(file)
+    ? T('यह फ़ोटो फ़ोन के नए "HEIC" तरीक़े की है, जो यहाँ नहीं खुलती।\n\nआसान तरीक़ा: गैलरी में यह फ़ोटो खोलिए, उसका स्क्रीनशॉट लीजिए, और फिर वह स्क्रीनशॉट चुनिए।\n\nआगे के लिए: कैमरा की सेटिंग में "High efficiency / HEIF" बंद कर दीजिए।',
+      'This photo is in the phone\'s newer "HEIC" format, which cannot open here.\n\nEasy way: open the photo in your gallery, take a screenshot of it, and choose that screenshot.\n\nFor next time: turn off "High efficiency / HEIF" in the camera settings.')
+    : T('यह फ़ोटो नहीं खुल पाई। कोई दूसरी फ़ोटो चुनिए।', 'Could not open this photo. Please choose another.');
+}
 function squarePhoto(file, done) {
   const img = new Image(); const url = URL.createObjectURL(file);
-  img.onerror = () => { URL.revokeObjectURL(url); ulog('error', 'photo-read', null, String(file.type || '')); alert(T('यह फ़ोटो नहीं खुल पाई। कोई दूसरी फ़ोटो चुनिए।', 'Could not open this photo. Please choose another.')); };
+  img.onerror = () => { URL.revokeObjectURL(url); ulog('error', 'photo-read', null, String(file.type || '')); alert(photoHelp(file)); };
   img.onload = () => {
     // a small square, so it fits in the phone's storage; it never leaves the phone
     const size = 360, c = document.createElement('canvas'); c.width = c.height = size;
@@ -4186,7 +4195,7 @@ $('#chat-acall').addEventListener('click', () => chatCallList(false));
 $('#chat-text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#chat-send').click(); } });
 $('#chat-photo').addEventListener('click', () => $('#chat-photo-in').click());
 $('#chat-file').addEventListener('click', () => $('#chat-file-in').click());
-$('#chat-photo-in').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const b = await shrinkPhoto(f); await chatSend({ kind: 'photo', data: await fileB64(b), file_type: 'image/jpeg', file_name: 'photo.jpg' }); } catch (er) { chatMsg('फ़ोटो नहीं खुली', 'Could not read the photo'); } });
+$('#chat-photo-in').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const b = await shrinkPhoto(f); await chatSend({ kind: 'photo', data: await fileB64(b), file_type: 'image/jpeg', file_name: 'photo.jpg' }); } catch (er) { if (photoIsHeic(f)) { ulog('error', 'photo-read', null, String(f.type || 'heic')); alert(photoHelp(f)); } else chatMsg('फ़ोटो नहीं खुली', 'Could not read the photo'); } });
 $('#chat-file-in').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   if (f.type.startsWith('image/')) { try { const b = await shrinkPhoto(f); return chatSend({ kind: 'photo', data: await fileB64(b), file_type: 'image/jpeg', file_name: f.name }); } catch (er) {} }
   if (f.size > 5 * 1024 * 1024) return chatMsg('फ़ाइल बहुत बड़ी है (5 MB तक)', 'File too large (up to 5 MB)');
@@ -5405,6 +5414,9 @@ async function talkSend(blob, typed, extra) {
         j.why === 'limit' ? 'We have talked a lot; let us talk again in a while 💛' : 'Sorry, that did not work. Please try again.');
       return;
     }
+    // "मेरा टीवी खोलो" spoken (heard on the server): her reply is dropped and the TV screen opens (44-mytv.js)
+    if (j.heard && !j.urgent && typeof MTV_SAY !== 'undefined' && MTV_SAY.test(String(j.heard).replace(/\s+/g, ' ').trim())) {
+      try { talkInterrupt(); } catch (e) {} TALK.busy = false; $('#talk-mic').disabled = false; mtvVoice(j.heard); return; }
     // the answer to "बंद कर दूँ?" came as a recording (heard on the server): leave or stay here, not with the server's reply
     if (TALK.leaveAsk && j.heard && !j.urgent && await talkLeaveCheck(j.heard)) return;
     TALK.leaveAsk = false;
@@ -9062,13 +9074,16 @@ const mtvOn = () => { try { return store.get('gs_mytv') === '1'; } catch (e) { r
 if (mtvOn() && $('#t-mytv')) $('#t-mytv').classList.remove('hidden');
 // the installed app has no address bar for ?mytv=1: saying or typing "आपका टीवी" / "मेरा टीवी" (to Sneha or in बोलकर ढूँढें)
 // switches the preview on and opens it. Short requests only, never "टीवी बंद" or a sentence about the real TV.
-const MTV_SAY = /^(?:(?:आपका|आपकी|मेरा|मेरी|अपना|हमारा|my|your)\s*(?:टीवी|टी\.?\s?वी\.?|tv)|tv\s*preview|टीवी\s*प्रीव्यू)(?:\s*(?:खोलो|खोलिए|खोल\s*दो|दिखाओ|दिखाइए|चालू\s*करो|चलाओ|लगाओ|open|on|please|जी))*\s*[।.!?]*$/i;
+const MTV_SAY = /^(?:(?:स्नेहा|sneha)\s*(?:जी)?[,\s]*)?(?:(?:आपका|आपके|आपकी|मेरा|मेरे|मेरी|अपना|अपने|हमारा|my|your|mera|apna|aapka)\s*(?:वाला\s*)?(?:टीवी|टी\.?\s?वी\.?|tv|t\.v\.?)|tv\s*preview|टीवी\s*प्रीव्यू)\s*(?:(?:को|ज़रा|जरा|अभी|please|प्लीज़?|जी)\s*)*(?:(?:खोल|दिखा|चला|लगा|शुरू|चालू)[ऀ-ॿ]*|open|on|start|show|khol\w*|dikha\w*|chalu|shuru)?(?:\s*(?:दो|दीजिए|दीजिये|दें|दे|कीजिए|कीजिये|करो|करें|करिए|please|प्लीज़?|जी|ना))*\s*[।.!?]*$/i;
 function mtvVoice(text) {
   const t = String(text || '').replace(/\s+/g, ' ').trim();
   if (!MTV_SAY.test(t)) return false;
   try { store.set('gs_mytv', '1'); } catch (e) {}
   if ($('#t-mytv')) $('#t-mytv').classList.remove('hidden');
-  ulog('tap', 'mytv-voice'); mtvOpen(); return true;
+  ulog('tap', 'mytv-voice');
+  try { if (typeof TALK !== 'undefined' && TALK.open && window.talkClose) window.talkClose(); } catch (e) {}
+  try { findClose(); } catch (e) {}
+  mtvOpen(); return true;
 }
 $('#t-mytv') && $('#t-mytv').addEventListener('click', mtvOpen);
 $('#mtv-ask').addEventListener('click', () => { try { findOpen(); } catch (e) {} });
