@@ -959,7 +959,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v206';</script>
+<script>window.__WEB = 'v207';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -5296,7 +5296,7 @@ async function talkSend(blob, typed, extra) {
     if (TALK.welcomeLast && !j.urgent && TALK.open) { TALK.welcomeLast = false; if (j.play || j.open || TALK.cut) store.set(welcomeKey() + ':pending', '1'); else { await welcomeHandover(); return; } }
     if (!(TALK.rec && TALK.rec.state === 'recording')) talkState('बटन दबाकर बोलिए', 'Press the button and speak');
     if (j.open && !TALK.cut) cmdOpen(j.open);
-    else if (j.play && !TALK.cut) { SONG.facts = j.song_facts || null; songPlay(j.play, j.play_id); }
+    else if (j.play && !TALK.cut) { SONG.facts = j.song_facts || null; songPlay(j.play, j.play_id, j.play_kind); }
     else if (!j.urgent && !TALK.cut && TALK.open && (j.end || (j.heard && String(j.heard).length <= 50 && LEAVE.test(j.heard)))) await talkAskLeave();
     else if (!j.end && !TALK.cut && TALK.open) setTimeout(() => { if (!TALK.busy && TALK.open && !TALK.speaking) talkListen({ auto: 0 }); }, 300);
   } catch (e) { talkState('इंटरनेट नहीं; थोड़ी देर बाद कोशिश करें', 'No internet; try again shortly'); }
@@ -5582,11 +5582,12 @@ async function talkMoodWatch(video) {
 
 // ---- songs: Sneha picks or is asked for a song; the original recording plays (YouTube's official player) ----
 // n8n finds the song (the YouTube key stays in n8n); the app only plays it
-async function songPlay(q, id) {
+async function songPlay(q, id, kind) {
+  const film = kind === 'film' || kind === 'episode';   // a film or a serial's episode by name: the same player (founder, 10 Dec 2026)
   try {
     const r = id ? { id } : null;
     if (!r) { talkState('यह गाना नहीं मिला, कोई और बताइए?', 'Could not find that song; another one?'); return; }
-    $('#song-title').textContent = '🎵 ' + q;
+    $('#song-title').textContent = (film ? '🎬 ' : '🎵 ') + q;
     // film, voice, music, lyrics: from the official uploader's description only
     const f = SONG.facts; SONG.facts = null;
     if (f) $('#song-title').insertAdjacentHTML('beforeend', '<small class="song-facts">' + [[f.film, '🎬', 'फ़िल्म', 'Film'], [f.singers, '🎤', 'आवाज़', 'Voice'], [f.music, '🎼', 'संगीत', 'Music'], [f.lyrics, '✍️', 'गीत', 'Lyrics']]
@@ -5604,7 +5605,7 @@ async function songPlay(q, id) {
         onStateChange: (e) => {
           if (e.data === 1) { started = true; $('#song-tap').classList.add('hidden'); $('#song-notes').classList.add('hidden'); $('#face-notes').classList.add('hidden'); try { $('#song-box').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (x) {} }
           // the song is over: close the player (no next video) and come back to Sneha
-          if (e.data === 0) { songStop(); window.scrollTo({ top: 0, behavior: 'smooth' }); talkState('गाना पूरा हुआ 🎶 बटन दबाकर बोलिए', 'The song is over 🎶 Press the button and speak'); }
+          if (e.data === 0) { songStop(); window.scrollTo({ top: 0, behavior: 'smooth' }); talkState(film ? (kind === 'film' ? 'फ़िल्म पूरी हुई 🎬 बटन दबाकर बोलिए' : 'एपिसोड पूरा हुआ 🎬 बटन दबाकर बोलिए') : 'गाना पूरा हुआ 🎶 बटन दबाकर बोलिए', film ? 'It is over 🎬 Press the button and speak' : 'The song is over 🎶 Press the button and speak'); }
         },
         onError: () => talkState('यह गाना अभी नहीं चल पा रहा, कोई और बताइए?', 'This song cannot play now; another one?') } });
     // phones that do not start a song by themselves: one big tap starts it
