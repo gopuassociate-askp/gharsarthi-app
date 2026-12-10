@@ -510,6 +510,10 @@
   .taste-q div { display: flex; gap: 8px; justify-content: center; }
   .taste-q button { border: 2px solid #fed7aa; background: #fff7ed; border-radius: 12px; font-size: 26px; padding: 4px 14px; cursor: pointer; }
   .taste-q button.on { background: #ea580c; border-color: #ea580c; }
+  .mtv-fam { flex: none; width: 46vw; max-width: 200px; scroll-snap-align: start; border: 0; padding: 0; background: none; text-align: left; font: inherit; cursor: pointer; }
+  .mtv-fam .mtv-th { aspect-ratio: 1 / 1; border: 3px solid #fbbf24; }
+  .mtv-photo img { width: 100%; max-width: 520px; max-height: 62vh; object-fit: contain; border-radius: 18px; background: #fff; }
+  .mtv-photo-who { font-size: 22px; font-weight: 800; color: #7c2d12; text-align: center; margin: 4px 0; }
   /* ---- International standard layer: Material Design 3 sizes, WCAG 2.2 AA contrast, one navigation pattern ---- */
   .ico { width: 1.25em; height: 1.25em; vertical-align: -.22em; flex: none; }
   .ico.big { width: 48px; height: 48px; vertical-align: middle; }
@@ -1036,7 +1040,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v211';</script>
+<script>window.__WEB = 'v212';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -1496,6 +1500,7 @@ body.sg-open { overflow: hidden; }
       <button type="button" id="mtv-ask" class="mtv-ask"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><span data-en="Ask by voice">बोलकर माँगिए</span></button>
     </div>
     <div id="mtv-resume" class="mtv-resume hidden"></div>
+    <div id="mtv-family" class="hidden"></div>
     <div id="mtv-rows"></div>
     <div class="mtv-foot">
       <button type="button" id="mtv-taste" class="btn secondary"><span data-en="Tell us what you like">अपनी पसंद बताइए</span></button>
@@ -2137,6 +2142,14 @@ body.sg-open { overflow: hidden; }
 <div id="taste" class="find taste hidden" role="dialog" aria-label="पसंद बताइए / What do you like">
   <button type="button" id="taste-x" class="find-x"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span data-en="Close">बंद</span></button>
   <div id="taste-body"></div>
+</div>
+<!-- परिवार से 💛 (आपका टीवी preview): a photo the family sent, large, with who sent it and a one-tap loving reply -->
+<div id="mtv-photo" class="find mtv-photo hidden" role="dialog" aria-label="परिवार से / From family">
+  <button type="button" id="mtv-photo-x" class="find-x"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span data-en="Close">बंद</span></button>
+  <img id="mtv-photo-img" alt="">
+  <p id="mtv-photo-who" class="mtv-photo-who"></p>
+  <div class="find-btns"><button type="button" id="mtv-photo-love" class="find-go">💛 <span data-en="Send love">प्यार भेजिए</span></button></div>
+  <p id="mtv-photo-done" class="muted hidden" data-en="Sent 💛">भेज दिया 💛</p>
 </div>
 <script>
 // हिंदी / English: each family chooses; remembered on this phone. Switching reloads the page.
@@ -5347,6 +5360,7 @@ async function talkSend(blob, typed, extra) {
   if (typed && !blob && await talkLeaveCheck(typed)) return;
   // his own song on the phone / card, asked by voice: played here at once, nothing goes to the server (43-card.js)
   try { if (typed && !blob && !(extra && extra.silent) && cardVoice(typed)) { talkLog('u', typed); return; } } catch (e) {}
+  try { if (typed && !blob && !(extra && extra.silent) && typeof mtvVoice === 'function' && mtvVoice(typed)) return; } catch (e) {}   // आपका टीवी by voice (44-mytv.js)
   try { if (CARD.playing) { CARD.playing = false; SN.cardPause(); cardBar(); } } catch (e) {}   // a new talk: his card song pauses
   TALK.busy = true; $('#talk-mic').disabled = true; talkState(`${talkWho()} सोच रही है…`, `${talkWho()} is thinking…`);
   // a new turn: anything still left of her last answer stops here (21-talk.js talkPlayReply)
@@ -5361,7 +5375,7 @@ async function talkSend(blob, typed, extra) {
   try {
     // the filler she is saying right now ("अरे वाह…"), so her answer goes on from it instead of saying it again
     const filled = String(TALK.lang || 'hi-IN').startsWith('hi') ? TALK.fillAck || '' : '';
-    const body = { ears: storyEars() || undefined, filled: filled || undefined, wx: TALK_WX || undefined, loc: TALK_LOC || undefined, wx_here: TALK_LOC && TALK_LOC.at === 'other_city' ? TALK_WX_HERE || undefined : undefined, likes: likesForSneha(), intro: store.get('gs_intro') !== 'off', ctx: TALK.ctx || undefined, code: store.get('gs_code') || undefined, key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), voice: isFreeUser() && !TALK.welcome ? 'phone' : undefined, welcome: TALK.welcome || undefined, welcome_shown: TALK.welcome && store.get(welcomeKey() + ':intro') ? true : undefined, persona: TALK.wantSakhi === istDay(new Date()) && TALK.persona === 'sakhi' ? 'sakhi' : undefined, lang: TALK.langSet || (isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined), lang_said: TALK.langSet ? 1 : undefined, audio: b64, mime: blob ? blob.type : '', text: typed || undefined, history: TALK.history, mood: TALK.mood, cam: !!TALK.cam, cam_first: !!TALK.cam && !TALK.camSent, image: talkStill(), photo_ok: store.get('gs_photo_ok') === 'yes', who: whoNow,
+    const body = { ears: storyEars() || undefined, filled: filled || undefined, wx: TALK_WX || undefined, loc: TALK_LOC || undefined, wx_here: TALK_LOC && TALK_LOC.at === 'other_city' ? TALK_WX_HERE || undefined : undefined, likes: (typeof mtvLikes === 'function' ? mtvLikes(likesForSneha()) : likesForSneha()), ask_likes: (typeof mtvAskLikes === 'function' && mtvAskLikes()) || undefined, intro: store.get('gs_intro') !== 'off', ctx: TALK.ctx || undefined, code: store.get('gs_code') || undefined, key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), voice: isFreeUser() && !TALK.welcome ? 'phone' : undefined, welcome: TALK.welcome || undefined, welcome_shown: TALK.welcome && store.get(welcomeKey() + ':intro') ? true : undefined, persona: TALK.wantSakhi === istDay(new Date()) && TALK.persona === 'sakhi' ? 'sakhi' : undefined, lang: TALK.langSet || (isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined), lang_said: TALK.langSet ? 1 : undefined, audio: b64, mime: blob ? blob.type : '', text: typed || undefined, history: TALK.history, mood: TALK.mood, cam: !!TALK.cam, cam_first: !!TALK.cam && !TALK.camSent, image: talkStill(), photo_ok: store.get('gs_photo_ok') === 'yes', who: whoNow,
         // an emergency being checked: her question after a symptom, her offer to call 108, no answer, a sharp voice
         check: TALK.check || undefined, offer: TALK.offer || undefined, check_silent: extra && extra.silent ? true : undefined, sharp: blob && TALK.sharp ? true : undefined };
     // Sneha's ordinary chat streams (her first sentence plays while the rest is written); never an emergency check,
@@ -5377,6 +5391,7 @@ async function talkSend(blob, typed, extra) {
     const j = st ? st.j : await (await fetch(API.talk, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
     TALK.check = j.check || null; TALK.offer = j.offer || ''; TALK.sharp = false;
     // a new free user's welcome: keep what they told Sneha; once the server hands over, Sakhi from now on
+    if (j.likes) { try { tasteFromLikes(j.likes); } catch (e) {} }   // यादों की सैर: what he told Sneha he likes
     if (TALK.welcome && j.ok !== false) { try { welcomeKeep(j.learnt); } catch (e) {} if (!j.welcome && !j.urgent && !store.get(welcomeKey() + ':pending')) welcomeEnd(); }
     TALK.welcomeLast = !!(TALK.welcome && j.welcome && j.welcome_left <= 1);
     if (TALK.cam) TALK.camSent = true;
@@ -8715,6 +8730,7 @@ async function findGo() {
   if (!text) { $('#find-state').textContent = T('पहले 🎤 दबाकर बोलिए', 'First press 🎤 and speak'); return; }
   ulog('tap', 'find-go');
   findClose();
+  try { if (typeof mtvVoice === 'function' && mtvVoice(text)) return; } catch (e) {}   // "आपका टीवी" opens the TV screen itself
   // a plain name ("नदिया के पार") still means "play it": the words go to Sneha as their request
   const asked = FIND_VERB.test(text) ? text : text + (FIND_FILM.test(text) ? ' दिखाओ' : ' चलाओ');
   FIND.busy = true; findWait(mediaLike(asked) || 'song', text); FIND.busy = false;
@@ -8907,7 +8923,7 @@ const mtvThumb = (id) => 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
 const mtvMins = (s) => s >= 3600 ? Math.floor(s / 3600) + T(' घंटे ', 'h ') + Math.round((s % 3600) / 60) + T(' मिनट', 'm') : Math.max(1, Math.round(s / 60)) + T(' मिनट', ' min');
 function mtvCard(i, s, big) {
   return `<button type="button" class="mtv-card${big ? ' big' : ''}" data-id="${esc(i.id)}" data-shelf="${esc(s.key)}">
-    <span class="mtv-th"><img src="${mtvThumb(i.id)}" alt="" loading="lazy"><em>${mtvMins(i.s)}</em></span>
+    <span class="mtv-th"><img src="${mtvThumb(i.id)}" alt="" loading="lazy"><em>${i.new ? T('नया', 'New') : i.s ? mtvMins(i.s) : ''}</em></span>
     <span class="mtv-t">${esc(i.t.split('|')[0].trim())}</span></button>`;
 }
 function mtvRender() {
@@ -8926,9 +8942,33 @@ function mtvRender() {
   let html = row(T('✨ आज आपके लिए', '✨ For you today'), plan.today.map((x) => mtvCard(x.i, x.s, true)).join(''));
   for (const s of plan.shelves) html += row(esc(T(s.hi, s.en)), shelfItems(s).map((i) => mtvCard(i, s)).join(''));
   $('#mtv-rows').innerHTML = html;
+  mtvFamily();   // परिवार से 💛 – loads on its own, never holds up the screen
   $('#mtv-taste').querySelector('span').textContent = t.chips.length ? T('अपनी पसंद बदलिए', 'Change what you like') : T('अपनी पसंद बताइए', 'Tell us what you like');
 }
-function mtvOpen() { ulog('tap', 'mytv-open'); show('mytv'); mtvRender(); if (!(tasteGet() || {}).chips || !(tasteGet().chips || []).length) setTimeout(() => tasteOpen(true), 600); }
+// the shelves are refreshed every night on the server (new uploads from the same official channels);
+// the phone asks at most twice a day and keeps the last good copy, so with no internet the built-in shelves still show
+const TV_FRESH_KEY = 'gs_tv_shelves';
+function mtvApply(list) {
+  if (!Array.isArray(list)) return 0; let n = 0;
+  for (const f of list) {
+    const s = TV_SHELVES.find((x) => x && f && x.key === f.key); if (!s || !Array.isArray(f.items)) continue;
+    const items = f.items.filter((i) => i && /^[\w-]{11}$/.test(i.id) && typeof i.t === 'string').slice(0, 12)
+      .map((i) => ({ id: i.id, t: i.t.slice(0, 90), ch: String(i.ch || '').slice(0, 60), s: +i.s || 0, new: !!i.new }));
+    if (items.length >= 5) { s.items = items; n++; }
+  }
+  return n;
+}
+try { mtvApply((JSON.parse(store.get(TV_FRESH_KEY) || 'null') || {}).shelves); } catch (e) {}
+function mtvFresh() {
+  let at = 0; try { at = (JSON.parse(store.get(TV_FRESH_KEY) || 'null') || {}).at || 0; } catch (e) {}
+  if (Date.now() - at < 12 * 3600e3 || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+  fetch(API_BASE + '/tv-shelves', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (!j || !Array.isArray(j.shelves) || !mtvApply(j.shelves)) return;
+    try { store.set(TV_FRESH_KEY, JSON.stringify({ at: Date.now(), shelves: j.shelves })); } catch (e) {}
+    const v = $('#v-mytv'); if (v && !v.classList.contains('hidden')) mtvRender();
+  }).catch(() => {});
+}
+function mtvOpen() { ulog('tap', 'mytv-open'); show('mytv'); mtvRender(); mtvFresh(); if (!(tasteGet() || {}).chips || !(tasteGet().chips || []).length) setTimeout(() => tasteOpen(true), 600); }
 
 // playing: the same full-screen player as everywhere; when it ends or Back is pressed, he is back here
 function mtvPlay(id, shelfKey, start) {
@@ -9020,11 +9060,89 @@ function tasteQuick() {
 try { if (/[?&]mytv=1/.test(location.search)) store.set('gs_mytv', '1'); } catch (e) {}
 const mtvOn = () => { try { return store.get('gs_mytv') === '1'; } catch (e) { return false; } };
 if (mtvOn() && $('#t-mytv')) $('#t-mytv').classList.remove('hidden');
+// the installed app has no address bar for ?mytv=1: saying or typing "आपका टीवी" / "मेरा टीवी" (to Sneha or in बोलकर ढूँढें)
+// switches the preview on and opens it. Short requests only, never "टीवी बंद" or a sentence about the real TV.
+const MTV_SAY = /^(?:(?:आपका|आपकी|मेरा|मेरी|अपना|हमारा|my|your)\s*(?:टीवी|टी\.?\s?वी\.?|tv)|tv\s*preview|टीवी\s*प्रीव्यू)(?:\s*(?:खोलो|खोलिए|खोल\s*दो|दिखाओ|दिखाइए|चालू\s*करो|चलाओ|लगाओ|open|on|please|जी))*\s*[।.!?]*$/i;
+function mtvVoice(text) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!MTV_SAY.test(t)) return false;
+  try { store.set('gs_mytv', '1'); } catch (e) {}
+  if ($('#t-mytv')) $('#t-mytv').classList.remove('hidden');
+  ulog('tap', 'mytv-voice'); mtvOpen(); return true;
+}
 $('#t-mytv') && $('#t-mytv').addEventListener('click', mtvOpen);
 $('#mtv-ask').addEventListener('click', () => { try { findOpen(); } catch (e) {} });
 $('#mtv-taste').addEventListener('click', () => tasteOpen(false));
 $('#taste-x').addEventListener('click', () => { $('#taste').classList.add('hidden'); mtvRender(); });
 document.addEventListener('click', (e) => { const c = e.target.closest('.mtv-card'); if (c && c.closest('#v-mytv')) mtvPlay(c.dataset.id, c.dataset.shelf, +(c.dataset.start || 0)); });
+
+// ---- यादों की सैर (preview): Sneha learns his likes in warm talk about his young days ----
+// The phone asks for it only while his taste map is thin, and at most 3 times a day, 20 minutes apart (never a quiz).
+const TASTE_TALK_WORDS = [['mahabharat', /(महाभारत|mahabharat)/i], ['ramayan', /(रामायण|ramayan)/i], ['bhajan', /(भजन|कीर्तन|आरती|bhajan)/i],
+  ['ghazal', /(ग़ज़ल|गज़ल|गजल|ghazal|जगजीत|ग़ुलाम अली|गुलाम अली|मेहदी हसन)/i], ['cricket', /(क्रिकेट|cricket|सचिन|कपिल|गावस्कर)/i],
+  ['comedy', /(कॉमेडी|हँसी|हंसी|महमूद|जॉनी वॉकर|किशोर की फ़िल्म|comedy)/i],
+  ['film', /(फ़िल्म|फिल्म|पिक्चर|दिलीप|राज कपूर|देव आनंद|राजेश खन्ना|मधुबाला|नरगिस|मीना कुमारी|वहीदा|गुरु दत्त|अमिताभ|film|movie)/i]];
+function tasteFromLikes(text) {
+  const t = tasteGet() || tasteNew(); const words = String(text || '').split(/[,،]/).map((w) => w.trim()).filter((w) => w.length > 1).slice(0, 8);
+  if (!words.length) return;
+  for (const w of words) {
+    for (const [k, re] of Object.entries(TASTE_SINGERS)) if (re.test(w)) tasteAdd(t, k, 0.6);
+    for (const [k, re] of TASTE_TALK_WORDS) if (re.test(w)) tasteAdd(t, k, 0.6);
+  }
+  t.words = [...new Set([...words, ...(t.words || [])])].slice(0, 30);   // kept for new shelves later ("दिलीप कुमार" → his films)
+  tasteSave(t); ulog('step', 'taste-talk', null, String(words.length));
+}
+function mtvAskLikes() {
+  if (!mtvOn()) return false;
+  const t = tasteGet() || tasteNew(); const known = Object.entries(t.w).filter(([k, v]) => v >= 1 && !/^era/.test(k)).length;
+  if ((t.chips || []).length >= 4 && known >= 5) return false;
+  let asked = []; try { asked = JSON.parse(store.get('gs_ask_likes') || '[]'); } catch (e) {}
+  const now = Date.now(); asked = asked.filter((x) => now - x < 864e5);
+  if (asked.length >= 3 || (asked.length && now - asked[asked.length - 1] < 20 * 60e3)) return false;
+  asked.push(now); store.set('gs_ask_likes', JSON.stringify(asked)); return true;
+}
+// what Sneha may bring up herself: his strongest likes, in plain words (merged with what the app already tells her)
+function mtvLikes(list) {
+  if (!mtvOn()) return list;
+  const t = tasteGet(); if (!t) return list;
+  const name = Object.fromEntries(TASTE_CHIPS.map(([k, hi]) => [k, hi.replace(/^\S+\s/, '')]));
+  const top = Object.entries(t.w).filter(([k, v]) => v >= 1 && name[k]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => name[k] + ' (पसंद)');
+  return [...top, ...(list || [])].slice(0, 6);
+}
+
+// ---- परिवार से 💛 (preview): the newest photos the family sent in the family chat (already on our server, this family only)
+// YouTube has every video in the world – but not his grandson. These come first, above everything else.
+async function mtvFamily() {
+  const box = $('#mtv-family'); if (!box || typeof chatCall !== 'function' || !vcAuth()) return;
+  try {
+    const j = await chatCall({ action: 'list', since: '' }); if (!j || !j.ok) return;
+    const ph = (j.messages || []).filter((m) => m.kind === 'photo' && m.file_id && m.from_party !== j.me).slice(-6).reverse();
+    if (!ph.length) { box.classList.add('hidden'); return; }
+    box.innerHTML = `<section class="mtv-row"><p class="mtv-h">💛 ${T('परिवार से', 'From family')}</p><div class="mtv-strip">${ph.map((m) =>
+      `<button type="button" class="mtv-fam" data-file="${esc(m.file_id)}" data-who="${esc(m.from || '')}"><span class="mtv-th"><img alt="" data-file="${esc(m.file_id)}"></span>
+       <span class="mtv-t">${esc(m.from || '')} ${T('ने भेजा', 'sent')} · ${mtvAgo(m.at)}</span></button>`).join('')}</div></section>`;
+    box.classList.remove('hidden');
+    box.querySelectorAll('img[data-file]').forEach((im) => chatFile(im.dataset.file).then((u) => { im.src = u; }).catch(() => {}));
+  } catch (e) {}
+}
+function mtvAgo(at) {
+  const d = Math.round((new Date(new Date().toDateString()) - new Date(new Date(at).toDateString())) / 864e5);
+  return d <= 0 ? T('आज', 'today') : d === 1 ? T('कल', 'yesterday') : d + T(' दिन पहले', ' days ago');
+}
+document.addEventListener('click', async (e) => {
+  const c = e.target.closest('.mtv-fam'); if (!c) return;
+  ulog('tap', 'mytv-family-photo');
+  $('#mtv-photo-img').src = ''; chatFile(c.dataset.file).then((u) => { $('#mtv-photo-img').src = u; }).catch(() => {});
+  $('#mtv-photo-who').textContent = T(`${c.dataset.who} ने आपके लिए भेजा 💛`, `${c.dataset.who} sent this for you 💛`);
+  $('#mtv-photo-done').classList.add('hidden'); $('#mtv-photo-love').classList.remove('hidden');
+  $('#mtv-photo').classList.remove('hidden');
+});
+$('#mtv-photo-x').addEventListener('click', () => $('#mtv-photo').classList.add('hidden'));
+$('#mtv-photo-love').addEventListener('click', async () => {
+  ulog('tap', 'mytv-family-love');
+  try { await chatCall({ action: 'send', kind: 'text', text: T('💛 बहुत प्यारी फ़ोटो! – आपका टीवी पर देखी', '💛 Lovely photo! – seen on My TV') }); } catch (e) {}
+  $('#mtv-photo-love').classList.add('hidden'); $('#mtv-photo-done').classList.remove('hidden');
+});
 </script>
 <!-- a separate script: runs even if something above failed, so the page never stays faded -->
 <script>document.documentElement.classList.remove('booting');</script>
