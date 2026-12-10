@@ -71,6 +71,21 @@ services:
     depends_on:
       - n8n
 
+  # Saathi Games online rooms (Ludo, साँप-सीढ़ी, चौसर, Business): phones in a room pass moves to each other.
+  # Stores nothing. Only reachable through Caddy at /games/. Kept small so Sneha is never slowed.
+  games:
+    image: node:22-alpine
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "server.js"]
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8787"
+    volumes:
+      - ./games:/app:ro
+    mem_limit: 128m
+    cpus: 0.5
+
 volumes:
   pgdata:
   n8ndata:

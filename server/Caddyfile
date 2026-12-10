@@ -10,6 +10,10 @@
 		reverse_proxy /stream/* stream:8080 {
 			flush_interval -1
 		}
+		# Saathi Games online rooms (wss://DOMAIN/games/)
+		handle_path /games/* {
+			reverse_proxy games:8787
+		}
 		encode gzip
 		reverse_proxy n8n:5678
 	}

@@ -1,0 +1,16 @@
+{
+  "name": "saathi-games-server",
+  "version": "1.0.0",
+  "description": "Online rooms for Saathi Games (Ludo, Business): who is in a room, and passing moves between phones.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "8.18.3"
+  }
+}
