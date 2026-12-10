@@ -959,7 +959,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v204';</script>
+<script>window.__WEB = 'v205';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -5226,8 +5226,7 @@ async function talkSend(blob, typed, extra) {
   const b64 = blob ? await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(blob); }) : '';
   try {
     // the filler she is saying right now ("अरे वाह…"), so her answer goes on from it instead of saying it again
-    const fk = TALK.tm && TALK.tm.kind, fa = fk && FILLERS.kinds && FILLERS.kinds[fk] && FILLERS.kinds[fk].sneha ? FILLERS.kinds[fk].sneha.ack : [];
-    const filled = String(TALK.lang || 'hi-IN').startsWith('hi') && fa && fa.length ? (Array.isArray(fa[0]) ? fa[0][1] : fa[0]) : '';
+    const filled = String(TALK.lang || 'hi-IN').startsWith('hi') ? TALK.fillAck || '' : '';
     const body = { ears: storyEars() || undefined, filled: filled || undefined, wx: TALK_WX || undefined, loc: TALK_LOC || undefined, wx_here: TALK_LOC && TALK_LOC.at === 'other_city' ? TALK_WX_HERE || undefined : undefined, likes: likesForSneha(), intro: store.get('gs_intro') !== 'off', ctx: TALK.ctx || undefined, code: store.get('gs_code') || undefined, key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), voice: isFreeUser() && !TALK.welcome ? 'phone' : undefined, welcome: TALK.welcome || undefined, welcome_shown: TALK.welcome && store.get(welcomeKey() + ':intro') ? true : undefined, persona: TALK.wantSakhi === istDay(new Date()) && TALK.persona === 'sakhi' ? 'sakhi' : undefined, lang: TALK.langSet || (isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined), lang_said: TALK.langSet ? 1 : undefined, audio: b64, mime: blob ? blob.type : '', text: typed || undefined, history: TALK.history, mood: TALK.mood, cam: !!TALK.cam, cam_first: !!TALK.cam && !TALK.camSent, image: talkStill(), photo_ok: store.get('gs_photo_ok') === 'yes', who: whoNow,
         // an emergency being checked: her question after a symptom, her offer to call 108, no answer, a sharp voice
         check: TALK.check || undefined, offer: TALK.offer || undefined, check_silent: extra && extra.silent ? true : undefined, sharp: blob && TALK.sharp ? true : undefined };
@@ -5387,6 +5386,7 @@ async function wakeItems() {
   if (i.mic !== undefined) items.push({ k: 'mic', ok: !!i.mic, hi: 'माइक की अनुमति', en: 'Microphone' });
   items.push({ k: 'notes', ok: i.notifications !== false, hi: 'सूचनाएँ चालू', en: 'Notifications on' });
   items.push({ k: 'full', ok: i.fullScreen !== false, hi: 'लॉक स्क्रीन पर जगाने की अनुमति (पूरी स्क्रीन सूचना)', en: 'Wake the locked screen (full-screen notifications)' });
+  if (i.overlay !== undefined) items.push({ k: 'over', ok: !!i.overlay, hi: 'दूसरे ऐप के ऊपर खुलने की अनुमति (फ़ोन चलाते समय नाम पर आए)', en: 'Show over other apps (comes up while the phone is in use)' });
   items.push({ k: 'battery', ok: !!i.battery || store.get('gs_battery_skip') === '1', hi: 'बैटरी की रोक हटी (पीछे चलती रहे)', en: 'No battery restriction (keeps running)' });
   if (OEM.test(i.maker || '')) items.push({ k: 'auto', ok: store.get('gs_autostart') === 'done', hi: `${i.maker}: "Autostart / पीछे चलने दें" चालू`, en: `${i.maker}: allow Autostart / background` });
   items.push({ k: 'listen', ok: w.state === 'listening' || (!w.always && w.state === 'waiting'), hi: w.state === 'loading' ? 'तैयार हो रही है (40 MB, वाई-फ़ाई पर)…' : 'नाम सुन रही है', en: w.state === 'loading' ? 'Getting ready (40 MB)…' : 'Listening for the name', wait: w.state === 'loading' });
@@ -5396,6 +5396,7 @@ const WAKE_BAT = { n: 0 };
 const WAKE_SAY = { mic: ['अब माइक की अनुमति माँगी जाएगी – "अनुमति दें" दबाइए।', 'The phone will ask for the microphone – tap “Allow”.'],
   notes: ['अब सूचनाओं की अनुमति – "अनुमति दें" दबाइए।', 'Now notifications – tap “Allow”.'],
   full: ['अब जो पन्ना खुलेगा, उसमें हमारे ऐप वाला बटन चालू कीजिए, फिर पीछे आ जाइए।', 'On the page that opens, switch SadaSneha on, then come back.'],
+  over: ['अब जो पन्ना खुलेगा, उसमें "दूसरे ऐप के ऊपर दिखाएँ" वाला बटन चालू कीजिए, फिर पीछे आ जाइए।', 'On the page that opens, switch on “Display over other apps”, then come back.'],
   battery: ['अब हमारे ऐप का अपना पन्ना खुलेगा।', 'The app’s own settings page will open.'],
   auto: ['अब "ऑटोस्टार्ट" की सेटिंग खुलेगी। हमारे ऐप के आगे वाला बटन चालू कीजिए, फिर पीछे आइए। सूची में उसका नाम हिंदी में है, इसलिए वह अक्सर सबसे नीचे मिलता है।', 'Autostart settings will open. Switch SadaSneha on, then come back.'] };
 async function wakeFix(k) {
@@ -5416,6 +5417,7 @@ async function wakeFix(k) {
     if (!ok) return appPage('"सूचनाएँ" (Notifications) चालू कीजिए, फिर पीछे आइए', 'Turn Notifications on, then come back');
     return;
   }
+  if (k === 'over') { try { if (!SN.openOverlaySettings) throw 0; await SN.openOverlaySettings(); toast(T('"सदा स्नेहा" के आगे वाला बटन चालू कीजिए, फिर वापस आइए', 'Switch SadaSneha on, then come back'), 7000); return; } catch (e) { return appPage('"दूसरे ऐप के ऊपर दिखाएँ" (Display over other apps) चालू कीजिए, फिर पीछे आइए', 'Turn on Display over other apps, then come back'); } }
   if (k === 'full') { try { await SN.openCallSettings(); toast(T('"सदा स्नेहा" को चालू कीजिए, फिर वापस आइए', 'Switch "SadaSneha" on, then come back'), 6000); return; } catch (e) { return appPage('"सूचनाएँ" में जाकर "पूरी स्क्रीन सूचना" या "लॉक स्क्रीन पर दिखाएँ" चालू कीजिए', 'In Notifications, allow full-screen / lock-screen notifications'); } }
   // founder, 9 Dec 2026: in the phone's long list the app's Hindi name sits at the very bottom and was not found; the app's
   // own page has "बैटरी" right there
@@ -7292,7 +7294,7 @@ $('#ph-vlock').addEventListener('change', async (ev) => {
 //     a worry "घबराइए मत, मैं यहीं हूँ…"; a command, a yes/no or a greeting gets nothing. "बस एक पल…" only when her
 //     answer to a question is late. Never two voices at once.
 //  3. (with the breath) a breath before a long answer, as a person draws breath before speaking.
-const FILLERS = {"_note":"The filler library: what Sneha and Sakhi say in the gap after the person finishes, chosen by what they said. Sneha's lines are recorded once in her own voice (app/face/fill/hi/<id>.mp3, by tools/record-fillers.py); Sakhi's are spoken by the phone. 'ack' plays right away; 'bridge' only if the reply is late. Hindi first; other languages keep the short 'जी…' (face/hmm). Sneha does not say 'जी…' any more (it felt awkward): after a question, a request, news or sadness she stays quiet for now – a real breath (from the founder's breathing video) will go here; good news gets 'अरे वाह…', a worry 'घबराइए मत…', and 'बस एक पल…' only if her answer to a question or request is late. 10 Dec 2026: Sneha's short natural reactions are back for a question, a request, sharing and sadness (हम्म…, अच्छा…, हाँ हाँ…, ओह…), different each time – never 'जी…'.","kinds":{"question":{"sneha":{"ack":[["q1","हम्म…"],["q2","अच्छा…"],["q3","हाँ, बताती हूँ…"]],"bridge":[["b1","बस एक पल…"]]},"sakhi":{"ack":["रुकिए, बताती हूँ…"],"bridge":["बस एक पल…"]}},"request":{"sneha":{"ack":[["r1","हाँ हाँ…"],["r2","अच्छा, अभी…"]],"bridge":[["b1","बस एक पल…"]]},"sakhi":{"ack":["हाँ, अभी…"],"bridge":["बस एक पल…"]}},"share":{"sneha":{"ack":[["s1","अच्छा…"],["s2","हम्म…"],["s3","हाँ…"]],"bridge":[]},"sakhi":{"ack":["अच्छा…","हाँ…"],"bridge":["हाँ, समझ रही हूँ…"]}},"good":{"sneha":{"ack":[["g1","अरे वाह…"]],"bridge":[]},"sakhi":{"ack":["अरे वाह!…"],"bridge":[]}},"sad":{"sneha":{"ack":[["d1","अरे…"],["d2","हम्म…"]],"bridge":[]},"sakhi":{"ack":["हाँ…"],"bridge":["हाँ, समझ रही हूँ…"]}},"worry":{"sneha":{"ack":[["w1","घबराइए मत, मैं यहीं हूँ…"]],"bridge":[]},"sakhi":{"ack":["घबराइए मत, मैं यहीं हूँ…"],"bridge":[]}},"none":{"sneha":{"ack":[],"bridge":[]},"sakhi":{"ack":[],"bridge":[]}}}};
+const FILLERS = {"_note":"The filler library: what Sneha and Sakhi say in the gap after the person finishes, chosen by what they said. Sneha's lines are recorded once in her own voice (app/face/fill/hi/<id>.mp3, by tools/record-fillers.py); Sakhi's are spoken by the phone. 'ack' plays right away; 'bridge' only if the reply is late. Hindi first; other languages keep the short 'जी…' (face/hmm). Sneha does not say 'जी…' any more (it felt awkward): after a question, a request, news or sadness she stays quiet for now – a real breath (from the founder's breathing video) will go here; good news gets 'अरे वाह…', a worry 'घबराइए मत…', and 'बस एक पल…' only if her answer to a question or request is late. 10 Dec 2026: Sneha's short natural reactions are back for a question, a request, sharing and sadness (हम्म…, अच्छा…, हाँ हाँ…, ओह…), different each time – never 'जी…'. | 10 Dec 2026 (founder): no \"हम्म…\" for Sneha – it sounds like \"him\".","kinds":{"question":{"sneha":{"ack":[["q3","हाँ, बताती हूँ…"],["q2","अच्छा…"]],"bridge":[["b1","बस एक पल…"]]},"sakhi":{"ack":["रुकिए, बताती हूँ…"],"bridge":["बस एक पल…"]}},"request":{"sneha":{"ack":[["r1","हाँ हाँ…"],["r2","अच्छा, अभी…"]],"bridge":[["b1","बस एक पल…"]]},"sakhi":{"ack":["हाँ, अभी…"],"bridge":["बस एक पल…"]}},"share":{"sneha":{"ack":[["s1","अच्छा…"],["s3","हाँ…"]],"bridge":[]},"sakhi":{"ack":["अच्छा…","हाँ…"],"bridge":["हाँ, समझ रही हूँ…"]}},"good":{"sneha":{"ack":[["g1","अरे वाह…"]],"bridge":[]},"sakhi":{"ack":["अरे वाह!…"],"bridge":[]}},"sad":{"sneha":{"ack":[["d1","अरे…"]],"bridge":[]},"sakhi":{"ack":["हाँ…"],"bridge":["हाँ, समझ रही हूँ…"]}},"worry":{"sneha":{"ack":[["w1","घबराइए मत, मैं यहीं हूँ…"]],"bridge":[]},"sakhi":{"ack":["घबराइए मत, मैं यहीं हूँ…"],"bridge":[]}},"none":{"sneha":{"ack":[],"bridge":[]},"sakhi":{"ack":[],"bridge":[]}}}};
 const K_WORRY = /(दर्द|चक्कर|गिर गय|गिर गई|गिर पड़|बचाओ|मदद करो|साँस|सांस|बेहोश|घबराहट|घबरा रह|अस्पताल|एम्बुलेंस|ambulance|help me|chest pain)/i;
 const K_CMD = /(लगाओ|लगा दो|लगाइए|चलाओ|चला दो|बजाओ|बजा दो|कॉल करो|फ़ोन करो|फोन करो|फ़ोन लगा|फोन लगा|वीडियो कॉल|बंद करो|बंद कर दो|खोलो|\bplay\b|\bcall\b)/i;
 const K_SHORT = /^(हाँ|हां|हा|जी|जी हाँ|हाँ जी|नहीं|नही|ठीक है|ठीक|ओके|ok|okay|yes|no|अच्छा|बिल्कुल|ज़रूर|जरूर|शुक्रिया|धन्यवाद|thanks|thank you)[\s।.!?]*$/i;
@@ -7383,10 +7385,15 @@ function breathBefore(text) {
   return breathPlay().then(() => new Promise((ok) => setTimeout(ok, 90)));
 }
 const FILL = { last: '' };
-async function fillSay(list) {
-  if (!list || !list.length) return;
+function fillPick(list) {
+  if (!list || !list.length) return null;
   const opts = list.length > 1 ? list.filter((x) => JSON.stringify(x) !== FILL.last) : list;   // never the same twice in a row
-  const it = opts[Math.floor(Math.random() * opts.length)]; FILL.last = JSON.stringify(it);
+  const it = opts[Math.floor(Math.random() * opts.length)]; FILL.last = JSON.stringify(it); return it;
+}
+// the words a filler says ("अच्छा…"), for the server: her answer must not begin with the same word again
+const fillWords = (it) => (it == null ? '' : Array.isArray(it) ? it[1] : String(it));
+async function fillSay(list, picked) {
+  const it = picked || fillPick(list); if (!it) return;
   // Sakhi (the phone's voice): her face may take a few seconds to be ready before the filler is said; the old 6 s limit
   // then let her answer start and cut the filler off mid-word. Her answer now waits for it (talkSpeak, TALK.fillP).
   if (sakhiNow()) { TALK.speaking = true; const p = TALK.fillP = Promise.race([phoneSpeak(it, TALK.lang), new Promise((ok) => setTimeout(ok, 10000))]); await p; TALK.speaking = false; if (TALK.fillP === p) TALK.fillP = null; return; }
@@ -7396,6 +7403,7 @@ async function fillSay(list) {
 }
 // the gap after they finish: the right filler (or none), then a bridging line only if her answer is still not here
 async function talkFill(text) {
+  TALK.fillAck = '';
   const kind = text ? turnKind(text) : 'share';
   if (TALK.tm) TALK.tm.kind = kind;
   const l = String(TALK.lang || 'hi-IN').slice(0, 2);
@@ -7407,11 +7415,15 @@ async function talkFill(text) {
     await breathPlay(); return;
   }
   const lib = FILLERS.kinds[kind][sakhiNow() ? 'sakhi' : 'sneha'];
+  // chosen at once (before the request is sent), so the server is told the very words she is about to say –
+  // it used to be told only the first one on the list, and her answer then said the filler again ("अच्छा… अच्छा, …")
+  const quiet = Math.random() > ({ share: 0.6, question: 0.8, request: 0.85, sad: 0.9 }[kind] || 1);   // sometimes just a quiet moment
+  const ack = quiet ? null : fillPick(lib.ack);
+  TALK.fillAck = fillWords(ack);
   await new Promise((ok) => setTimeout(ok, kind === 'worry' ? 0 : 300));   // a moment, like a person
-  if (TALK.replyIn || TALK.cut) return;
-  if (Math.random() > ({ share: 0.6, question: 0.8, request: 0.85, sad: 0.9 }[kind] || 1)) return;   // sometimes just a quiet moment
+  if (TALK.replyIn || TALK.cut || !ack) return;
   if (TALK.tm) TALK.tm.fill = performance.now();
-  await fillSay(lib.ack);
+  await fillSay(lib.ack, ack);
   // still waiting about 3 seconds after they finished: one bridging line, no more
   const sent = (TALK.tm && TALK.tm.sent) || performance.now();
   const left = 3000 - (performance.now() - sent);
