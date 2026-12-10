@@ -959,7 +959,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v205';</script>
+<script>window.__WEB = 'v206';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -5389,7 +5389,13 @@ async function wakeItems() {
   if (i.overlay !== undefined) items.push({ k: 'over', ok: !!i.overlay, hi: 'दूसरे ऐप के ऊपर खुलने की अनुमति (फ़ोन चलाते समय नाम पर आए)', en: 'Show over other apps (comes up while the phone is in use)' });
   items.push({ k: 'battery', ok: !!i.battery || store.get('gs_battery_skip') === '1', hi: 'बैटरी की रोक हटी (पीछे चलती रहे)', en: 'No battery restriction (keeps running)' });
   if (OEM.test(i.maker || '')) items.push({ k: 'auto', ok: store.get('gs_autostart') === 'done', hi: `${i.maker}: "Autostart / पीछे चलने दें" चालू`, en: `${i.maker}: allow Autostart / background` });
-  items.push({ k: 'listen', ok: w.state === 'listening' || (!w.always && w.state === 'waiting'), hi: w.state === 'loading' ? 'तैयार हो रही है (40 MB, वाई-फ़ाई पर)…' : 'नाम सुन रही है', en: w.state === 'loading' ? 'Getting ready (40 MB)…' : 'Listening for the name', wait: w.state === 'loading' });
+  // founder, 10 Dec 2026: "the 7th one is not working; ठीक करें, then it comes back" – on this very page (the phone's
+  // settings) and while the app itself uses the microphone, listening is paused on purpose (wakeMicSync), so the check
+  // showed ❌ and "ठीक करें" could never turn it ✅. Paused here on purpose = fine; it listens again once they leave.
+  const pausedHere = w.on && w.state === 'waiting' && WAKE_MIC.busy === true;
+  items.push({ k: 'listen', ok: w.state === 'listening' || (!w.always && w.state === 'waiting') || pausedHere,
+    hi: w.state === 'loading' ? 'तैयार हो रही है (40 MB, वाई-फ़ाई पर)…' : pausedHere ? 'नाम सुन रही है (इस पन्ने पर थोड़ी देर रुकी है)' : 'नाम सुन रही है',
+    en: w.state === 'loading' ? 'Getting ready (40 MB)…' : pausedHere ? 'Listening for the name (paused on this page)' : 'Listening for the name', wait: w.state === 'loading' });
   return { w, i, items };
 }
 const WAKE_BAT = { n: 0 };
