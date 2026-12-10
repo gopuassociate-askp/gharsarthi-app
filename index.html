@@ -959,7 +959,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v203';</script>
+<script>window.__WEB = 'v204';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -2323,7 +2323,7 @@ function show(view) {
   if (view === 'join') loadJoin();
   if (view === 'meds') loadMeds();
   if (view === 'signup') applyGoogle();
-  try { TALK.open = view === 'talk'; if (!TALK.open) TALK.langSet = ''; } catch (e) {}   // a language asked for in a talk lasts till they leave it
+  try { TALK.open = view === 'talk'; if (!TALK.open) { TALK.langSet = ''; if (TALK.ctx) delete TALK.ctx.mix; } } catch (e) {}   // a language asked for in a talk lasts till they leave it
   if (view === 'talk') talkOpen(); else if (window.talkClose) talkClose();
 }
 // A short buzz and a visible press on every button, so elders know the tap worked.
@@ -5260,7 +5260,8 @@ async function talkSend(blob, typed, extra) {
     if (TALK.leaveAsk && j.heard && !j.urgent && await talkLeaveCheck(j.heard)) return;
     TALK.leaveAsk = false;
     // who answered: Sakhi (free, or after Sneha's share of the day) or Sneha
-    if (j.lang_set) TALK.langSet = j.lang_set === 'hi' && !isFreeUser() ? '' : j.lang_set;
+    if (j.lang_set === 'mix') { if (TALK.ctx) TALK.ctx.mix = true; }   // Hinglish: Hindi with everyday English words, till they leave the talk
+    else if (j.lang_set) { TALK.langSet = j.lang_set === 'hi' && !isFreeUser() ? '' : j.lang_set; if (TALK.ctx) delete TALK.ctx.mix; }
     TALK.persona = TALK.wantSakhi === istDay(new Date()) && !j.urgent && !j.handover ? 'sakhi' : j.handover ? 'sneha' : (j.persona || (isFreeUser() || window.__FOUNDER_SAKHI ? 'sakhi' : 'sneha'));
     if (j.urgent) TALK.urgentAt = Date.now();   // no tea break for a long while after anything urgent (36-away.js)
     if (j.urgent && !isFreeUser()) TALK.wantSakhi = null; TALK.personaDay = istDay(new Date()); sakhiFace(TALK.persona === 'sakhi');
