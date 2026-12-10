@@ -433,6 +433,54 @@
     -webkit-mask-image: radial-gradient(31% 33% at 50% 33%, #000 74%, transparent 100%); mask-image: radial-gradient(31% 33% at 50% 33%, #000 74%, transparent 100%); }
   .mood-layer[data-p="sneha"] > img, .mood-layer[data-p="sneha"] > .lips { animation: none !important; transform-origin: 49% 50%; will-change: transform;
     -webkit-mask-image: radial-gradient(30% 30% at 49% 28%, #000 74%, transparent 100%); mask-image: radial-gradient(30% 30% at 49% 28%, #000 74%, transparent 100%); }
+
+/* "बोलकर देखें-सुनें": speak, check the words, then play (founder, 10 Dec 2026) */
+.find { position: fixed; inset: 0; z-index: 60; background: #fff7ed; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 56px 16px 24px; overflow-y: auto; }
+.find h2 { margin: 0; font-size: 26px; color: #7c2d12; text-align: center; }
+.find-x { position: absolute; top: 10px; right: 10px; border: 0; background: #ffedd5; color: #7c2d12; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 700; font-size: 18px; display: flex; gap: 6px; align-items: center; }
+.find-mic { width: 120px; height: 120px; border-radius: 50%; border: 0; background: #ea580c; color: #fff; box-shadow: 0 8px 24px rgba(234,88,12,.35); display: grid; place-items: center; }
+.find-mic .ico { width: 56px; height: 56px; }
+.find-mic.rec { animation: findPulse 1.1s ease-in-out infinite; background: #dc2626; }
+@keyframes findPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.find-state { margin: 0; font-size: 20px; font-weight: 700; color: #9a3412; text-align: center; min-height: 28px; }
+.find-text { width: 100%; max-width: 560px; font: inherit; font-size: 30px; font-weight: 800; line-height: 1.3; color: #1f2937; background: #fff; border: 3px solid #fdba74; border-radius: 18px; padding: 14px; resize: none; text-align: center; }
+.find-eg { margin: 0; font-size: 16px; color: #9a3412; opacity: .85; text-align: center; max-width: 560px; }
+.find-btns { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 560px; }
+.find-btns button { border: 0; border-radius: 18px; padding: 18px; font: inherit; font-size: 26px; font-weight: 800; display: flex; gap: 10px; align-items: center; justify-content: center; min-height: 72px; }
+.find-go { background: #16a34a; color: #fff; box-shadow: 0 6px 18px rgba(22,163,74,.3); }
+.find-again { background: #ffedd5; color: #7c2d12; }
+.find-btns .ico { width: 30px; height: 30px; }
+/* the waiting screen: a cinema curtain or a gramophone – never "searching" */
+.find-wait { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 40%, #3b0d0d, #120404); }
+.find-wait.hidden { display: none; }
+.fw-curtain { position: absolute; top: 0; bottom: 0; width: 52%; background: repeating-linear-gradient(90deg, #7f1d1d 0 22px, #991b1b 22px 44px); box-shadow: inset 0 -40px 60px rgba(0,0,0,.45); display: none; }
+.fw-l { left: 0; transform-origin: left; } .fw-r { right: 0; transform-origin: right; }
+.fw-film .fw-curtain { display: block; animation: fwOpen 6s ease-in-out forwards; }
+@keyframes fwOpen { 0% { transform: scaleX(1); } 100% { transform: scaleX(.18); } }
+.fw-disc { display: none; width: 190px; height: 190px; border-radius: 50%; background: repeating-radial-gradient(circle, #111 0 3px, #222 3px 6px); box-shadow: 0 0 0 6px #b45309, 0 10px 40px rgba(0,0,0,.6); animation: fwSpin 1.8s linear infinite; place-items: center; }
+.fw-disc span { width: 64px; height: 64px; border-radius: 50%; background: #f59e0b; box-shadow: inset 0 0 0 10px #fbbf24; }
+.fw-song .fw-disc { display: grid; }
+@keyframes fwSpin { to { transform: rotate(360deg); } }
+.fw-card { position: relative; text-align: center; padding: 0 16px; }
+.fw-song .fw-card { position: absolute; bottom: 12%; left: 0; right: 0; }
+.fw-name { margin: 0; font-size: 34px; font-weight: 900; color: #fde68a; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+.fw-line { margin: 8px 0 0; font-size: 20px; color: #fef3c7; opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .fw-film .fw-curtain, .fw-disc, .find-mic.rec { animation: none; } }
+
+/* "मेरे कार्ड के गाने": his own songs, big rows */
+.card-ov { gap: 10px; padding-bottom: 150px; }
+.card-q { width: 100%; max-width: 560px; font: inherit; font-size: 22px; padding: 14px 16px; border: 3px solid #fdba74; border-radius: 16px; background: #fff; }
+.card-top { width: 100%; max-width: 560px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 700; color: #9a3412; }
+.card-all { border: 0; border-radius: 14px; background: #16a34a; color: #fff; font: inherit; font-size: 20px; font-weight: 800; padding: 10px 16px; display: flex; gap: 6px; align-items: center; }
+.card-list { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 8px; }
+.card-row { text-align: left; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 2px 8px rgba(124,45,18,.1); padding: 14px 16px; font: inherit; display: flex; flex-direction: column; gap: 2px; min-height: 64px; }
+.card-row b { font-size: 22px; color: #1f2937; }
+.card-row small { font-size: 16px; color: #9a3412; }
+.card-now { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; background: #7c2d12; color: #fff; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+.card-now.hidden { display: none; }
+.cn-text b { display: block; font-size: 22px; } .cn-text small { font-size: 15px; opacity: .85; }
+.cn-btns { display: flex; gap: 8px; }
+.cn-btns button { flex: 1; border: 0; border-radius: 12px; background: #fff7ed; color: #7c2d12; font: inherit; font-size: 18px; font-weight: 800; padding: 10px; display: flex; gap: 6px; align-items: center; justify-content: center; min-height: 52px; }
   /* ---- International standard layer: Material Design 3 sizes, WCAG 2.2 AA contrast, one navigation pattern ---- */
   .ico { width: 1.25em; height: 1.25em; vertical-align: -.22em; flex: none; }
   .ico.big { width: 48px; height: 48px; vertical-align: middle; }
@@ -959,7 +1007,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v207';</script>
+<script>window.__WEB = 'v208';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -1275,6 +1323,8 @@ body.sg-open { overflow: hidden; }
       <button class="tile" data-go="tv" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-tv"/></svg></span><span data-en="TV">टीवी</span><small data-en="News, cricket, films">ख़बरें · क्रिकेट · फ़िल्में</small></button>
       <button class="tile" data-go="radio" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-radio"/></svg></span><span data-en="Radio">रेडियो</span><small data-en="Vividh Bharati, news">विविध भारती · समाचार</small></button>
       <button class="tile" id="t-songs" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Songs & bhajans">गाने और भजन</span><small data-en="Sneha plays them">स्नेहा सुनाएगी</small></button>
+      <button class="tile hidden" id="t-card" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-cassette-tape"/></svg></span><span data-en="My card songs">मेरे कार्ड के गाने</span><small data-en="Songs on this phone">इसी फ़ोन के गाने</small></button>
+      <button class="tile" id="t-find" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-clapperboard"/></svg></span><span data-en="Say it, watch it">बोलकर देखें-सुनें</span><small data-en="Film, song, episode">फ़िल्म, गाना, एपिसोड</small></button>
       <button class="tile" data-go="chat" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-message-circle"/></svg></span><span data-en="Family chat">परिवार की बातचीत</span><small data-en="Photos, voice notes">फ़ोटो · आवाज़ संदेश</small></button>
       <button class="tile" id="t-msgs" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></span><span data-en="Messages">संदेश</span><small data-en="From and to family">घर वालों के संदेश</small></button>
       <button class="tile" data-go="trip" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-luggage"/></svg></span><span data-en="Travelling">सफ़र</span><small data-en="Family sees where you reached">घर वाले देखें कहाँ पहुँचे</small></button>
@@ -2011,6 +2061,34 @@ body.sg-open { overflow: hidden; }
   <button data-go="home" data-tab="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span data-en="Account">खाता</span></button>
 </nav>
 
+<div id="find" class="find hidden" role="dialog" aria-label="बोलकर देखें-सुनें / Say it, watch it">
+  <button type="button" id="find-x" class="find-x"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span data-en="Close">बंद</span></button>
+  <h2 data-en="What would you like to watch or hear?">क्या देखना या सुनना है?</h2>
+  <button type="button" id="find-mic" class="find-mic" aria-label="बोलिए / Speak"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></button>
+  <p id="find-state" class="find-state" aria-live="polite"></p>
+  <textarea id="find-text" class="find-text" rows="2" aria-label="आपने जो कहा / What you said"></textarea>
+  <p class="find-eg" data-en="For example: “Nadiya Ke Paar film”, “Ramayan Lanka Kand”, “Chaudhvin Ka Chand”">जैसे: “नदिया के पार फ़िल्म”, “रामायण लंका कांड”, “चौदहवीं का चाँद”</p>
+  <div class="find-btns">
+    <button type="button" id="find-go" class="find-go"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span data-en="Play">चलाओ</span></button>
+    <button type="button" id="find-again" class="find-again"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><span data-en="Speak again">फिर से बोलें</span></button>
+  </div>
+</div>
+<div id="find-wait" class="find-wait hidden" aria-hidden="true">
+  <div class="fw-curtain fw-l"></div><div class="fw-curtain fw-r"></div>
+  <div class="fw-disc"><span></span></div>
+  <div class="fw-card"><p class="fw-name"></p><p class="fw-line"></p></div>
+</div>
+<div id="card" class="find card-ov hidden" role="dialog" aria-label="मेरे कार्ड के गाने / My card songs">
+  <button type="button" id="card-x" class="find-x"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span data-en="Close">बंद</span></button>
+  <h2 data-en="My card songs">मेरे कार्ड के गाने</h2>
+  <input id="card-q" class="card-q" type="search" placeholder="गाना, फ़िल्म या गायक" aria-label="ढूँढें / Find">
+  <div class="card-top"><span id="card-count"></span><button type="button" id="card-all" class="card-all"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span data-en="Play all">सब चलाओ</span></button></div>
+  <div id="card-list" class="card-list"></div>
+  <div id="card-now" class="card-now hidden">
+    <div class="cn-text"><b class="cn-t"></b><small class="cn-a"></small></div>
+    <div class="cn-btns"><button type="button" id="cn-pause"></button><button type="button" id="cn-next"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span data-en="Next">अगला</span></button><button type="button" id="cn-stop"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span data-en="Stop">बंद</span></button></div>
+  </div>
+</div>
 <script>
 // हिंदी / English: each family chooses; remembered on this phone. Switching reloads the page.
 const LANG = (() => { try { return localStorage.getItem('gs_lang') || 'hi'; } catch (e) { return 'hi'; } })();
@@ -5215,12 +5293,16 @@ function talkTiming(j) {
 }
 async function talkSend(blob, typed, extra) {
   if (typed && !blob && await talkLeaveCheck(typed)) return;
+  // his own song on the phone / card, asked by voice: played here at once, nothing goes to the server (43-card.js)
+  try { if (typed && !blob && !(extra && extra.silent) && cardVoice(typed)) { talkLog('u', typed); return; } } catch (e) {}
+  try { if (CARD.playing) { CARD.playing = false; SN.cardPause(); cardBar(); } } catch (e) {}   // a new talk: his card song pauses
   TALK.busy = true; $('#talk-mic').disabled = true; talkState(`${talkWho()} सोच रही है…`, `${talkWho()} is thinking…`);
   // a new turn: anything still left of her last answer stops here (21-talk.js talkPlayReply)
   if (TALK.speaking || TALK.replying) talkInterrupt(); else TALK.turn = (TALK.turn || 0) + 1;
   TALK.cut = false; TALK.replyIn = false;
   if (!TALK.tm || TALK.tm.sent || typed && !TALK.tm.decide) TALK.tm = { path: typed ? 'typed' : 'other', gaps: [] };
   TALK.tm.sent = performance.now();
+  try { if (typed && $('#find-wait').classList.contains('hidden')) findWait(mediaLike(typed), typed); } catch (e) {}   // a film or song asked for by voice: the waiting screen too
   const hmm = talkHmm(typed);
   const whoNow = TALK.cam && TALK.who && Date.now() - TALK.who.at < 8000 ? TALK.who.w : null;
   const b64 = blob ? await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(blob); }) : '';
@@ -5249,6 +5331,7 @@ async function talkSend(blob, typed, extra) {
     // a family member told Sneha their name ("मैं सत्येंद्र हूँ"): remembered on this phone for next time
     if (j.me_name && store.get('gs_role') !== 'elder') { store.set('gs_me_name', j.me_name); if (TALK.ctx) TALK.ctx.me = j.me_name; }
     if (TALK.tm) TALK.tm.reply = performance.now();
+    if (!j.play_id) { try { findWaitHide(); } catch (e) {} }   // nothing to play: Sneha answers on her own screen
     if (!j.ok) {
       if (first) { await first; talkTiming(j); }   // her first sentence was already on its way: let it finish
       talkState(j.why === 'limit' ? 'आज बहुत बात हो गई, थोड़ी देर बाद फिर बात करेंगे 💛' : 'माफ़ कीजिए, अभी बात नहीं हो पाई। फिर कोशिश करें।',
@@ -5583,7 +5666,8 @@ async function talkMoodWatch(video) {
 // ---- songs: Sneha picks or is asked for a song; the original recording plays (YouTube's official player) ----
 // n8n finds the song (the YouTube key stays in n8n); the app only plays it
 async function songPlay(q, id, kind) {
-  const film = kind === 'film' || kind === 'episode';   // a film or a serial's episode by name: the same player (founder, 10 Dec 2026)
+  const film = kind === 'film' || kind === 'episode';
+  try { findWaitHide(); } catch (e) {}   // a film or a serial's episode by name: the same player (founder, 10 Dec 2026)
   try {
     const r = id ? { id } : null;
     if (!r) { talkState('यह गाना नहीं मिला, कोई और बताइए?', 'Could not find that song; another one?'); return; }
@@ -8510,6 +8594,183 @@ function howtoPlay(which) {
   v.play().catch(() => {});
 }
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-howto]'); if (b) { e.preventDefault(); howtoPlay(b.dataset.howto); } });
+// ---- "बोलकर देखें-सुनें" (founder, 10 Dec 2026): the elder speaks, sees the words large on the screen, and only then
+// presses "चलाओ" – so a misheard word never plays the wrong thing. The voice command through Sneha stays as it is.
+// While it loads: a cinema curtain (film, episode) or a gramophone (song) with the name – never "searching…".
+const FIND = { busy: false };
+const FIND_FILM = /(फ़िल्म|फिल्म|पिक्चर|मूवी|सिनेमा|movie|film|picture|एपिसोड|episode|महाभारत|रामायण|सीआईडी|क्राइम|तेनाली|चाणक्य|शक्तिमान|चंद्रकांता|अलिफ़|अलिफ|बेताल|तारक मेहता|धारावाहिक|सीरियल|लंका कांड|कांड)/i;
+const FIND_SONG = /(गाना|गाने|गीत|भजन|ग़ज़ल|गज़ल|ग़ज़ल|क़व्वाली|कव्वाली|song|सुनाओ|सुनाइए|बजाओ)/i;
+const FIND_VERB = /(दिखाओ|दिखाइए|दिखा दो|लगाओ|लगाइए|लगा दो|चलाओ|चलाइए|चला दो|सुनाओ|सुनाइए|बजाओ|देखना|सुनना|play|show)/i;
+// what they asked for looks like a film / an episode / a song (for the waiting screen only; the server decides what plays)
+function mediaLike(text) {
+  const t = String(text || '');
+  if (FIND_FILM.test(t) && (FIND_VERB.test(t) || FIND.busy)) return 'film';
+  if (FIND_SONG.test(t) && (FIND_VERB.test(t) || FIND.busy)) return 'song';
+  return FIND.busy ? 'song' : '';
+}
+// the waiting screen: shown at once, gone the moment the player opens, an answer comes, or after 20 seconds
+function findWait(kind, name) {
+  const w = $('#find-wait'); if (!w || !kind) return;
+  w.className = 'find-wait ' + (kind === 'film' ? 'fw-film' : 'fw-song');
+  w.querySelector('.fw-name').textContent = String(name || '').replace(/\s*(फ़िल्म|फिल्म|पिक्चर|मूवी)?\s*(दिखाओ|दिखाइए|दिखा दो|लगाओ|लगाइए|लगा दो|चलाओ|चलाइए|चला दो|सुनाओ|सुनाइए|बजाओ)\s*$/i, '').trim().slice(0, 60);
+  w.querySelector('.fw-line').textContent = kind === 'film' ? T('पर्दा उठ रहा है… आराम से बैठिए 🍿', 'The curtain is rising… sit back 🍿') : T('सुनहरे दौर का एक नग़मा… 🎶', 'A melody from the golden era… 🎶');
+  clearTimeout(FIND.t); FIND.t = setTimeout(findWaitHide, 20000);
+}
+function findWaitHide() { clearTimeout(FIND.t); const w = $('#find-wait'); if (w) w.classList.add('hidden'); }
+
+// the speak-check-play screen
+function findOpen() {
+  ulog('tap', 'find-open');
+  $('#find-text').value = ''; $('#find').classList.remove('hidden');
+  findListen();
+}
+function findClose() { $('#find').classList.add('hidden'); FIND.listening = false; }
+async function findListen() {
+  const mic = $('#find-mic'), box = $('#find-text'), say = $('#find-state');
+  if (FIND.listening) return;
+  FIND.listening = true; mic.classList.add('rec'); say.textContent = T('सुन रही हूँ… बोलिए 👂', 'Listening… speak 👂');
+  let text = '';
+  try {
+    if (NATIVE && SN && typeof SN.sttListen === 'function' && !TALK.nativeOff) {
+      const r = await SN.sttListen({ lang: TALK.lang || 'hi-IN', silence: 1500 }); text = String((r && r.text) || '').trim();
+    } else if (PHONE_SR && !TALK.srOff) {
+      text = await new Promise((ok) => {
+        let rec, fin = '', inter = ''; try { rec = new PHONE_SR(); } catch (e) { ok(''); return; }
+        rec.lang = TALK.lang || 'hi-IN'; rec.interimResults = true; rec.continuous = false;
+        rec.onresult = (e) => { inter = ''; for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript + ' '; else inter += e.results[i][0].transcript; } box.value = (fin + inter).trim(); };
+        rec.onerror = () => {}; rec.onend = () => ok((fin + inter).trim());
+        try { rec.start(); } catch (e) { ok(''); }
+        setTimeout(() => { try { rec.stop(); } catch (e) {} }, 12000);
+      });
+    }
+  } catch (e) {}
+  FIND.listening = false; mic.classList.remove('rec');
+  if (text) { box.value = text; say.textContent = T('ठीक लिखा है? तो "चलाओ" दबाइए', 'Is it right? Then press “Play”'); }
+  else { say.textContent = T('सुनाई नहीं दिया। 🎤 दबाकर फिर बोलिए, या नीचे लिख दीजिए', 'Did not catch that. Press 🎤 and speak again, or type it below'); }
+  ulog('step', 'find-heard', null, text ? 'yes' : 'no');
+}
+async function findGo() {
+  const text = $('#find-text').value.replace(/\s+/g, ' ').trim();
+  if (!text) { $('#find-state').textContent = T('पहले 🎤 दबाकर बोलिए', 'First press 🎤 and speak'); return; }
+  ulog('tap', 'find-go');
+  findClose();
+  // a plain name ("नदिया के पार") still means "play it": the words go to Sneha as their request
+  const asked = FIND_VERB.test(text) ? text : text + (FIND_FILM.test(text) ? ' दिखाओ' : ' चलाओ');
+  FIND.busy = true; findWait(mediaLike(asked) || 'song', text); FIND.busy = false;
+  show('talk');
+  setTimeout(() => talkSend(null, asked), 350);
+}
+$('#t-find') && $('#t-find').addEventListener('click', findOpen);
+$('#find-mic').addEventListener('click', findListen);
+$('#find-again').addEventListener('click', () => { $('#find-text').value = ''; findListen(); });
+$('#find-go').addEventListener('click', findGo);
+$('#find-x').addEventListener('click', findClose);
+// ---- "मेरे कार्ड के गाने" (founder, 10 Dec 2026: "my father plays the songs on his memory card every day"):
+// every song on the phone and its card, in SadaSneha – a big list with search, play / pause / next, and by voice
+// ("चौदहवीं का चाँद सुनाओ" plays his own copy first). The list stays on the phone: it is never sent anywhere.
+const CARD = { songs: null, list: [], at: -1, playing: false };
+const cardCan = () => !!(NATIVE && SN && typeof SN.cardList === 'function');
+// Hindi and English spellings of one title meet in a bare consonant outline: "चौदहवीं का चाँद" and "Chaudhvin Ka Chand"
+// both become "cdvn k cnd"
+const CARD_DEV = { 'क': 'k', 'ख': 'k', 'ग': 'g', 'घ': 'g', 'ङ': 'n', 'च': 'c', 'छ': 'c', 'ज': 'j', 'झ': 'j', 'ञ': 'n', 'ट': 't', 'ठ': 't', 'ड': 'd', 'ढ': 'd', 'ण': 'n', 'त': 't', 'थ': 't', 'द': 'd', 'ध': 'd', 'न': 'n',
+  'प': 'p', 'फ': 'f', 'ब': 'b', 'भ': 'b', 'म': 'm', 'र': 'r', 'ल': 'l', 'व': 'v', 'श': 's', 'ष': 's', 'स': 's', 'ं': 'n', 'ँ': 'n', 'क़': 'k', 'ख़': 'k', 'ग़': 'g', 'ज़': 'j', 'फ़': 'f', 'ड़': 'r', 'ढ़': 'r' };
+function cardKey(word) {
+  let w = String(word || '').toLowerCase().normalize('NFC').replace(/[़]/g, '');
+  if (/[ऀ-ॿ]/.test(w)) return [...w].map((ch) => CARD_DEV[ch] || '').join('').replace(/(.)\1+/g, '$1');
+  w = w.replace(/chh/g, 'c').replace(/ch/g, 'c').replace(/ph/g, 'f').replace(/[kgtdbs]h/g, (m) => m[0]).replace(/w/g, 'v').replace(/z/g, 'j').replace(/q/g, 'k').replace(/x/g, 'ks').replace(/[aeiouyh]/g, '').replace(/[^a-z]/g, '');
+  return w.replace(/(.)\1+/g, '$1');
+}
+const cardWords = (t) => String(t || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').split(/[\s\-_,.।|:'"!?&/]+/).map(cardKey).filter((x) => x.length >= 1);
+// only the request words go; small words (मेरे, के, की) stay – they are often part of the title ("ऐ मेरे वतन के लोगो")
+const CARD_DROP = /^(सुनाओ|सुनाइए|सुनाइये|सुना|दो|चलाओ|चलाइए|चला|बजाओ|बजाइए|बजा|लगाओ|लगाइए|लगा|गाना|गाने|गीत|भजन|वाला|वाले|वाली|कार्ड|फ़ोन|फोन|मुझे|ज़रा|जरा|स्नेहा|सखी|प्लीज|play|song|please|from|card)$/i;
+// the best song on his card for what he said; null when nothing is close enough (then Sneha looks on YouTube as before)
+function cardMatch(text) {
+  if (!CARD.songs || !CARD.songs.length) return null;
+  const q = new Set(String(text || '').split(/\s+/).filter((w) => !CARD_DROP.test(w)).map(cardKey).filter(Boolean));
+  if (q.size < 1) return null;
+  let best = null, bs = 0;
+  for (const s of CARD.songs) {
+    const t = cardWords(s.t).filter(Boolean); if (!t.length) continue;
+    const hit = t.filter((w) => q.has(w)).length; const sc = hit / t.length;
+    const ok = (t.length === 1 ? hit === 1 && t[0].length >= 3 : hit >= 2 && sc >= 0.75);
+    if (ok && (sc > bs || (sc === bs && best && t.length > cardWords(best.t).length))) { best = s; bs = sc; }
+  }
+  return best;
+}
+const cardAll = (t) => (/(कार्ड|card)/i.test(t) && /(गाने|गाना|songs?)/i.test(t) || /(मेरे|अपने) (वाले )?गाने/.test(t)) && /(सुनाओ|सुनाइए|चलाओ|चलाइए|बजाओ|लगाओ|play)/i.test(t);
+async function cardLoad(ask) {
+  if (!cardCan()) return false;
+  try {
+    let r = await SN.cardList();
+    if (r && r.need) { if (!ask) return false; const a = await SN.cardAsk(); if (!a || !a.ok) return false; r = await SN.cardList(); }
+    CARD.songs = (r && r.songs) || [];
+    return true;
+  } catch (e) { return false; }
+}
+// play one: from the list on screen or by voice; the next one follows by itself
+async function cardPlay(i, list) {
+  if (list) CARD.list = list;
+  const s = CARD.list[i]; if (!s) { cardStop(); return; }
+  try { songStop(); } catch (e) {}
+  CARD.at = i; CARD.playing = true; ulog('step', 'card-play');
+  try { await SN.cardPlay({ id: s.id }); } catch (e) { CARD.playing = false; }
+  cardBar();
+}
+function cardStop() { CARD.playing = false; CARD.at = -1; try { SN.cardStop(); } catch (e) {} cardBar(); }
+function cardBar() {
+  const b = $('#card-now'); if (!b) return;
+  const s = CARD.list[CARD.at];
+  b.classList.toggle('hidden', !s);
+  if (!s) return;
+  b.querySelector('.cn-t').textContent = s.t; b.querySelector('.cn-a').textContent = [s.al, s.a].filter(Boolean).join(' · ');
+  $('#cn-pause').innerHTML = `<svg class="ico" aria-hidden="true"><use href="#${CARD.playing ? 'i-square' : 'i-play'}"/></svg><span>${CARD.playing ? T('रोकें', 'Pause') : T('चलाएँ', 'Play')}</span>`;
+}
+try { if (cardCan() && SN.addListener) SN.addListener('cardEnded', () => { if (CARD.playing) cardPlay(CARD.at + 1); }); } catch (e) {}
+// the list on screen: big rows, a search box (Hindi or English, by any word of the title, film or singer)
+function cardRender() {
+  const box = $('#card-list'), q = $('#card-q').value.trim();
+  const all = CARD.songs || [];
+  let rows = all;
+  if (q) { const k = cardWords(q); rows = all.filter((s) => { const w = cardWords(s.t + ' ' + s.al + ' ' + s.a); return k.every((x) => w.some((y) => y.startsWith(x))); }); }
+  CARD.view = rows;
+  $('#card-count').textContent = T(`${rows.length} गाने`, `${rows.length} songs`);
+  box.innerHTML = rows.slice(0, 300).map((s, i) => `<button type="button" class="card-row" data-i="${i}"><b>${esc(s.t)}</b><small>${esc([s.al, s.a].filter(Boolean).join(' · '))}</small></button>`).join('')
+    + (rows.length > 300 ? `<p class="muted">${T('और गाने हैं – ऊपर नाम लिखकर ढूँढिए', 'More songs – type a name above')}</p>` : '');
+}
+async function cardOpen() {
+  ulog('tap', 'card-open');
+  $('#card').classList.remove('hidden'); $('#card-list').innerHTML = `<p class="muted">${T('आपके गाने आ रहे हैं…', 'Your songs are coming…')}</p>`;
+  if (!CARD.songs) {
+    try { phoneSpeak(T('अब फ़ोन पूछेगा – "अनुमति दें" दबाइए, तो आपके गाने यहाँ आ जाएँगे।', 'The phone will ask – tap “Allow” and your songs will come here.'), LANG === 'en' ? 'en-IN' : 'hi-IN'); } catch (e) {}
+    const ok = await cardLoad(true);
+    if (!ok) { $('#card-list').innerHTML = `<p class="muted">${T('गाने देखने की अनुमति नहीं मिली। फ़ोन की सेटिंग में "सदा स्नेहा" → अनुमतियाँ → "संगीत और ऑडियो" चालू कीजिए।', 'No permission yet. In phone Settings → SadaSneha → Permissions, allow “Music and audio”.')}</p>`; return; }
+  }
+  if (!CARD.songs.length) { $('#card-list').innerHTML = `<p class="muted">${T('फ़ोन या कार्ड पर कोई गाना नहीं मिला।', 'No songs on the phone or card.')}</p>`; return; }
+  cardRender(); cardBar();
+}
+if (cardCan()) {
+  $('#t-card') && $('#t-card').classList.remove('hidden');
+  $('#t-card') && $('#t-card').addEventListener('click', cardOpen);
+  $('#card-x').addEventListener('click', () => $('#card').classList.add('hidden'));
+  $('#card-q').addEventListener('input', cardRender);
+  $('#card-list').addEventListener('click', (e) => { const r = e.target.closest('[data-i]'); if (r) cardPlay(+r.dataset.i, CARD.view); });
+  $('#card-all').addEventListener('click', () => { if ((CARD.view || []).length) cardPlay(0, CARD.view); });
+  $('#cn-pause').addEventListener('click', () => { if (CARD.playing) { CARD.playing = false; SN.cardPause(); } else { CARD.playing = true; SN.cardResume(); } cardBar(); });
+  $('#cn-next').addEventListener('click', () => cardPlay(CARD.at + 1));
+  $('#cn-stop').addEventListener('click', cardStop);
+  cardLoad(false);   // already allowed before: the list is ready for voice at once
+}
+// by voice (talkSend, before the server): his own copy first. true = handled here
+function cardVoice(text) {
+  if (!cardCan() || !CARD.songs || !CARD.songs.length || !text) return false;
+  if (cardAll(text)) { cardPlay(0, CARD.songs.slice()); talkState(T('🎵 आपके कार्ड के गाने – एक के बाद एक', '🎵 Your card songs, one after another'), ''); return true; }
+  if (!/(सुनाओ|सुनाइए|सुनाइये|चलाओ|चलाइए|बजाओ|बजाइए|लगाओ|लगाइए|play|गाना|गीत)/i.test(text) && !(typeof FIND !== 'undefined' && FIND.busy)) return false;
+  if (/(वीडियो|विडियो|video|दिखाओ|फ़िल्म|फिल्म|पिक्चर|movie)/i.test(text)) return false;   // to watch: YouTube, as before
+  const s = cardMatch(text); if (!s) return false;
+  cardPlay(CARD.songs.indexOf(s), CARD.songs); try { findWaitHide(); } catch (e) {}
+  $('#card').classList.remove('hidden'); $('#card-q').value = ''; cardRender();
+  return true;
+}
 </script>
 <!-- a separate script: runs even if something above failed, so the page never stays faded -->
 <script>document.documentElement.classList.remove('booting');</script>
