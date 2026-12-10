@@ -1772,6 +1772,7 @@ body.sg-open { overflow: hidden; }
         <button class="btn secondary fs-go fs-hide" id="song-big" type="button">⛶ <span data-en="Full screen">पूरी स्क्रीन</span></button>
         <button class="btn secondary fs-hide" id="song-stop" type="button">⏹ <span data-en="Stop the song">गाना बंद करें</span></button></div>
       <button type="button" class="linkbtn" id="talk-cc" style="font-size:14px"></button>
+      <button type="button" class="linkbtn" id="talk-close" style="font-size:14px"></button>
       <button type="button" class="linkbtn help-btn" data-help="talk">🙋 <span data-en="Need help?">मदद चाहिए?</span></button>
       <button type="button" class="linkbtn" id="talk-report" style="font-size:14px">🚩 <span data-en="Sneha's reply felt wrong? Tell us">स्नेहा का जवाब ठीक नहीं लगा? बताइए</span></button>
       <div id="talk-log" class="talk-log hidden"></div>
@@ -4755,7 +4756,12 @@ function talkState(hi, en) {
 function talkCcShow() { $('#talk-cc').textContent = CC() ? T('📝 लिखा हुआ छिपाएँ', '📝 Hide captions') : T('📝 बातें लिखी हुई भी दिखें', '📝 Show captions too');
   $('#talk-log').classList.toggle('hidden', !CC()); $('#talk-state').classList.toggle('hidden', !CC()); }
 $('#talk-cc').addEventListener('click', () => { store.set('gs_cc', CC() ? 'off' : 'on'); talkCcShow(); });
-setTimeout(talkCcShow, 0);
+// How Sneha talks: the person picks it. She keeps respect in every style.
+const CLOSE_STEPS = ['', 'close', 'playful', 'formal'];
+function talkCloseShow() { const c = String(store.get('gs_close') || ''); const n = { '': T('सामान्य', 'normal'), close: T('अपनापन', 'warm, like family'), playful: T('हँसी-मज़ाक', 'playful'), formal: T('औपचारिक', 'formal') }[c] || T('सामान्य', 'normal');
+  $('#talk-close').textContent = T('💬 बात का अंदाज़: ', '💬 Talk style: ') + n + T(' (बदलें)', ' (change)'); }
+$('#talk-close').addEventListener('click', () => { const c = String(store.get('gs_close') || ''); const nx = CLOSE_STEPS[(CLOSE_STEPS.indexOf(c) + 1) % CLOSE_STEPS.length]; store.set('gs_close', nx); if (TALK.ctx) { if (nx) TALK.ctx.close = nx; else delete TALK.ctx.close; } talkCloseShow(); });
+setTimeout(talkCcShow, 0); setTimeout(talkCloseShow, 0);
 function talkLog(cls, text) { const d = document.createElement('div'); d.className = cls; d.textContent = text; $('#talk-log').prepend(d); }
 async function talkOpen() {
   locAskShow(); talkWeather(); try { wakeShow(); } catch (e) {}
@@ -5607,6 +5613,7 @@ const stem = (w) => songNorm(w).replace(/[ाेीोौू]$/, '');
 async function cmdOpen(o) {
   // "टीवी / रेडियो / गाना बंद करो": it stops (founder, 9 Dec 2026: she said "बंद कर रही हूँ" and nothing did)
   if (o.what === 'stop') { try { if (o.kind !== 'song') { radioStop(); tvStop(); } if (o.kind !== 'radio') songStop(); if (typeof FS !== 'undefined' && FS) fsClose(true); } catch (e) {} return; }
+  if ((o.what === 'tv' || o.what === 'radio') && o.name) habitKeep(o);
   if (o.what === 'app') { appOpen(o); return; }
   if (o.what === 'scam') { scamCard(o); return; }
   // "चलकर दिखाओ", "चाय ले आओ": she already said she is going; the tea-break video plays (36-away.js)
@@ -6497,6 +6504,8 @@ function talkPersonaInit() {
   sakhiFace(sakhiNow());
   // who uses this phone and whom they can call on the app – so Sneha and Sakhi guide correctly
   TALK.ctx = { role: window.__FOUNDER_SAKHI || store.get('gs_code') === 'GS-FOUNDER' ? 'founder' : isFreeUser() ? 'free' : store.get('gs_role') === 'elder' ? 'elder' : 'family', people: isFreeUser() ? 0 : undefined, names: [], me: !isFreeUser() && store.get('gs_role') !== 'elder' ? String(store.get('gs_me_name') || '').trim().slice(0, 40) || undefined : undefined };
+  { const cl = String(store.get('gs_close') || ''); if (['formal', 'close', 'playful'].includes(cl)) TALK.ctx.close = cl; }
+  if (typeof habitNow === 'function') { const hb = habitNow(); if (hb) { TALK.ctx.habit = hb; habitTold(); } }
   if (TALK.ctx.role === 'family') {
     TALK.ctx.me_id = store.get('gs_me_id') || undefined; if (!TALK.ctx.me_id) meIdMake().then((x) => { if (TALK.ctx) TALK.ctx.me_id = x; });
     // both parents: Sneha can tell how the other one is too (health and well-being only, never their words)
@@ -7282,7 +7291,7 @@ $('#ph-vlock').addEventListener('change', async (ev) => {
 //     a worry "घबराइए मत, मैं यहीं हूँ…"; a command, a yes/no or a greeting gets nothing. "बस एक पल…" only when her
 //     answer to a question is late. Never two voices at once.
 //  3. (with the breath) a breath before a long answer, as a person draws breath before speaking.
-const FILLERS = {"_note":"The filler library: what Sneha and Sakhi say in the gap after the person finishes, chosen by what they said. Sneha's lines are recorded once in her own voice (app/face/fill/hi/<id>.mp3, by tools/record-fillers.py); Sakhi's are spoken by the phone. 'ack' plays right away; 'bridge' only if the reply is late. Hindi first; other languages keep the short 'जी…' (face/hmm). Sneha does not say 'जी…' any more (it felt awkward): after a question, a request, news or sadness she stays quiet for now – a real breath (from the founder's breathing video) will go here; good news gets 'अरे वाह…', a worry 'घबराइए मत…', and 'बस एक पल…' only if her answer to a question or request is late.","kinds":{"question":{"sneha":{"ack":[],"bridge":[["b1","बस एक पल…"]]},"sakhi":{"ack":["रुकिए, बताती हूँ…"],"bridge":["बस एक पल…"]}},"request":{"sneha":{"ack":[],"bridge":[["b1","बस एक पल…"]]},"sakhi":{"ack":["हाँ, अभी…"],"bridge":["बस एक पल…"]}},"share":{"sneha":{"ack":[],"bridge":[]},"sakhi":{"ack":["अच्छा…","हाँ…"],"bridge":["हाँ, समझ रही हूँ…"]}},"good":{"sneha":{"ack":[["g1","अरे वाह…"]],"bridge":[]},"sakhi":{"ack":["अरे वाह!…"],"bridge":[]}},"sad":{"sneha":{"ack":[],"bridge":[]},"sakhi":{"ack":["हाँ…"],"bridge":["हाँ, समझ रही हूँ…"]}},"worry":{"sneha":{"ack":[["w1","घबराइए मत, मैं यहीं हूँ…"]],"bridge":[]},"sakhi":{"ack":["घबराइए मत, मैं यहीं हूँ…"],"bridge":[]}},"none":{"sneha":{"ack":[],"bridge":[]},"sakhi":{"ack":[],"bridge":[]}}}};
+const FILLERS = {"_note":"The filler library: what Sneha and Sakhi say in the gap after the person finishes, chosen by what they said. Sneha's lines are recorded once in her own voice (app/face/fill/hi/<id>.mp3, by tools/record-fillers.py); Sakhi's are spoken by the phone. 'ack' plays right away; 'bridge' only if the reply is late. Hindi first; other languages keep the short 'जी…' (face/hmm). Sneha does not say 'जी…' any more (it felt awkward): after a question, a request, news or sadness she stays quiet for now – a real breath (from the founder's breathing video) will go here; good news gets 'अरे वाह…', a worry 'घबराइए मत…', and 'बस एक पल…' only if her answer to a question or request is late. 10 Dec 2026: Sneha's short natural reactions are back for a question, a request, sharing and sadness (हम्म…, अच्छा…, हाँ हाँ…, ओह…), different each time – never 'जी…'.","kinds":{"question":{"sneha":{"ack":[["q1","हम्म…"],["q2","अच्छा…"],["q3","हाँ, बताती हूँ…"]],"bridge":[["b1","बस एक पल…"]]},"sakhi":{"ack":["रुकिए, बताती हूँ…"],"bridge":["बस एक पल…"]}},"request":{"sneha":{"ack":[["r1","हाँ हाँ…"],["r2","अच्छा, अभी…"]],"bridge":[["b1","बस एक पल…"]]},"sakhi":{"ack":["हाँ, अभी…"],"bridge":["बस एक पल…"]}},"share":{"sneha":{"ack":[["s1","अच्छा…"],["s2","हम्म…"],["s3","हाँ…"]],"bridge":[]},"sakhi":{"ack":["अच्छा…","हाँ…"],"bridge":["हाँ, समझ रही हूँ…"]}},"good":{"sneha":{"ack":[["g1","अरे वाह…"]],"bridge":[]},"sakhi":{"ack":["अरे वाह!…"],"bridge":[]}},"sad":{"sneha":{"ack":[["d1","अरे…"],["d2","हम्म…"]],"bridge":[]},"sakhi":{"ack":["हाँ…"],"bridge":["हाँ, समझ रही हूँ…"]}},"worry":{"sneha":{"ack":[["w1","घबराइए मत, मैं यहीं हूँ…"]],"bridge":[]},"sakhi":{"ack":["घबराइए मत, मैं यहीं हूँ…"],"bridge":[]}},"none":{"sneha":{"ack":[],"bridge":[]},"sakhi":{"ack":[],"bridge":[]}}}};
 const K_WORRY = /(दर्द|चक्कर|गिर गय|गिर गई|गिर पड़|बचाओ|मदद करो|साँस|सांस|बेहोश|घबराहट|घबरा रह|अस्पताल|एम्बुलेंस|ambulance|help me|chest pain)/i;
 const K_CMD = /(लगाओ|लगा दो|लगाइए|चलाओ|चला दो|बजाओ|बजा दो|कॉल करो|फ़ोन करो|फोन करो|फ़ोन लगा|फोन लगा|वीडियो कॉल|बंद करो|बंद कर दो|खोलो|\bplay\b|\bcall\b)/i;
 const K_SHORT = /^(हाँ|हां|हा|जी|जी हाँ|हाँ जी|नहीं|नही|ठीक है|ठीक|ओके|ok|okay|yes|no|अच्छा|बिल्कुल|ज़रूर|जरूर|शुक्रिया|धन्यवाद|thanks|thank you)[\s।.!?]*$/i;
@@ -7315,10 +7324,14 @@ const K_OPEN = /(और|कि|क्योंकि|लेकिन|पर|त�
 const TURN = { quick: 1500, open: 2500, most: 3500 };   // a little more time to finish than before (Dec 2026)
 const turnKey = () => 'gs_turn:' + String(store.get('gs_code') || store.get('gs_user') || 'x').slice(0, 16) + ':' + (TALK.persona === 'sakhi' ? 's' : 'n');
 function turnMem() { try { return JSON.parse(localStorage.getItem(turnKey()) || '{}') || {}; } catch (e) { return {}; } }
+// a sentence that is clearly over ("…लगा दो", "…कैसा है?", "…ठीक हूँ"): she answers sooner, as a person would (founder, 10 Dec 2026:
+// replies came 4–10 s after they stopped). Their own learnt pauses still count, so nobody who thinks slowly is cut off.
+const K_END = /(दो|दीजिए|दीजिये|दे|करो|करिए|कीजिए|लगाओ|चलाओ|बताओ|बताइए|सुनाओ|है|हैं|था|थी|थे|हूँ|हूं|हो|गा|गी|गे|ना|नहीं|जी|\?|।)[\s।.!?]*$/;
 function turnWait(text, phoneDone) {
   const m = turnMem(), gaps = (m.gaps || []).slice().sort((a, b) => a - b);
   const theirs = gaps.length >= 4 ? gaps[Math.floor(gaps.length * 0.8)] + 300 : 0;   // a little longer than 4 in 5 of their own pauses
   const open = (text && K_OPEN.test(String(text).trim())) || phoneDone === false;
+  if (!open && phoneDone === true && text && K_END.test(String(text).trim())) return Math.min(TURN.most, Math.max(1000, theirs, m.bump || 0));   // a finished sentence: 1 s, unless this person is known to pause longer
   return Math.min(TURN.most, Math.max(open ? TURN.open : TURN.quick, theirs, m.bump || 0));
 }
 // after each turn: remember their pauses; if the turn seems to have been cut (it ended mid-sentence), wait longer next time
@@ -7395,6 +7408,7 @@ async function talkFill(text) {
   const lib = FILLERS.kinds[kind][sakhiNow() ? 'sakhi' : 'sneha'];
   await new Promise((ok) => setTimeout(ok, kind === 'worry' ? 0 : 300));   // a moment, like a person
   if (TALK.replyIn || TALK.cut) return;
+  if (Math.random() > ({ share: 0.6, question: 0.8, request: 0.85, sad: 0.9 }[kind] || 1)) return;   // sometimes just a quiet moment
   if (TALK.tm) TALK.tm.fill = performance.now();
   await fillSay(lib.ack);
   // still waiting about 3 seconds after they finished: one bridging line, no more
@@ -7406,6 +7420,27 @@ async function talkFill(text) {
   if (TALK.tm) TALK.tm.bridge = performance.now();
   await fillSay(lib.bridge);
 }
+
+// ---- their habit (founder, 10 Dec 2026: "आठ बज गए, आपकी डीडी न्यूज़ लगा दूँ?"): the channel or station they ask for, by the hour,
+// kept on this phone only; Sneha offers it once when it is that time again and it has happened on 2 different days
+function habitKeep(o) {
+  try {
+    const h = JSON.parse(localStorage.getItem('gs_habit') || '[]'); const now = new Date(Date.now() + 5.5 * 3600e3);
+    const day = now.toISOString().slice(0, 10), hour = now.getUTCHours(), name = String(o.name).split(' / ')[0].slice(0, 40);
+    let x = h.find((y) => y.name === name && y.hour === hour); if (!x) { x = { name, hour, days: [] }; h.push(x); }
+    if (!x.days.includes(day)) x.days = [...x.days, day].slice(-7);
+    localStorage.setItem('gs_habit', JSON.stringify(h.slice(-30)));
+  } catch (e) {}
+}
+function habitNow() {
+  try {
+    const now = new Date(Date.now() + 5.5 * 3600e3), day = now.toISOString().slice(0, 10), hour = now.getUTCHours();
+    if (localStorage.getItem('gs_habit_told') === day + ':' + hour) return '';
+    const x = JSON.parse(localStorage.getItem('gs_habit') || '[]').filter((y) => y.hour === hour && y.days.length >= 2 && !y.days.includes(day)).sort((a, b) => b.days.length - a.days.length)[0];
+    return x ? x.name : '';
+  } catch (e) { return ''; }
+}
+function habitTold() { try { const now = new Date(Date.now() + 5.5 * 3600e3); localStorage.setItem('gs_habit_told', now.toISOString().slice(0, 10) + ':' + now.getUTCHours()); } catch (e) {} }
 // ---- expressions: Sneha's and Sakhi's face shows what the conversation feels like ----
 // calm while listening, happy (smiling) for good news and fun, caring for sadness and worry – one fixed frame that
 // sways and breathes gently and nods while she speaks; while her lips move her face is calm, and the expression comes
