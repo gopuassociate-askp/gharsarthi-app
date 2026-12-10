@@ -1007,7 +1007,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v208';</script>
+<script>window.__WEB = 'v209';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -5437,7 +5437,9 @@ function wakeMicSync() {
   if (!NATIVE || !SN || !SN.wakePause) return;
   const busy = !$('#v-talk').classList.contains('hidden') || !!(typeof VC !== 'undefined' && (VC.local || VC.pc)) || !!document.querySelector('.vc:not(.hidden)')
     // founder, 9 Dec 2026: "If I'm going in phone settings, she jumps up" – the phone heard "स्नेहा" in her own voice
-    || appSounding() || !$('#v-phone').classList.contains('hidden') || !!$('#intro');
+    || appSounding() || !$('#v-phone').classList.contains('hidden') || !!$('#intro')
+    // the speak-check-play screen uses the microphone too (10 Dec 2026: its 🎤 went off at once while the name-listener held it)
+    || !!($('#find') && !$('#find').classList.contains('hidden'));
   // sent on every change, and again every 10 seconds: after "स्नेहा" is heard the phone pauses listening by itself,
   // and a missed "free again" left it paused for good ("नाम सुन रही है" turned ❌ on its own – founder, 9 Dec 2026)
   const now = Date.now();
@@ -8631,16 +8633,23 @@ async function findListen() {
   FIND.listening = true; mic.classList.add('rec'); say.textContent = T('सुन रही हूँ… बोलिए 👂', 'Listening… speak 👂');
   let text = '';
   try {
+    // free the microphone from the name-listener first, and give a slow speaker time to finish (2.5 s of quiet)
+    if (NATIVE && SN && SN.wakePause) { try { WAKE_MIC.busy = true; WAKE_MIC.at = Date.now(); await SN.wakePause({ busy: true }); } catch (e) {} await new Promise((ok) => setTimeout(ok, 500)); }
+    let quick = false;
     if (NATIVE && SN && typeof SN.sttListen === 'function' && !TALK.nativeOff) {
-      const r = await SN.sttListen({ lang: TALK.lang || 'hi-IN', silence: 1500 }); text = String((r && r.text) || '').trim();
-    } else if (PHONE_SR && !TALK.srOff) {
+      const t0 = Date.now();
+      const r = await SN.sttListen({ lang: TALK.lang || 'hi-IN', silence: 2500 }); text = String((r && r.text) || '').trim();
+      quick = !text && Date.now() - t0 < 2500;   // gave up at once: try the other ears in the same tap
+      if (quick) ulog('step', 'find-ears-quick', null, String((r && r.error) || ''));
+    }
+    if (!text && (quick || !(NATIVE && SN && typeof SN.sttListen === 'function') || TALK.nativeOff) && PHONE_SR && !TALK.srOff) {
       text = await new Promise((ok) => {
         let rec, fin = '', inter = ''; try { rec = new PHONE_SR(); } catch (e) { ok(''); return; }
         rec.lang = TALK.lang || 'hi-IN'; rec.interimResults = true; rec.continuous = false;
         rec.onresult = (e) => { inter = ''; for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript + ' '; else inter += e.results[i][0].transcript; } box.value = (fin + inter).trim(); };
         rec.onerror = () => {}; rec.onend = () => ok((fin + inter).trim());
         try { rec.start(); } catch (e) { ok(''); }
-        setTimeout(() => { try { rec.stop(); } catch (e) {} }, 12000);
+        setTimeout(() => { try { rec.stop(); } catch (e) {} }, 15000);
       });
     }
   } catch (e) {}
@@ -8682,7 +8691,7 @@ function cardKey(word) {
 }
 const cardWords = (t) => String(t || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').split(/[\s\-_,.।|:'"!?&/]+/).map(cardKey).filter((x) => x.length >= 1);
 // only the request words go; small words (मेरे, के, की) stay – they are often part of the title ("ऐ मेरे वतन के लोगो")
-const CARD_DROP = /^(सुनाओ|सुनाइए|सुनाइये|सुना|दो|चलाओ|चलाइए|चला|बजाओ|बजाइए|बजा|लगाओ|लगाइए|लगा|गाना|गाने|गीत|भजन|वाला|वाले|वाली|कार्ड|फ़ोन|फोन|मुझे|ज़रा|जरा|स्नेहा|सखी|प्लीज|play|song|please|from|card)$/i;
+const CARD_DROP = /^(सुनाओ|सुनाइए|सुनाइये|सुना|दो|चलाओ|चलाइए|चला|बजाओ|बजाइए|बजा|लगाओ|लगाइए|लगा|गाना|गाने|गीत|भजन|वाला|वाले|वाली|कार्ड|फ़ोन|फोन|मुझे|ज़रा|जरा|स्नेहा|सखी|प्लीज|play|song|please|from|card|से|ऑडियो|आडियो|audio|सॉन्ग|सोंग)$/i;
 // the best song on his card for what he said; null when nothing is close enough (then Sneha looks on YouTube as before)
 function cardMatch(text) {
   if (!CARD.songs || !CARD.songs.length) return null;
@@ -8764,9 +8773,12 @@ if (cardCan()) {
 function cardVoice(text) {
   if (!cardCan() || !CARD.songs || !CARD.songs.length || !text) return false;
   if (cardAll(text)) { cardPlay(0, CARD.songs.slice()); talkState(T('🎵 आपके कार्ड के गाने – एक के बाद एक', '🎵 Your card songs, one after another'), ''); return true; }
-  if (!/(सुनाओ|सुनाइए|सुनाइये|चलाओ|चलाइए|बजाओ|बजाइए|लगाओ|लगाइए|play|गाना|गीत)/i.test(text) && !(typeof FIND !== 'undefined' && FIND.busy)) return false;
-  if (/(वीडियो|विडियो|video|दिखाओ|फ़िल्म|फिल्म|पिक्चर|movie)/i.test(text)) return false;   // to watch: YouTube, as before
-  const s = cardMatch(text); if (!s) return false;
+  if (!/(सुनाओ|सुनाइए|सुनाइये|सुना दो|सुना दीजिए|चलाओ|चलाइए|चला दो|बजाओ|बजाइए|बजा दो|लगाओ|लगाइए|लगा दो|play|गाना|गीत)/i.test(text) && !(typeof FIND !== 'undefined' && FIND.busy)) return false;
+  // to watch, or a serial / film by name: YouTube, as before (10 Dec 2026: "महाभारत… विराट स्वरूप" must never open the card)
+  if (/(वीडियो|विडियो|video|दिखाओ|दिखा दो|फ़िल्म|फिल्म|पिक्चर|movie|एपिसोड|episode|सीरियल|धारावाहिक|महाभारत|रामायण|सीन)/i.test(text)) return false;
+  // the card only when they say so ("मेरे कार्ड से…", "फ़ोन वाला…"), or when the title matches on two words or more
+  const said = /(कार्ड|card|फ़ोन वाल|फोन वाल|मेमोरी|memory)/i.test(text);
+  const s = cardMatch(text); if (!s || (!said && cardWords(s.t).filter(Boolean).length < 2)) return false;
   cardPlay(CARD.songs.indexOf(s), CARD.songs); try { findWaitHide(); } catch (e) {}
   $('#card').classList.remove('hidden'); $('#card-q').value = ''; cardRender();
   return true;
