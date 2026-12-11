@@ -115,6 +115,9 @@
   .song.fs { justify-content: stretch; } .song.fs .song-title { display: none; } .song.fs #song-frame { flex: 1; min-height: 0; aspect-ratio: auto; max-height: none; } .song.fs #song-frame iframe { height: 100% !important; aspect-ratio: auto; max-height: none; }
   .song.fs #song-tap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: auto !important; z-index: 81; }
   .fs .fs-back { display: block; } .fs .fs-hide { display: none !important; }
+  /* full screen: the back button hides; one touch anywhere shows it for 5 s (founder, 11 Dec 2026) */
+  .fs-back { transition: opacity .25s; } .fs.fs-idle .fs-back { opacity: 0; pointer-events: none; }
+  .fs-touch { display: none; } .fs.fs-idle > .fs-touch { display: block; position: absolute; inset: 0; z-index: 82; background: transparent; }
   .fs > .btn { width: auto !important; margin: 10px 16px !important; } .fs > p, .fs > p a { color: #ddd !important; text-align: center; }
   .fs-go { width: auto !important; margin: 8px auto 0 !important; display: block; }
   .tv-player iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 14px; background: #000; }
@@ -452,7 +455,7 @@
 .find-mic.rec { animation: findPulse 1.1s ease-in-out infinite; background: #dc2626; }
 @keyframes findPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 .find-state { margin: 0; font-size: 20px; font-weight: 700; color: #9a3412; text-align: center; min-height: 28px; }
-.find-text { width: 100%; max-width: 560px; font: inherit; font-size: 30px; font-weight: 800; line-height: 1.3; color: #1f2937; background: #fff; border: 3px solid #fdba74; border-radius: 18px; padding: 14px; resize: none; text-align: center; }
+#find textarea.find-text { width: 100%; max-width: 560px; min-height: 7.2em; font: inherit; font-size: 22px; font-weight: 700; line-height: 1.35; color: #1f2937; background: #fff; border: 3px solid #fdba74; border-radius: 18px; padding: 14px; resize: none; text-align: center; }
 .find-eg { margin: 0; font-size: 16px; color: #9a3412; opacity: .85; text-align: center; max-width: 560px; }
 .find-btns { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 560px; }
 .find-btns button { border: 0; border-radius: 18px; padding: 18px; font: inherit; font-size: 26px; font-weight: 800; display: flex; gap: 10px; align-items: center; justify-content: center; min-height: 72px; }
@@ -615,6 +618,23 @@ body.reel-on { overflow: hidden; }
 /* stay inside our app: invisible covers over YouTube's title bar and logo (49-stayin.js) */
 .yt-cover { position: absolute; z-index: 3; background: transparent; }
 .yt-blocked { padding: 24px 16px; text-align: center; font-size: 18px; background: var(--card, #fff); border-radius: 16px; }
+/* 🎤 singers, ghazals, qawwali, poetry (51-singers.js) – under the full-screen player (z 80) */
+.sing { position: fixed; inset: 0; z-index: 70; background: #fff7ed; display: flex; flex-direction: column; }
+body.sing-on { overflow: hidden; }
+.sing-top { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #9a3412; color: #fff; }
+.sing-top b { font-size: 20px; line-height: 1.25; }
+.sing-back { border: 0; border-radius: 999px; padding: 10px 16px; font: inherit; font-size: 18px; font-weight: 800; background: #fff; color: #7c2d12; flex: none; }
+.sing-body { flex: 1; overflow-y: auto; padding: 12px 16px 40px; -webkit-overflow-scrolling: touch; }
+.sing-kind { margin: 16px 0 8px; font-size: 20px; color: #7c2d12; }
+.sing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.sing-tile { border: 2px solid #fdba74; border-radius: 16px; background: #fff; padding: 16px 10px; font: inherit; text-align: center; display: flex; flex-direction: column; gap: 4px; min-height: 92px; justify-content: center; }
+.sing-tile b { font-size: 20px; color: #7c2d12; line-height: 1.25; } .sing-tile small { font-size: 14px; color: #9a3412; }
+.sing-all { width: 100%; border: 0; border-radius: 16px; padding: 16px; font: inherit; font-size: 22px; font-weight: 800; background: #16a34a; color: #fff; margin: 4px 0 6px; }
+.sing-row { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; border: 0; border-bottom: 1px solid #fed7aa; background: none; padding: 10px 0; font: inherit; }
+.sing-row img { width: 120px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; flex: none; background: #fde68a; }
+.sing-row b { display: block; font-size: 18px; line-height: 1.3; color: #1f2937; } .sing-row small { display: block; font-size: 14px; color: #9a3412; margin-top: 2px; }
+.sing-row.on b { color: #16a34a; }
+.sing-wait { text-align: center; font-size: 18px; color: #9a3412; margin-top: 40px; }
   /* ---- International standard layer: Material Design 3 sizes, WCAG 2.2 AA contrast, one navigation pattern ---- */
   .ico { width: 1.25em; height: 1.25em; vertical-align: -.22em; flex: none; }
   .ico.big { width: 48px; height: 48px; vertical-align: middle; }
@@ -1141,7 +1161,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v219';</script>
+<script>window.__WEB = 'v220';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -1459,6 +1479,7 @@ body.sg-open { overflow: hidden; }
       <button class="tile" data-go="tv" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-tv"/></svg></span><span data-en="TV">टीवी</span><small data-en="News, cricket, films">ख़बरें · क्रिकेट · फ़िल्में</small></button>
       <button class="tile" data-go="radio" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-radio"/></svg></span><span data-en="Radio">रेडियो</span><small data-en="Vividh Bharati, news">विविध भारती · समाचार</small></button>
       <button class="tile" id="t-songs" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Songs & bhajans">गाने और भजन</span><small data-en="Sneha plays them">स्नेहा सुनाएगी</small></button>
+      <button class="tile" id="t-singers" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Singers &amp; ghazals">गायक और ग़ज़लें</span><small data-en="Manna Dey, Rafi, Jagjit…">मन्ना डे, रफ़ी, जगजीत…</small></button>
       <button class="tile hidden" id="t-card" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-cassette-tape"/></svg></span><span data-en="My card songs">मेरे कार्ड के गाने</span><small data-en="Songs on this phone">इसी फ़ोन के गाने</small></button>
       <button class="tile" id="t-find" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-clapperboard"/></svg></span><span data-en="Say it, watch it">बोलकर देखें-सुनें</span><small data-en="Film, song, episode">फ़िल्म, गाना, एपिसोड</small></button>
       <button class="tile" data-go="chat" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-message-circle"/></svg></span><span data-en="Family chat">परिवार की बातचीत</span><small data-en="Photos, voice notes">फ़ोटो · आवाज़ संदेश</small></button>
@@ -2219,7 +2240,7 @@ body.sg-open { overflow: hidden; }
   <h2 data-en="What would you like to watch or hear?">क्या देखना या सुनना है?</h2>
   <button type="button" id="find-mic" class="find-mic" aria-label="बोलिए / Speak"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></button>
   <p id="find-state" class="find-state" aria-live="polite"></p>
-  <textarea id="find-text" class="find-text" rows="2" aria-label="आपने जो कहा / What you said"></textarea>
+  <textarea id="find-text" class="find-text" rows="4" aria-label="आपने जो कहा / What you said"></textarea>
   <p class="find-eg" data-en="For example: “Nadiya Ke Paar film”, “Ramayan Lanka Kand”, “Chaudhvin Ka Chand”">जैसे: “नदिया के पार फ़िल्म”, “रामायण लंका कांड”, “चौदहवीं का चाँद”</p>
   <div class="find-btns">
     <button type="button" id="find-go" class="find-go"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span data-en="Play">चलाओ</span></button>
@@ -4497,11 +4518,19 @@ function fsOpen(el) {
   if (FS) fsClose(true);
   FS = el; el.classList.add('fs');
   if (!el.querySelector('.fs-back')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fs-back'; b.innerHTML = '← ' + T('वापस', 'Back'); b.onclick = () => history.back(); el.prepend(b); }
+  // the back button stays hidden over the picture; one touch shows it for 5 s (and lets the player's own controls work meanwhile)
+  if (!el.querySelector(':scope > .fs-touch')) { const t = document.createElement('div'); t.className = 'fs-touch'; t.setAttribute('aria-hidden', 'true'); t.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fsWake(); }); el.appendChild(t); }
+  fsWake(1500);
   try { history.pushState({ fs: true, view: (history.state && history.state.view) || '' }, ''); } catch (e) {}
   try { if (el.requestFullscreen && navigator.userActivation && navigator.userActivation.isActive) el.requestFullscreen().then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); } catch (e) {}
 }
+let FS_T = 0;
+function fsWake(ms) {   // show the back button now; hide it again after a while
+  const el = FS; if (!el) return; el.classList.remove('fs-idle'); clearTimeout(FS_T);
+  FS_T = setTimeout(() => { if (FS === el) el.classList.add('fs-idle'); }, ms || 5000);
+}
 function fsClose(silent) {
-  const el = FS; if (!el) return; FS = null; el.classList.remove('fs');
+  const el = FS; if (!el) return; FS = null; el.classList.remove('fs', 'fs-idle'); clearTimeout(FS_T);
   if (el.id === 'song-box' && SONG.player) { songStop(); talkState('बटन दबाकर बोलिए', 'Press the button and speak'); }   // Back during a song: stop it, back to the character
   try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
   try { screen.orientation.unlock(); } catch (e) {}
@@ -4993,6 +5022,21 @@ window.addEventListener('message', (e) => {
 });
 function ytListen(f) { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'sn' }), '*'); } catch (e) {} }
 const ytCmd = (f, func) => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); } catch (e) {} };
+// ---- is a programme on? (founder, 11 Dec 2026: "any watch, she has to be silent and off; as the programme ends she should
+// come up, or when she is called"). A film, a serial, TV, a song or the radio – playing, loading or paused in its window.
+// While it is on: no break, no "आप हैं?", no listening by herself, no reminders. Her name or the button still bring her.
+function mediaWatching() {
+  try { const sb = $('#song-box'); if (SONG.player && SONG.player.getPlayerState) { const st = SONG.player.getPlayerState(); if (st === 1 || st === 3 || (st === 2 && sb && !sb.classList.contains('hidden'))) return true; } } catch (e) {}
+  try { if (RAD.audio && !RAD.audio.paused) return true; } catch (e) {}
+  if (MEDIA.paused.length) return true;   // we paused it only while she speaks: it is still on
+  for (const f of document.querySelectorAll('iframe[src*="youtube"]')) {
+    if (!f.isConnected) continue;
+    const st = MEDIA.yt.get(f), seen = !!(f.offsetParent || f.getClientRects().length);
+    if (st === 1 || st === 3) return true;   // playing or loading, even on a screen behind
+    if (seen && (st === 2 || (st === undefined && /autoplay=1/.test(f.src)))) return true;   // paused or just starting, in sight
+  }
+  return false;
+}
 function mediaBusy() {
   try {
     const talking = TALK.open && (TALK.speaking || TALK.busy || (TALK.rec && TALK.rec.state === 'recording') || (TALK.audio && !TALK.audio.paused));
@@ -5338,7 +5382,7 @@ function talkListenPhone(auto) {
 }
 async function talkListen(opt) {
   const auto = opt && typeof opt.auto === 'number' ? opt.auto : -1;
-  if (auto >= 0 && (TALK.busy || TALK.speaking || !TALK.open || TALK.bulletin)) return;   // never listen by itself during the news bulletin (50-bulletin.js)
+  if (auto >= 0 && (TALK.busy || TALK.speaking || !TALK.open || TALK.bulletin || mediaWatching())) { if (auto >= 0 && TALK.open && !TALK.busy && !TALK.speaking && !TALK.bulletin) talkState('बुलाना हो तो "स्नेहा" कहिए या बटन दबाइए', 'Say her name or press the button'); return; }   // never listen by herself over a programme or the news bulletin   // never listen by itself during the news bulletin (50-bulletin.js)
   talkBargeStop();
   if (TALK.speaking || TALK.replying || (TALK.audio && !TALK.audio.paused)) { talkInterrupt(); }
   else if (TALK.busy) return;
@@ -5414,6 +5458,7 @@ function talkStill() {
 async function talkNudge(n) {
   // a new free user's welcome with Sneha, or her handover to Sakhi: no "are you there?" in Sakhi's voice over it (27-free.js)
   if (TALK.welcome || (typeof WL !== 'undefined' && (WL.busy || WL.check)) || $('#wl-card')) { talkState('बटन दबाकर बोलिए', 'Press the button and speak'); return; }
+  if (mediaWatching()) { talkState('बुलाना हो तो "स्नेहा" कहिए या बटन दबाइए', 'Say her name or press the button'); return; }   // a programme is on: no "आप हैं?"
   TALK.busy = true; TALK.cut = false;
   try {
     const j = await (await fetch(API.talk, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -5964,9 +6009,10 @@ async function songPlay(q, id, kind, start) {   // start: seconds, to carry on w
         onStateChange: (e) => {
           if (e.data === 1) { started = true; $('#song-tap').classList.add('hidden'); $('#song-notes').classList.add('hidden'); $('#face-notes').classList.add('hidden'); try { $('#song-box').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (x) {} }
           // the song is over: close the player (no next video) and come back to Sneha
+          if (e.data === 0 && typeof SONG.onEnd === 'function' && SONG.onEnd()) return;   // a list playing one after another (51-singers.js)
           if (e.data === 0) { songStop(); window.scrollTo({ top: 0, behavior: 'smooth' }); talkState(film ? (kind === 'film' ? 'फ़िल्म पूरी हुई 🎬 बटन दबाकर बोलिए' : 'एपिसोड पूरा हुआ 🎬 बटन दबाकर बोलिए') : 'गाना पूरा हुआ 🎶 बटन दबाकर बोलिए', film ? 'It is over 🎬 Press the button and speak' : 'The song is over 🎶 Press the button and speak'); }
         },
-        onError: () => talkState('यह गाना अभी नहीं चल पा रहा, कोई और बताइए?', 'This song cannot play now; another one?') } });
+        onError: () => (typeof SONG.onEnd === 'function' && SONG.onEnd()) || talkState('यह गाना अभी नहीं चल पा रहा, कोई और बताइए?', 'This song cannot play now; another one?') } });
     // phones that do not start a song by themselves: one big tap starts it
     setTimeout(() => {
       let st = -1; try { st = SONG.player.getPlayerState(); } catch (e) {}
@@ -8546,7 +8592,7 @@ function awayQuiet() {
   if (TALK.rec && TALK.rec.state === 'recording') return false;
   if (TALK.urgentAt && Date.now() - TALK.urgentAt < 30 * 60e3) return false;
   try { if (typeof RAD !== 'undefined' && RAD.audio && !RAD.audio.paused) return false; } catch (e) {}
-  try { if (typeof SONG !== 'undefined' && SONG.player && SONG.player.getPlayerState && SONG.player.getPlayerState() === 1) return false; } catch (e) {}
+  try { if (typeof mediaWatching === 'function' && mediaWatching()) return false; } catch (e) {}   // a film, TV, a song: playing, loading or paused
   if (!$(`#v-talk .talk-face .mood-layer[data-p="${who}"]`)) return false;                          // her face is on
   return true;
 }
@@ -9817,6 +9863,7 @@ function lvQuiet() {
   if (!['v-elder', 'v-free', 'v-mytv', 'v-tv', 'v-talk'].includes(id)) return true;   // never over a call, an emergency or a form
   if (typeof TALK !== 'undefined' && (TALK.busy || TALK.speaking)) return true;
   const sb = $('#song-box'); if (sb && !sb.classList.contains('hidden')) return true;   // something is already playing
+  if (typeof mediaWatching === 'function' && mediaWatching()) return true;   // a programme is on anywhere (TV, आपका टीवी, full window)
   if ($('#lv-nudge')) return true;
   return false;
 }
@@ -9832,14 +9879,18 @@ function lvNudge() {
       if (Date.parse(r.at) < Date.now() - 6 * 3600e3) { delete rem[id]; try { store.set(LVN.remind, JSON.stringify(rem)); } catch (e) {} }
     }
     if (j.n >= 3 || Date.now() - j.last < 90 * 60e3) return;
-    const best = lvOrder(LVN.live).find((x) => x.like >= 0.4 && !j.ids.includes(x.id));
+    // news (founder, 11 Dec 2026: "first she narrates the headlines, 10 or 20, then asks which one to watch"): no single
+    // headline or live news channel pushed – the whole bulletin is offered instead (50-bulletin.js), at most once in 3 hours
+    const best = lvOrder(LVN.live).find((x) => x.like >= 0.4 && !j.ids.includes(x.id) && x.cat !== 'news');
+    if (typeof bulletinOffer === 'function') { if (bulletinOffer(j)) return; }
     if (best) return lvAsk(best, T(`अभी ${best.n} पर "${lvTitle(best.t)}" लाइव चल रहा है। देखेंगे?`, `"${lvTitle(best.t)}" is live now on ${best.n}. Watch?`));
     // a piece of good news, once a day at most (48-flash.js) – never an accident or a disaster
     const good = typeof flashGoodToday === 'function' ? flashGoodToday(j) : null;
     // a fresh headline (last 2 hours) for those who like news, at most every 3 hours – accidents and disasters are never pushed
     const hl = typeof flashHeadline === 'function' ? flashHeadline(j) : null;
-    if (hl) { flashHeadTold(); return lvAsk(hl, T(`ताज़ा ख़बर – ${hl.n} पर, ${flashAgo(hl.at)}: "${lvTitle(hl.t)}"। देखेंगे?`, `Just in on ${hl.n}: "${lvTitle(hl.t)}". Watch?`)); }
-    if (good) { flashGoodTold(); return lvAsk(good, T(`एक अच्छी ख़बर – ${good.n} पर: "${lvTitle(good.t)}"। देखेंगे?`, `Some good news on ${good.n}: "${lvTitle(good.t)}". Watch?`)); }
+    const bul = typeof bulletinOffer === 'function';   // news only as the whole bulletin (above): no single headline or 'good news' card
+    if (hl && !bul) { flashHeadTold(); return lvAsk(hl, T(`ताज़ा ख़बर – ${hl.n} पर, ${flashAgo(hl.at)}: "${lvTitle(hl.t)}"। देखेंगे?`, `Just in on ${hl.n}: "${lvTitle(hl.t)}". Watch?`)); }
+    if (good && !bul) { flashGoodTold(); return lvAsk(good, T(`एक अच्छी ख़बर – ${good.n} पर: "${lvTitle(good.t)}"। देखेंगे?`, `Some good news on ${good.n}: "${lvTitle(good.t)}". Watch?`)); }
     const soon = lvOrder(LVN.soon).find((x) => x.like >= 0.6 && !j.ids.includes(x.id) && Date.parse(x.at) - Date.now() < 3 * 3600e3 && Date.parse(x.at) > Date.now());
     if (soon) return lvAsk(soon, T(`${lvWhen(soon.at)} बजे ${soon.n} पर "${lvTitle(soon.t)}" लाइव आएगा। याद दिला दूँ?`, `"${lvTitle(soon.t)}" goes live on ${soon.n} at ${lvWhen(soon.at)}. Remind you?`), true);
   } catch (e) {}
@@ -10226,7 +10277,7 @@ function bulShort(t) {
 // up to 20 stories: fresh, one per story, nothing from far states' own-language channels, no horoscopes or programme names
 function bulItems(filter) {
   const seen = new Set(), out = [];
-  const key = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter((w) => w.length > 3).slice(0, 4).sort().join(' ');
+  const key = (t) => String(t).toLowerCase().replace(/\u093C/g, '').replace(/[^\p{L}\p{M}\p{N} ]/gu, ' ').split(/\s+/).filter((w) => w.length > 3).slice(0, 4).sort().join(' ');
   let l = (typeof flashList === 'function' ? flashList() : []).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   if (filter) l = l.filter(filter);
   for (const x of l) {
@@ -10265,7 +10316,7 @@ async function bulletinRead(opt) {
   }
   if (!items.length) return talkSay(o.good ? T('अभी ताज़ा अच्छी ख़बर मेरे पास नहीं है – आते ही बताऊँगी।', 'No fresh good news just now.') : T('अभी कोई बड़ी घटना की ख़बर नहीं है।', 'No major incident in the news right now.'));
   const parts = bulText(items, o.good), turn = TALK.turn, phone = typeof sakhiNow === 'function' && sakhiNow();
-  BUL.last = items; BUL.at = Date.now();
+  BUL.last = items; BUL.at = Date.now(); try { store.set(BUL_USED, '1'); } catch (e) {}
   TALK.bulletin = { n: items.length }; TALK.replying = true;
   let next = bulVoice(parts[0]);
   try {
@@ -10289,17 +10340,53 @@ async function bulletinRead(opt) {
     if (done) { BUL.at = Date.now(); setTimeout(() => { if (TALK.open && !TALK.busy && !TALK.speaking) talkListen({ auto: 2 }); }, 300); }
   }
 }
+// offered by herself (founder, 11 Dec 2026): never one headline at a time – "आज की ख़बरें सुनाऊँ?", at most once in 3 hours,
+// to those who like news (or have heard the bulletin before), when there are at least 8 fresh stories. 46-live.js asks.
+const BUL_OFFER = 'gs_bul_offer', BUL_USED = 'gs_bul_used';
+function bulletinOffer(j) {
+  try {
+    if (Date.now() - (+store.get(BUL_OFFER) || 0) < 3 * 3600e3) return false;
+    const likes = (typeof lvLike === 'function' && lvLike('news') >= 0.4) || !!store.get(BUL_USED);
+    if (!likes) return false;
+    const n = bulItems().length; if (n < 8) return false;
+    store.set(BUL_OFFER, String(Date.now())); BUL.offerAt = Date.now();
+    if (typeof lvToldAdd === 'function') lvToldAdd('bulletin-' + new Date().toISOString().slice(0, 13), true);
+    ulog('view', 'bulletin-offer');
+    const line = T(`आज की ${n} ताज़ा ख़बरें आ गई हैं – सुनाऊँ? फिर जो ख़बर देखनी हो, यहीं दिखा दूँगी।`, `Today's ${n} latest stories are in – shall I read them? Then I'll show you any one here.`);
+    const box = document.createElement('div'); box.id = 'lv-nudge'; box.className = 'lv-nudge'; box.setAttribute('role', 'dialog');
+    box.innerHTML = `<p>📰 ${esc(line)}</p><div class="lv-btns"><button type="button" class="btn" data-a="yes">${T('▶ हाँ, सुनाओ', '▶ Yes, read them')}</button><button type="button" class="btn secondary" data-a="no">${T('अभी नहीं', 'Not now')}</button></div>`;
+    box.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; box.remove(); BUL.offerAt = 0; if (b.dataset.a === 'yes') bulletinRead(); else ulog('tap', 'bulletin-offer-no'); });
+    document.body.append(box); setTimeout(() => { if (box.isConnected) box.remove(); }, 90e3);
+    try { if (typeof TALK !== 'undefined' && TALK.open) talkSay(line); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
 // "तीसरी ख़बर दिखाओ" / "पाँचवीं वाली लगाओ" / "नंबर 7 दिखाओ" after a bulletin (half an hour)
 const BUL_VERB = /(दिखाओ|दिखाइए|दिखाइये|दिखा दो|दिखा दीजिए|लगाओ|लगाइए|लगा दो|चलाओ|चलाइए|खोलो|देखनी|देखना|show|play)/i;
+const BUL_YES = /^(?:हाँ|हां|हा|जी|जी हाँ|हाँ जी|ठीक है|सुनाओ|सुनाइए|हाँ सुनाओ|हां सुनाओ|yes|ok|okay|haan)(?:\s+(?:सुनाओ|सुनाइए|सुना दो|ज़रूर|जरूर|बताओ|जी))*\s*[।.!]*$/i;
+const bulWords = (x) => String(x || '').toLowerCase().replace(/\u093C/g, '').replace(/[^\p{L}\p{M}\p{N} ]/gu, ' ').split(/\s+/).filter((w) => w.length > 2);
 function bulletinVoice(text, dry) {
-  if (!BUL.last || Date.now() - BUL.at > 30 * 60e3) return false;
   const t = String(text || '').replace(/\s+/g, ' ').trim();
+  // "हाँ" to her offer (2 minutes)
+  if (BUL.offerAt && Date.now() - BUL.offerAt < 120e3 && BUL_YES.test(t)) { if (dry) return true; BUL.offerAt = 0; const c = $('#lv-nudge'); if (c) c.remove(); bulletinRead(); return true; }
+  if (!BUL.last || Date.now() - BUL.at > 30 * 60e3) return false;
+  // he says the headline back ("…के हाथों में इज़राइल की सत्ता"): that story
+  const tw = bulWords(t);
+  if (tw.length >= 3) {
+    let best = -1, score = 0;
+    BUL.last.forEach((x, k) => { const w = new Set(bulWords(x.say)); const hit = tw.filter((y) => w.has(y)).length; const sc = hit / Math.min(tw.length, w.size || 1); if (hit >= 3 && sc > score) { score = sc; best = k; } });
+    if (best >= 0 && score >= 0.5) { if (dry) return true; return bulPlay(best); }
+  }
   if (!BUL_VERB.test(t) || t.length > 60) return false;
   let i = BUL_ORD_RE.findIndex((re) => re.test(t));
   const num = t.match(/(?:नंबर|नम्बर|number|no\.?)\s*(\d{1,2})|(\d{1,2})\s*(?:नंबर|नम्बर|वाली|वाला|वां|वीं|th)/i);
   if (num) i = +(num[1] || num[2]) - 1;
-  const x = BUL.last[i]; if (!x) return false;
+  if (!BUL.last[i]) return false;
   if (dry) return true;
+  return bulPlay(i);
+}
+function bulPlay(i) {
+  const x = BUL.last[i]; if (!x) return false;
   // the channel that gave this story: live now → its live pictures; otherwise its own video of the story
   const live = (typeof LVN !== 'undefined' && LVN.live || []).find((l) => l && l.ch === x.ch && /^[\w-]{11}$/.test(l.id || ''));
   ulog('tap', 'bulletin-play', null, (i + 1) + (live ? ' live' : ''));
@@ -10322,6 +10409,114 @@ if (typeof flashVoice === 'function') {
   };
 }
 if (typeof liveVoice === 'function') { const lvBase3 = liveVoice; liveVoice = function (t, dry) { return bulletinVoice(t, dry) || lvBase3(t, dry); }; }
+// ---- 🎤 गायक, ग़ज़ल, क़व्वाली, शायरी (founder, 11 Dec 2026: "a tile for Manna Dey… all his songs"; "a tile for every famous
+// singer, ghazals, qawwals, shero-shayari – most heard and listened") ----
+// One tile per voice. Inside: ▶ सब लगातार (one after another), the big official collections first, then every song, most heard
+// first. A song plays full window inside the app; at its end the next one starts; ← वापस (or the phone's back) comes back
+// to the list where he was. Official label channels only (config/singers.json, made by tools/build-singers). Bhajans of a
+// singer are kept apart and shown only to those who chose bhajans (the app never guesses anyone's religion).
+const SING = { data: null, cur: null, q: [], qi: -1, box: null, scroll: 0 };
+const SING_KIND = [['singer', '🎤 गायक', 'Singers'], ['ghazal', '🎼 ग़ज़ल', 'Ghazals'], ['qawwali', '🕌 क़व्वाली', 'Qawwali'], ['shayari', '📜 शेरो-शायरी', 'Poetry']];
+async function singLoad() {
+  if (SING.data) return SING.data;
+  try { SING.data = await (await fetch('singers.json', { cache: 'no-cache' })).json(); } catch (e) { SING.data = { artists: [] }; }
+  return SING.data;
+}
+const singBhajanOk = () => { try { return !!(JSON.parse(localStorage.getItem('gs_likes') || '{}') || {}).bhakti || ((tasteGet() || {}).chips || []).includes('bhajan'); } catch (e) { return false; } };
+const singItems = (a) => (a.items || []).filter((x) => x && /^[\w-]{11}$/.test(x.id || '') && (!x.bhajan || singBhajanOk()));
+function singTitle(t) { return String(t || '').split('|')[0].replace(/\s*[-–]\s*(full song|video song|lyrical|hd|audio).*$/i, '').replace(/\((official|full|hd)[^)]*\)/ig, '').trim() || String(t || '').slice(0, 60); }
+function singEl() {
+  let r = $('#sing');
+  if (r) return r;
+  r = document.createElement('div'); r.id = 'sing'; r.className = 'sing hidden'; r.setAttribute('role', 'dialog');
+  r.innerHTML = `<div class="sing-top"><button type="button" class="sing-back" data-sback="1">← ${T('वापस', 'Back')}</button><b id="sing-h"></b></div><div id="sing-body" class="sing-body"></div>`;
+  document.body.append(r);
+  r.addEventListener('click', singClick);
+  return r;
+}
+async function singOpen(key) {
+  ulog('tap', 'singers-open', null, key || '');
+  const r = singEl(); r.classList.remove('hidden'); document.body.classList.add('sing-on');
+  try { history.pushState({ sing: key ? 2 : 1, view: (history.state && history.state.view) || '' }, ''); } catch (e) {}
+  $('#sing-body').innerHTML = `<p class="sing-wait">${T('एक पल…', 'One moment…')}</p>`;
+  await singLoad();
+  if (key) singArtist(key); else singGrid();
+}
+function singGrid() {
+  SING.cur = null; $('#sing-h').textContent = T('🎤 गायक, ग़ज़ल, क़व्वाली, शायरी', '🎤 Singers, ghazals, qawwali, poetry');
+  const A = SING.data.artists || [];
+  $('#sing-body').innerHTML = SING_KIND.map(([k, hi, en]) => {
+    const l = A.filter((a) => a.kind === k && singItems(a).length);
+    return l.length ? `<h3 class="sing-kind">${T(hi, en)}</h3><div class="sing-grid">` + l.map((a) => `<button type="button" class="sing-tile" data-art="${esc(a.key)}"><b>${esc(T(a.hi, a.en))}</b><small>${singItems(a).length} ${T(k === 'shayari' ? 'वीडियो' : 'रिकॉर्डिंग', 'videos')}</small></button>`).join('') + '</div>' : '';
+  }).join('') || `<p class="sing-wait">${T('सूची अभी तैयार हो रही है।', 'The list is being prepared.')}</p>`;
+  $('#sing-body').scrollTop = 0;
+}
+function singArtist(key) {
+  const a = (SING.data.artists || []).find((x) => x.key === key); if (!a) { singGrid(); return; }
+  SING.cur = a; $('#sing-h').textContent = T(a.hi, a.en);
+  const l = singItems(a), jb = l.filter((x) => x.j), so = l.filter((x) => !x.j);
+  const row = (x) => { const i = l.indexOf(x); return `<button type="button" class="sing-row" data-si="${i}"><img src="https://i.ytimg.com/vi/${esc(x.id)}/mqdefault.jpg" alt="" loading="lazy"><span><b>${esc(singTitle(x.t))}</b><small>${esc(x.ch || '')}${x.len ? ' · ' + esc(x.len) : ''}</small></span></button>`; };
+  $('#sing-body').innerHTML = `<button type="button" class="sing-all" data-si="0">▶ ${T('सब लगातार चलाइए', 'Play all, one after another')}</button>` +
+    (jb.length ? `<h3 class="sing-kind">📀 ${T('पूरे संग्रह (एक के बाद एक कई गाने)', 'Full collections')}</h3>` + jb.map(row).join('') : '') +
+    (so.length ? `<h3 class="sing-kind">🎵 ${T('गाने – सबसे ज़्यादा सुने गए पहले', 'Songs – most heard first')}</h3>` + so.map(row).join('') : '');
+  $('#sing-body').scrollTop = 0;
+}
+function singPlay(i) {
+  const a = SING.cur; if (!a) return; const l = singItems(a); const x = l[i]; if (!x) return;
+  SING.q = l; SING.qi = i; SING.scroll = $('#sing-body').scrollTop;
+  ulog('tap', 'singer-play', null, a.key);
+  if (!SING.box) { const box = $('#song-box'); SING.box = { home: box.parentNode, next: box.nextSibling }; document.body.appendChild(box); }
+  SONG.onEnd = singNext;
+  songPlay(singTitle(x.t) + ' – ' + T(a.hi, a.en), x.id, 'song', 0);
+}
+// the song is over (or cannot play here): the next one, else back to the list
+function singNext() {
+  if (!SING.box || SING.qi < 0) return false;
+  const n = SING.qi + 1; if (!SING.q[n]) return false;
+  SING.qi = n; const x = SING.q[n], a = SING.cur;
+  try { $('#sing-body').querySelectorAll('.sing-row.on').forEach((b) => b.classList.remove('on')); const b = $(`#sing-body .sing-row[data-si="${n}"]`); if (b) b.classList.add('on'); } catch (e) {}
+  SONG.onEnd = singNext;
+  songPlay(singTitle(x.t) + (a ? ' – ' + T(a.hi, a.en) : ''), x.id, 'song', 0);
+  return true;
+}
+// Back / stop during one of ours: the player goes back where it lives, and he is back on the list where he was
+const songStopSing = songStop;
+songStop = function () {
+  const ours = !!SING.box; SONG.onEnd = null;
+  songStopSing();
+  if (!ours) return;
+  try { const b = SING.box; if (b.home) b.home.insertBefore($('#song-box'), b.next && b.next.parentNode === b.home ? b.next : null); } catch (e) {}
+  SING.box = null; SING.qi = -1;
+  setTimeout(() => { const r = $('#sing'); if (r && !r.classList.contains('hidden')) $('#sing-body').scrollTop = SING.scroll; }, 50);
+};
+function singClose(fromBack) {
+  if (!fromBack && history.state && history.state.sing) { try { history.back(); return; } catch (e) {} }
+  const r = $('#sing'); if (!r) return; r.classList.add('hidden'); document.body.classList.remove('sing-on'); SING.cur = null;
+}
+function singClick(e) {
+  const g = (s) => e.target.closest(s);
+  if (g('[data-sback]')) { if (SING.cur && !(history.state && history.state.sing === 2)) { singGrid(); return; } singClose(); return; }
+  const t = g('[data-art]'); if (t) { try { history.pushState({ sing: 2, view: (history.state && history.state.view) || '' }, ''); } catch (x) {} singArtist(t.dataset.art); return; }
+  const s = g('[data-si]'); if (s) singPlay(+s.dataset.si);
+}
+// phone ◀: from a singer to the tiles, from the tiles out (a playing song's full screen closes first, in 18-tv.js)
+window.addEventListener('popstate', (e) => {
+  const r = $('#sing'); if (!r || r.classList.contains('hidden') || (e.state && e.state.fs)) return;
+  if (e.state && e.state.sing === 1) { singGrid(); return; }
+  if (!(e.state && e.state.sing)) singClose(true);
+});
+// the home tile, and "मन्ना डे के गाने सुनाओ" / "जगजीत सिंह की ग़ज़लें" by voice
+document.addEventListener('click', (e) => { const b = e.target.closest('#t-singers, [data-singers]'); if (!b) return; e.stopPropagation(); singOpen(b.dataset.singers || ''); }, true);
+const SING_SAY = /((के|की|का)\s*(सारे|सब|पुराने|अच्छे)?\s*(गाने|गीत|ग़ज़लें|गजलें|ग़ज़लें|क़व्वालियाँ|कव्वालियां|कव्वालियाँ|क़व्वाली|कव्वाली|शायरी|शेर|मुशायरा)|\b(songs|ghazals|qawwalis?|shayari)\b)/i;   // "मन्ना डे के गाने" – not one named song
+function singVoice(text, dry) {   // sync: the list is loaded when the app opens
+  const t = String(text || '').toLowerCase(); if (!SING_SAY.test(t) || t.length > 70 || !SING.data) return false;
+  const a = (SING.data.artists || []).find((x) => x.say && new RegExp(x.say, 'i').test(t)); if (!a || !singItems(a).length) return false;
+  if (dry) return true;
+  try { findClose(); } catch (e) {} try { if (TALK.open && window.talkClose) window.talkClose(); } catch (e) {}
+  singOpen(a.key); return true;
+}
+if (typeof liveVoice === 'function') { const lvBase4 = liveVoice; liveVoice = function (t, dry) { return singVoice(t, dry) || lvBase4(t, dry); }; }
+singLoad();
 </script>
 <!-- a separate script: runs even if something above failed, so the page never stays faded -->
 <script>document.documentElement.classList.remove('booting');</script>
