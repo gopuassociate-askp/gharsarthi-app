@@ -634,6 +634,7 @@ body.sing-on { overflow: hidden; }
 .sing-row img { width: 120px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; flex: none; background: #fde68a; }
 .sing-row b { display: block; font-size: 18px; line-height: 1.3; color: #1f2937; } .sing-row small { display: block; font-size: 14px; color: #9a3412; margin-top: 2px; }
 .sing-row.on b { color: #16a34a; }
+.puja-name { margin: 14px 0 2px; font-size: 18px; color: #9a3412; }
 .sing-wait { text-align: center; font-size: 18px; color: #9a3412; margin-top: 40px; }
   /* ---- International standard layer: Material Design 3 sizes, WCAG 2.2 AA contrast, one navigation pattern ---- */
   .ico { width: 1.25em; height: 1.25em; vertical-align: -.22em; flex: none; }
@@ -1161,7 +1162,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v220';</script>
+<script>window.__WEB = 'v221';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -1479,7 +1480,8 @@ body.sg-open { overflow: hidden; }
       <button class="tile" data-go="tv" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-tv"/></svg></span><span data-en="TV">टीवी</span><small data-en="News, cricket, films">ख़बरें · क्रिकेट · फ़िल्में</small></button>
       <button class="tile" data-go="radio" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-radio"/></svg></span><span data-en="Radio">रेडियो</span><small data-en="Vividh Bharati, news">विविध भारती · समाचार</small></button>
       <button class="tile" id="t-songs" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Songs & bhajans">गाने और भजन</span><small data-en="Sneha plays them">स्नेहा सुनाएगी</small></button>
-      <button class="tile" id="t-singers" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Singers &amp; ghazals">गायक और ग़ज़लें</span><small data-en="Manna Dey, Rafi, Jagjit…">मन्ना डे, रफ़ी, जगजीत…</small></button>
+      <button class="tile" id="t-singers" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Singers &amp; ghazals">गायक और ग़ज़लें</span><small data-en="Singers, ghazals, thumri, tabla, folk">गायक, ग़ज़ल, ठुमरी, तबला, लोक गीत</small></button>
+      <button class="tile hidden" id="t-puja" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></span><span data-en="Puja &amp; aarti">पूजा-पाठ और आरती</span><small data-en="Aarti, chalisa, mantra, katha">आरती, चालीसा, मंत्र, कथा</small></button>
       <button class="tile hidden" id="t-card" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-cassette-tape"/></svg></span><span data-en="My card songs">मेरे कार्ड के गाने</span><small data-en="Songs on this phone">इसी फ़ोन के गाने</small></button>
       <button class="tile" id="t-find" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-clapperboard"/></svg></span><span data-en="Say it, watch it">बोलकर देखें-सुनें</span><small data-en="Film, song, episode">फ़िल्म, गाना, एपिसोड</small></button>
       <button class="tile" data-go="chat" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-message-circle"/></svg></span><span data-en="Family chat">परिवार की बातचीत</span><small data-en="Photos, voice notes">फ़ोटो · आवाज़ संदेश</small></button>
@@ -4001,9 +4003,9 @@ async function funOpen() {
       : `<p class="muted">${T('अभी कोई कार्यक्रम तय नहीं है। जल्द ही भजन संध्या, योग और सत्संग आएँगे।', 'No events yet. Bhajan, yoga and satsang are coming soon.')}</p>`;
     box.querySelectorAll('[data-ev]').forEach((b) => { b.onclick = () => { const e = ev[+b.dataset.ev]; ulog('tap', 'event-join');
       const play = (src) => { const pl = $('#fun-player'); pl.innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(e.title)}"></iframe>`; pl.classList.remove('hidden'); fsOpen(pl); };
-      if (e.yt) return play(`https://www.youtube.com/embed/${encodeURIComponent(e.yt)}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`);
+      if (e.yt) return play(`https://www.youtube.com/embed/${encodeURIComponent(e.yt)}?autoplay=1&playsinline=1&fs=0&rel=0&enablejsapi=1`);
       if (e.ch) { (async () => { let r = null; try { r = await (await fetch(API.live, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ c: e.ch }) })).json(); } catch (x) {}
-        play(r && r.id ? `https://www.youtube.com/embed/${encodeURIComponent(r.id)}?autoplay=1&playsinline=1&rel=0&enablejsapi=1` : `https://www.youtube.com/embed/videoseries?list=UU${encodeURIComponent(e.ch.slice(2))}&autoplay=1&playsinline=1&rel=0&enablejsapi=1`); })(); return; }
+        play(r && r.id ? `https://www.youtube.com/embed/${encodeURIComponent(r.id)}?autoplay=1&playsinline=1&fs=0&rel=0&enablejsapi=1` : `https://www.youtube.com/embed/videoseries?list=UU${encodeURIComponent(e.ch.slice(2))}&autoplay=1&playsinline=1&fs=0&rel=0&enablejsapi=1`); })(); return; }
       window.open(e.link, '_blank', 'noopener'); }; });
   } catch (e) { box.innerHTML = `<p class="muted">${T('इंटरनेट नहीं', 'Offline')}</p>`; }
 }
@@ -4529,6 +4531,14 @@ function fsWake(ms) {   // show the back button now; hide it again after a while
   const el = FS; if (!el) return; el.classList.remove('fs-idle'); clearTimeout(FS_T);
   FS_T = setTimeout(() => { if (FS === el) el.classList.add('fs-idle'); }, ms || 5000);
 }
+// the phone turned, or any of our YouTube frames paused while in full screen: show ← वापस
+window.addEventListener('orientationchange', () => { if (FS) fsWake(); });
+window.addEventListener('resize', () => { if (FS) fsWake(); });
+window.addEventListener('message', (e) => {
+  if (!FS || !/youtube/.test(String(e.origin))) return;
+  let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+  if (d && d.info && d.info.playerState === 2) fsWake(8000);
+});
 function fsClose(silent) {
   const el = FS; if (!el) return; FS = null; el.classList.remove('fs', 'fs-idle'); clearTimeout(FS_T);
   if (el.id === 'song-box' && SONG.player) { songStop(); talkState('बटन दबाकर बोलिए', 'Press the button and speak'); }   // Back during a song: stop it, back to the character
@@ -4575,14 +4585,14 @@ function tvChannels(cat) {
   return tv[cat] || [];   // cricket, old, krishi, yojana, kids, gyan: the channel's newest videos, one after another
 }
 API.live = API_BASE + '/app-live';
-const tvSrc = (c, live) => c.list ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(c.list)}&autoplay=1&playsinline=1&rel=0&enablejsapi=1` : live ? `https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(c.id)}&autoplay=1&playsinline=1&rel=0&enablejsapi=1`
-  : `https://www.youtube.com/embed/videoseries?list=UU${encodeURIComponent(c.id.slice(2))}&autoplay=1&playsinline=1&rel=0&enablejsapi=1`;
+const tvSrc = (c, live) => c.list ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(c.list)}&autoplay=1&playsinline=1&fs=0&rel=0&enablejsapi=1` : live ? `https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(c.id)}&autoplay=1&playsinline=1&fs=0&rel=0&enablejsapi=1`
+  : `https://www.youtube.com/embed/videoseries?list=UU${encodeURIComponent(c.id.slice(2))}&autoplay=1&playsinline=1&fs=0&rel=0&enablejsapi=1`;
 // a live channel: our server finds the video it is live with now (YouTube's channel-live embed no longer works);
 // if nothing is live, the channel's newest programmes play instead
 async function tvPlay(c, b, live) {
   if (live && !c.list) {
     let r = null; try { r = await (await fetch(API.live, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ c: c.id }) })).json(); } catch (e) {}
-    if (r && r.id && r.live) return tvShow(c, b, true, `https://www.youtube.com/embed/${encodeURIComponent(r.id)}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`);
+    if (r && r.id && r.live) return tvShow(c, b, true, `https://www.youtube.com/embed/${encodeURIComponent(r.id)}?autoplay=1&playsinline=1&fs=0&rel=0&enablejsapi=1`);
     return tvShow(c, b, false, tvSrc(c, false));
   }
   return tvShow(c, b, live, tvSrc(c, live));
@@ -4761,7 +4771,7 @@ $('#t-songs').addEventListener('click', () => {
   $('#e-intro').onchange = (e) => store.set('gs_intro', e.target.checked ? 'on' : 'off');
   $('#e-panel').querySelectorAll('[data-list]').forEach((b) => { b.onclick = () => { const x = lists[+b.dataset.list]; radioStop(); likeIt('songs', x.list, x.n, { open: { what: 'songs', name: x.n } });
     $('#e-panel').querySelectorAll('[data-list]').forEach((o) => o.classList.toggle('on', o === b));
-    const pl = $('#e-song-player'); pl.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(x.list)}&autoplay=1&playsinline=1&rel=0&enablejsapi=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(x.n)}"></iframe>`;
+    const pl = $('#e-song-player'); pl.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(x.list)}&autoplay=1&playsinline=1&fs=0&rel=0&enablejsapi=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(x.n)}"></iframe>`;
     pl.classList.remove('hidden'); fsOpen(pl); }; });
 });
 
@@ -6004,11 +6014,13 @@ async function songPlay(q, id, kind, start) {   // start: seconds, to carry on w
     await songApi();
     let started = false;
     SONG.player = new YT.Player('song-player', { width: '100%', videoId: r.id,
-      playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, ...(start > 5 ? { start: Math.floor(start) } : {}) },
+      playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, fs: 0,   // fs:0 – no YouTube full screen of its own (it hides our ← वापस); ours fills the screen
+        ...(start > 5 ? { start: Math.floor(start) } : {}) },
       events: { onReady: (e) => { try { e.target.playVideo(); } catch (x) {} },
         onStateChange: (e) => {
           if (e.data === 1) { started = true; $('#song-tap').classList.add('hidden'); $('#song-notes').classList.add('hidden'); $('#face-notes').classList.add('hidden'); try { $('#song-box').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (x) {} }
           // the song is over: close the player (no next video) and come back to Sneha
+          if (e.data === 2 && typeof fsWake === 'function') fsWake(8000);   // paused (a tap on the picture): ← वापस shows
           if (e.data === 0 && typeof SONG.onEnd === 'function' && SONG.onEnd()) return;   // a list playing one after another (51-singers.js)
           if (e.data === 0) { songStop(); window.scrollTo({ top: 0, behavior: 'smooth' }); talkState(film ? (kind === 'film' ? 'फ़िल्म पूरी हुई 🎬 बटन दबाकर बोलिए' : 'एपिसोड पूरा हुआ 🎬 बटन दबाकर बोलिए') : 'गाना पूरा हुआ 🎶 बटन दबाकर बोलिए', film ? 'It is over 🎬 Press the button and speak' : 'The song is over 🎶 Press the button and speak'); }
         },
@@ -9512,7 +9524,7 @@ function clipShow() {
   CLIP.n++; clipCount(); CLIP.at = Date.now(); CLIP.ended = false;
   $('#mtv-clip-t').textContent = c.t;
   const f = document.createElement('iframe');
-  f.src = `https://www.youtube.com/embed/${c.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  f.src = `https://www.youtube.com/embed/${c.id}?autoplay=1&playsinline=1&fs=0&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
   f.allow = 'autoplay; encrypted-media'; f.title = c.t; f.onload = () => { try { ytListen(f); } catch (e) {} };
   $('#mtv-clip-frame').innerHTML = ''; $('#mtv-clip-frame').appendChild(f);
 }
@@ -10030,7 +10042,7 @@ function reelFocus(i) {
   const start = x.src === 'show' && (x.tags || []).includes('film') ? 300 : 0;
   const f = document.createElement('iframe');
   f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.setAttribute('frameborder', '0'); f.title = reelTitle(x.t);
-  f.src = `https://www.youtube.com/embed/${x.id}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${x.id}&enablejsapi=1${start ? '&start=' + start : ''}&origin=${encodeURIComponent(location.origin)}`;
+  f.src = `https://www.youtube.com/embed/${x.id}?autoplay=1&mute=1&controls=0&playsinline=1&fs=0&rel=0&modestbranding=1&loop=1&playlist=${x.id}&enablejsapi=1${start ? '&start=' + start : ''}&origin=${encodeURIComponent(location.origin)}`;
   f.onload = () => { if (REEL.sound) setTimeout(() => { ytCmd(f, 'unMute'); ytCmd(f, 'playVideo'); }, 700); };
   const fr = el.querySelector('.rl-frame'); fr.innerHTML = ''; fr.append(f); el.classList.add('on');
 }
@@ -10415,8 +10427,12 @@ if (typeof liveVoice === 'function') { const lvBase3 = liveVoice; liveVoice = fu
 // first. A song plays full window inside the app; at its end the next one starts; ← वापस (or the phone's back) comes back
 // to the list where he was. Official label channels only (config/singers.json, made by tools/build-singers). Bhajans of a
 // singer are kept apart and shown only to those who chose bhajans (the app never guesses anyone's religion).
-const SING = { data: null, cur: null, q: [], qi: -1, box: null, scroll: 0 };
-const SING_KIND = [['singer', '🎤 गायक', 'Singers'], ['ghazal', '🎼 ग़ज़ल', 'Ghazals'], ['qawwali', '🕌 क़व्वाली', 'Qawwali'], ['shayari', '📜 शेरो-शायरी', 'Poetry']];
+const SING = { data: null, cur: null, q: [], qi: -1, box: null, scroll: 0, mode: 'sing' };   // mode 'puja': the same page shows 53-puja.js
+const singHome = () => (SING.mode === 'puja' && typeof pujaGrid === 'function' ? pujaGrid() : singGrid());
+const SING_KIND = [['lok', '🪕 लोक गीत – आपके प्रदेश के पहले', 'Folk songs – your state first'], ['singer', '🎤 गायक', 'Singers'], ['ghazal', '🎼 ग़ज़ल', 'Ghazals'],
+  ['thumri', '🎶 शास्त्रीय – ठुमरी, दादरा, तराना', 'Classical – thumri, dadra, tarana'], ['vadya', '🥁 तबला और वाद्य', 'Tabla & instruments'], ['qawwali', '🕌 क़व्वाली', 'Qawwali'], ['shayari', '📜 शेरो-शायरी', 'Poetry']];
+// folk singers carry their state (as in radio.json tv.states): the family's own state comes first, with its name on the tile
+function singMine(a) { try { const st = typeof famState === 'function' ? famState() : ''; return !!(st && a.st && a.st.split('|').some((w) => st.includes(w))); } catch (e) { return false; } }
 async function singLoad() {
   if (SING.data) return SING.data;
   try { SING.data = await (await fetch('singers.json', { cache: 'no-cache' })).json(); } catch (e) { SING.data = { artists: [] }; }
@@ -10435,7 +10451,7 @@ function singEl() {
   return r;
 }
 async function singOpen(key) {
-  ulog('tap', 'singers-open', null, key || '');
+  ulog('tap', 'singers-open', null, key || ''); SING.mode = 'sing';
   const r = singEl(); r.classList.remove('hidden'); document.body.classList.add('sing-on');
   try { history.pushState({ sing: key ? 2 : 1, view: (history.state && history.state.view) || '' }, ''); } catch (e) {}
   $('#sing-body').innerHTML = `<p class="sing-wait">${T('एक पल…', 'One moment…')}</p>`;
@@ -10447,7 +10463,8 @@ function singGrid() {
   const A = SING.data.artists || [];
   $('#sing-body').innerHTML = SING_KIND.map(([k, hi, en]) => {
     const l = A.filter((a) => a.kind === k && singItems(a).length);
-    return l.length ? `<h3 class="sing-kind">${T(hi, en)}</h3><div class="sing-grid">` + l.map((a) => `<button type="button" class="sing-tile" data-art="${esc(a.key)}"><b>${esc(T(a.hi, a.en))}</b><small>${singItems(a).length} ${T(k === 'shayari' ? 'वीडियो' : 'रिकॉर्डिंग', 'videos')}</small></button>`).join('') + '</div>' : '';
+    if (k === 'lok') l.sort((a, b) => singMine(b) - singMine(a));
+    return l.length ? `<h3 class="sing-kind">${T(hi, en)}</h3><div class="sing-grid">` + l.map((a) => `<button type="button" class="sing-tile" data-art="${esc(a.key)}"><b>${esc(T(a.hi, a.en))}</b><small>${a.st ? esc(a.st.split('|').pop()) + (singMine(a) ? ' ⭐' : '') + ' · ' : ''}${singItems(a).length} ${T(k === 'shayari' ? 'वीडियो' : 'रिकॉर्डिंग', 'videos')}</small></button>`).join('') + '</div>' : '';
   }).join('') || `<p class="sing-wait">${T('सूची अभी तैयार हो रही है।', 'The list is being prepared.')}</p>`;
   $('#sing-body').scrollTop = 0;
 }
@@ -10495,19 +10512,19 @@ function singClose(fromBack) {
 }
 function singClick(e) {
   const g = (s) => e.target.closest(s);
-  if (g('[data-sback]')) { if (SING.cur && !(history.state && history.state.sing === 2)) { singGrid(); return; } singClose(); return; }
+  if (g('[data-sback]')) { if (SING.cur && !(history.state && history.state.sing === 2)) { singHome(); return; } singClose(); return; }
   const t = g('[data-art]'); if (t) { try { history.pushState({ sing: 2, view: (history.state && history.state.view) || '' }, ''); } catch (x) {} singArtist(t.dataset.art); return; }
   const s = g('[data-si]'); if (s) singPlay(+s.dataset.si);
 }
 // phone ◀: from a singer to the tiles, from the tiles out (a playing song's full screen closes first, in 18-tv.js)
 window.addEventListener('popstate', (e) => {
   const r = $('#sing'); if (!r || r.classList.contains('hidden') || (e.state && e.state.fs)) return;
-  if (e.state && e.state.sing === 1) { singGrid(); return; }
+  if (e.state && e.state.sing === 1) { singHome(); return; }
   if (!(e.state && e.state.sing)) singClose(true);
 });
 // the home tile, and "मन्ना डे के गाने सुनाओ" / "जगजीत सिंह की ग़ज़लें" by voice
 document.addEventListener('click', (e) => { const b = e.target.closest('#t-singers, [data-singers]'); if (!b) return; e.stopPropagation(); singOpen(b.dataset.singers || ''); }, true);
-const SING_SAY = /((के|की|का)\s*(सारे|सब|पुराने|अच्छे)?\s*(गाने|गीत|ग़ज़लें|गजलें|ग़ज़लें|क़व्वालियाँ|कव्वालियां|कव्वालियाँ|क़व्वाली|कव्वाली|शायरी|शेर|मुशायरा)|\b(songs|ghazals|qawwalis?|shayari)\b)/i;   // "मन्ना डे के गाने" – not one named song
+const SING_SAY = /((के|की|का)\s*(सारे|सब|पुराने|अच्छे)?\s*(गाने|गीत|ग़ज़लें|गजलें|ग़ज़लें|क़व्वालियाँ|कव्वालियां|कव्वालियाँ|क़व्वाली|कव्वाली|शायरी|शेर|मुशायरा|ठुमरी|ठुमरियाँ|दादरा|तराना|तबला|लोक गीत|लोकगीत|बधाई गीत|विवाह गीत|सोहर|कजरी)|\b(songs|ghazals|qawwalis?|shayari|thumri|tabla|folk)\b|^(कोई\s*)?(ठुमरी|दादरा|तराना|तिल्लाना|तबला|लोक\s?गीत|बधाई गीत|सोहर|कजरी|क़व्वाली|कव्वाली|शायरी)\s*(सुनाओ|सुनाइए|लगाओ|लगाइए|चलाओ|बजाओ|सुना दो)?\s*[।.!]*$)/i;   // "मन्ना डे के गाने" – not one named song
 function singVoice(text, dry) {   // sync: the list is loaded when the app opens
   const t = String(text || '').toLowerCase(); if (!SING_SAY.test(t) || t.length > 70 || !SING.data) return false;
   const a = (SING.data.artists || []).find((x) => x.say && new RegExp(x.say, 'i').test(t)); if (!a || !singItems(a).length) return false;
@@ -10517,6 +10534,131 @@ function singVoice(text, dry) {   // sync: the list is loaded when the app opens
 }
 if (typeof liveVoice === 'function') { const lvBase4 = liveVoice; liveVoice = function (t, dry) { return singVoice(t, dry) || lvBase4(t, dry); }; }
 singLoad();
+// ---- carry on where you stopped (founder, 11 Dec 2026: "Kohinoor was playing; I stopped it to update the phone; Sneha opened
+// it again from the start") ----
+// Any film, episode or long recording (over 10 minutes), however it was started – by voice, a tile, आपका टीवी, the singers'
+// page – remembers where it was, every 10 s, on this phone only (it survives an update or a restart). Played again: it
+// carries on from there (a few seconds back), and आपका टीवी shows it under "▶️ आगे देखिए". Finished (last 2 minutes) = forgotten.
+const RES_KEY = 'gs_resume_at';
+function resGet() { try { return JSON.parse(store.get(RES_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function resSet(o) { try { const k = Object.entries(o).sort((a, b) => b[1].at - a[1].at).slice(0, 30); store.set(RES_KEY, JSON.stringify(Object.fromEntries(k))); } catch (e) {} }
+const RES = { id: '', t: '', kind: '' };
+const songPlayRes = songPlay;
+songPlay = function (q, id, kind, start) {
+  let s = start || 0;
+  const r = id ? resGet()[id] : null;
+  if (!s && r && r.pos > 60) { s = Math.max(0, r.pos - 5); ulog('step', 'resume', null, String(Math.round(s))); try { setTimeout(() => talkState(T('जहाँ छोड़ा था, वहीं से चल रहा है ▶️', 'Carrying on where you stopped ▶️')), 1500); } catch (e) {} }
+  RES.id = id || ''; RES.t = String(q || ''); RES.kind = kind || '';
+  return songPlayRes(q, id, kind, s);
+};
+setInterval(() => {
+  try {
+    const p = SONG.player; if (!p || !p.getPlayerState || p.getPlayerState() !== 1) return;
+    const id = (p.getVideoData && p.getVideoData().video_id) || RES.id, pos = p.getCurrentTime() || 0, dur = p.getDuration() || 0;
+    if (!id || dur < 600) return;   // songs: from the start each time; films, episodes, long collections: remembered
+    const o = resGet();
+    if (pos > dur - 120) { if (o[id]) { delete o[id]; resSet(o); } return; }
+    if (pos < 60) return;
+    o[id] = { pos: Math.floor(pos), dur: Math.floor(dur), t: RES.id === id ? RES.t : (o[id] && o[id].t) || '', at: Date.now() }; resSet(o);
+    // आपका टीवी's "आगे देखिए" card shows the newest one
+    if (typeof tasteGet === 'function' && (RES.kind === 'film' || RES.kind === 'episode' || dur > 3600)) {
+      const t = tasteGet() || (typeof tasteNew === 'function' ? tasteNew() : null);
+      if (t && !(t.resume && t.resume.id === id && Math.abs((t.resume.pos || 0) - pos) < 30)) { t.resume = { id, shelf: (t.resume && t.resume.id === id && t.resume.shelf) || '', t: o[id].t, pos: Math.floor(pos), f: Math.round((pos / dur) * 100) / 100 }; tasteSave(t); }
+    }
+  } catch (e) {}
+}, 10000);
+// ---- 🪔 पूजा-पाठ (founder, 11 Dec 2026: "a tile for Aarti, puja shlokas, Hanuman Chalisa, all the mantras of Devi… Narmada
+// stotra, Shiv Puran, Garud Puran, Gita updesh… god-wise: for Shiv the Mahamrityunjay and Rudrashtak, for Hanuman ji the
+// Chalisa…; Gayatri; all the sanskar mantras") ----
+// Tiles by deity, plus "सब आरतियाँ एक जगह", daily puja shlokas, sanskar mantras and katha-path. Inside a tile: आरती, चालीसा,
+// मंत्र, स्तोत्र, कथा – for each, the most heard official versions (config/puja.json, made by tools/build-puja.py), the best
+// one first. It uses the singers' page (51-singers.js): plays full window, one after another, ← वापस back to the list.
+// The app never guesses anyone's faith: the home tile shows only for those who chose bhajans/bhakti, or once they ask for
+// an aarti, chalisa or mantra by voice.
+const PUJA = { data: null };
+async function pujaLoad() {
+  if (PUJA.data) return PUJA.data;
+  try { PUJA.data = await (await fetch('puja.json', { cache: 'no-cache' })).json(); } catch (e) { PUJA.data = { groups: [], kinds: {}, entries: [] }; }
+  return PUJA.data;
+}
+function pujaOk() {
+  try {
+    if (singBhajanOk() || localStorage.getItem('gs_puja_asked')) return true;
+    const w = ((tasteGet() || {}).w) || {}; return (w.bhajan || 0) > 0;
+  } catch (e) { return false; }
+}
+function pujaShow() { const t = $('#t-puja'); if (t) t.classList.toggle('hidden', !pujaOk()); }
+const pujaOk1 = (e) => (e.items || []).filter((x) => x && /^[\w-]{11}$/.test(x.id || ''));
+// the entries of one tile: a deity's own, or all aartis together
+function pujaEntries(g) {
+  const E = (PUJA.data && PUJA.data.entries) || [];
+  return (g === 'aarti' || g === 'ashtak' ? E.filter((e) => e.kind === g) : E.filter((e) => e.g === g)).filter((e) => pujaOk1(e).length);
+}
+async function pujaOpen(g, play) {
+  ulog('tap', 'puja-open', null, g || '');
+  const r = singEl(); r.classList.remove('hidden'); document.body.classList.add('sing-on'); SING.mode = 'puja';
+  try { const v = (history.state && history.state.view) || ''; history.pushState({ sing: 1, view: v }, ''); if (g) history.pushState({ sing: 2, view: v }, ''); } catch (e) {}   // Back from a deity goes to the tiles
+  $('#sing-body').innerHTML = `<p class="sing-wait">${T('एक पल…', 'One moment…')}</p>`;
+  await pujaLoad();
+  if (g) pujaGroup(g, play); else pujaGrid();
+}
+function pujaGrid() {
+  SING.cur = null; SING.mode = 'puja'; $('#sing-h').textContent = T('🪔 पूजा-पाठ – आरती, चालीसा, मंत्र, कथा', '🪔 Puja – aarti, chalisa, mantra, katha');
+  const G = (PUJA.data && PUJA.data.groups) || [];
+  const l = G.filter(([k]) => pujaEntries(k).length);
+  $('#sing-body').innerHTML = l.length ? '<div class="sing-grid">' + l.map(([k, ic, hi, en]) => {
+    const n = pujaEntries(k).length;
+    return `<button type="button" class="sing-tile" data-pg="${esc(k)}"><b>${ic} ${esc(T(hi, en))}</b><small>${n} ${T(k === 'katha' ? 'कथा-पाठ' : 'पाठ और मंत्र', 'items')}</small></button>`;
+  }).join('') + '</div>' : `<p class="sing-wait">${T('सूची अभी तैयार हो रही है।', 'The list is being prepared.')}</p>`;
+  $('#sing-body').scrollTop = 0;
+}
+// one tile: by kind (आरती, चालीसा, मंत्र, स्तोत्र, कथा); each with its best version first. ▶ सब लगातार plays the best one of each.
+function pujaGroup(g, play) {
+  const G = ((PUJA.data && PUJA.data.groups) || []).find((x) => x[0] === g); if (!G) { pujaGrid(); return; }
+  const K = (PUJA.data && PUJA.data.kinds) || {}, E = pujaEntries(g);
+  const tops = E.map((e) => pujaOk1(e)[0]), rest = E.flatMap((e) => pujaOk1(e).slice(1));
+  const flat = tops.concat(rest).map((x) => ({ ...x }));
+  const at = new Map(flat.map((x, i) => [x.id, i]));
+  SING.cur = { key: 'puja-' + g, hi: G[2], en: G[3], items: flat };
+  $('#sing-h').textContent = G[1] + ' ' + T(G[2], G[3]);
+  const row = (x, best) => `<button type="button" class="sing-row" data-si="${at.get(x.id)}"><img src="https://i.ytimg.com/vi/${esc(x.id)}/mqdefault.jpg" alt="" loading="lazy"><span><b>${best ? '⭐ ' : ''}${esc(singTitle(x.t))}</b><small>${best ? T('सबसे ज़्यादा सुना गया · ', 'Most heard · ') : ''}${esc(x.ch || '')}${x.len ? ' · ' + esc(x.len) : ''}</small></span></button>`;
+  let h = `<button type="button" class="sing-all" data-si="0">▶ ${T('सब लगातार चलाइए', 'Play all, one after another')}</button>`;
+  for (const k of Object.keys(K)) {
+    const l = E.filter((e) => e.kind === k); if (!l.length) continue;
+    if (g !== k) h += `<h3 class="sing-kind">${esc(K[k])}</h3>`;
+    for (const e of l) { const it = pujaOk1(e); h += `<h4 class="puja-name">${esc(T(e.hi, e.en))}</h4>` + it.map((x, i) => row(x, i === 0)).join(''); }
+  }
+  $('#sing-body').innerHTML = h; $('#sing-body').scrollTop = 0;
+  if (play) { const i = at.get(play); if (i != null) singPlay(i); }
+}
+$('#sing') || singEl();
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('#t-puja, [data-puja]'); if (t) { e.stopPropagation(); pujaOpen((t.dataset && t.dataset.puja) || ''); return; }
+  const g = e.target.closest('#sing [data-pg]'); if (g) { e.stopPropagation(); try { history.pushState({ sing: 2, view: (history.state && history.state.view) || '' }, ''); } catch (x) {} pujaGroup(g.dataset.pg); }
+}, true);
+// by voice: "हनुमान चालीसा सुनाओ", "गायत्री मंत्र लगाओ", "शिव जी की आरती", "आरती सुनाओ", "पूजा-पाठ खोलो".
+// Asking is choosing: the tile then stays on the home screen. "आरती को फ़ोन करो" is a person, not a prayer.
+const PUJA_VERB = /(सुनाओ|सुनाइए|सुना दो|सुनना|लगाओ|लगाइए|लगा दो|चलाओ|चलाइए|बजाओ|बजाइए|पढ़ो|पढ़िए|पाठ करो|पाठ कराओ|दिखाओ|खोलो|\bplay\b|\bput on\b)/i;
+const PUJA_CALL = /(फ़ोन|फोन|कॉल|call|बात कराओ|बात करा|मैसेज|संदेश|वीडियो कॉल)/i;
+function pujaVoice(text, dry) {   // sync: the list is loaded when the app opens
+  const t = String(text || '').toLowerCase().trim(); if (!t || t.length > 70 || !PUJA.data || PUJA_CALL.test(t)) return false;
+  try { if (singVoice(t, true)) return false; } catch (e) {}   // "गीता दत्त के गाने" is a singer
+  const bare = /^(श्री\s*)?[^\s]+(\s[^\s]+){0,3}$/.test(t);
+  let g = '', play = '';
+  const story = /(कथा|कहानी|व्रत|katha|vrat|story)/i.test(t);   // "सोमवार को गाना सुनाओ" is not the Somvar vrat katha
+  const e = (PUJA.data.entries || []).find((x) => x.say && pujaOk1(x).length && (x.g !== 'vrat' || story) && new RegExp(x.say, 'i').test(t));
+  if (e && (PUJA_VERB.test(t) || (bare && t.includes(e.hi.split(' – ')[0].toLowerCase())) || (bare && /(चालीसा|मंत्र|आरती|स्तोत्र|पाठ|कथा|अष्टक|chalisa|mantra|aarti|stotra|path|katha)/i.test(t)))) { g = e.g; play = pujaOk1(e)[0].id; }
+  else if (/(पूजा[\s-]?पाठ|पूजा के मंत्र|आरतियाँ|सब आरती|भक्ति वाला|puja)/i.test(t) && (PUJA_VERB.test(t) || bare)) g = /आरती/.test(t) ? 'aarti' : '';
+  else if (/^(कोई\s*)?(आरती|aarti)\s*(सुनाओ|सुनाइए|लगाओ|लगाइए|चलाओ|बजाओ|सुना दो)\s*[।.!]*$/i.test(t)) g = 'aarti';
+  else return false;
+  if (dry) return true;
+  try { localStorage.setItem('gs_puja_asked', '1'); } catch (x) {} pujaShow();
+  try { findClose(); } catch (x) {} try { if (TALK.open && window.talkClose) window.talkClose(); } catch (x) {}
+  pujaOpen(g, play); return true;
+}
+if (typeof liveVoice === 'function') { const lvBase5 = liveVoice; liveVoice = function (t, dry) { return pujaVoice(t, dry) || lvBase5(t, dry); }; }
+pujaLoad().then(pujaShow);
+window.addEventListener('focus', pujaShow);
 </script>
 <!-- a separate script: runs even if something above failed, so the page never stays faded -->
 <script>document.documentElement.classList.remove('booting');</script>
