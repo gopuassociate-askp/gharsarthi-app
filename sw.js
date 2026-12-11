@@ -1,6 +1,6 @@
 // SadaSneha service worker: lets the app open from the home screen, even on
 // a weak network. The family's last status is kept by the page itself.
-const CACHE = 'ghar-sarthi-v227';
+const CACHE = 'ghar-sarthi-v228';
 const SHELL = ['./', './index.html', './manifest.json', './sneha.jpg', './icon-192.png', './icon-512.png'];
 // Sneha's and Sakhi's faces, kept on the phone from the start (founder, 9 Dec 2026: "pictures appeared very late, talk began first")
 const FACES = ['./sakhi.jpg', './face/base.jpg', './face/blink.png', './face/mouth.png', './face/face.json', './face/mood/sneha-calm.jpg', './face/mood/sneha-happy.jpg', './face/mood/sneha-caring.jpg', './face/mood/sakhi-calm.jpg', './face/mood/sakhi-happy.jpg', './face/mood/sakhi-caring.jpg', './face/lips/sneha/aa.webp', './face/lips/sneha/base.jpg', './face/lips/sneha/blink.webp', './face/lips/sneha/brows.webp', './face/lips/sneha/e.webp', './face/lips/sneha/ee.webp', './face/lips/sneha/m.webp', './face/lips/sneha/o.webp', './face/lips/sneha/oo.webp', './face/lips/sneha/slight.webp', './face/lips/sakhi/aa.webp', './face/lips/sakhi/ah.webp', './face/lips/sakhi/base.jpg', './face/lips/sakhi/blink.webp', './face/lips/sakhi/brows.webp', './face/lips/sakhi/e.webp', './face/lips/sakhi/ee.webp', './face/lips/sakhi/eh.webp', './face/lips/sakhi/fv.webp', './face/lips/sakhi/lt.webp', './face/lips/sakhi/m.webp', './face/lips/sakhi/o.webp', './face/lips/sakhi/oo.webp', './face/lips/sakhi/rest.webp', './face/lips/sakhi/slight.webp'];
