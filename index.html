@@ -634,6 +634,11 @@ body.sing-on { overflow: hidden; }
 .sing-row img { width: 120px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; flex: none; background: #fde68a; }
 .sing-row b { display: block; font-size: 18px; line-height: 1.3; color: #1f2937; } .sing-row small { display: block; font-size: 14px; color: #9a3412; margin-top: 2px; }
 .sing-row.on b { color: #16a34a; }
+.puja-top { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.puja-q { border: 0; border-radius: 14px; padding: 14px 10px; font: inherit; font-size: 18px; font-weight: 800; background: #ea580c; color: #fff; text-align: left; line-height: 1.25; }
+.puja-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.puja-t { border: 2px solid #fdba74; border-radius: 14px; background: #fff; padding: 10px 4px; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 92px; justify-content: center; }
+.puja-t .puja-ic { font-size: 30px; line-height: 1; } .puja-t b { font-size: 16px; color: #7c2d12; line-height: 1.2; text-align: center; }
 .puja-name { margin: 14px 0 2px; font-size: 18px; color: #9a3412; }
 .sing-wait { text-align: center; font-size: 18px; color: #9a3412; margin-top: 40px; }
   /* ---- International standard layer: Material Design 3 sizes, WCAG 2.2 AA contrast, one navigation pattern ---- */
@@ -1162,7 +1167,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v221';</script>
+<script>window.__WEB = 'v222';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -1240,6 +1245,7 @@ body.sg-open { overflow: hidden; }
       <button class="tile big mtv-tile" id="f-mytv" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-tv"/></svg></span><span data-en="My TV">आपका टीवी</span><small data-en="Your songs, films, serials">आपकी पसंद के गाने, फ़िल्में, धारावाहिक</small></button>
       <button class="tile big" data-free="talk" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></span><span data-en="Talk to Sakhi">सखी से बात</span><small data-en="Chat, riddles, antakshari, anything">गपशप, पहेली, अंताक्षरी, कुछ भी</small></button>
       <button class="tile" data-free="radio" data-like="old_songs bollywood bhajan ghazal english_music" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Songs & radio">गाने और रेडियो</span><small data-en="India and the world">भारत और दुनिया</small></button>
+      <button class="tile" data-like="bhajan spiritual" data-puja="" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></span><span data-en="Puja &amp; aarti">पूजा-पाठ और आरती</span><small data-en="Aarti, chalisa, mantra, katha, temples">आरती · चालीसा · मंत्र · कथा · मंदिर</small></button>
       <button class="tile" data-free="tv" data-like="news cricket movies comedy" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-tv"/></svg></span><span data-en="TV">टीवी</span><small data-en="News, cricket, films">ख़बरें, क्रिकेट, फ़िल्में</small></button>
       <button class="tile" data-free="fun" data-like="yoga spiritual games learning" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-gamepad-2"/></svg></span><span data-en="Yoga, satsang & games">योग, सत्संग और खेल</span><small data-en="Ludo · yoga · satsang">लूडो · योग · सत्संग</small></button>
       <button class="tile sos" id="f-help" type="button"><svg class="ico" aria-hidden="true"><use href="#i-siren"/></svg> <span data-en="Help – call 108">मदद – 108 पर फ़ोन</span></button>
@@ -1481,7 +1487,7 @@ body.sg-open { overflow: hidden; }
       <button class="tile" data-go="radio" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-radio"/></svg></span><span data-en="Radio">रेडियो</span><small data-en="Vividh Bharati, news">विविध भारती · समाचार</small></button>
       <button class="tile" id="t-songs" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Songs & bhajans">गाने और भजन</span><small data-en="Sneha plays them">स्नेहा सुनाएगी</small></button>
       <button class="tile" id="t-singers" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Singers &amp; ghazals">गायक और ग़ज़लें</span><small data-en="Singers, ghazals, thumri, tabla, folk">गायक, ग़ज़ल, ठुमरी, तबला, लोक गीत</small></button>
-      <button class="tile hidden" id="t-puja" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></span><span data-en="Puja &amp; aarti">पूजा-पाठ और आरती</span><small data-en="Aarti, chalisa, mantra, katha">आरती, चालीसा, मंत्र, कथा</small></button>
+      <button class="tile" id="t-puja" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></span><span data-en="Puja &amp; aarti">पूजा-पाठ और आरती</span><small data-en="Aarti, chalisa, mantra, katha">आरती, चालीसा, मंत्र, कथा</small></button>
       <button class="tile hidden" id="t-card" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-cassette-tape"/></svg></span><span data-en="My card songs">मेरे कार्ड के गाने</span><small data-en="Songs on this phone">इसी फ़ोन के गाने</small></button>
       <button class="tile" id="t-find" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-clapperboard"/></svg></span><span data-en="Say it, watch it">बोलकर देखें-सुनें</span><small data-en="Film, song, episode">फ़िल्म, गाना, एपिसोड</small></button>
       <button class="tile" data-go="chat" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-message-circle"/></svg></span><span data-en="Family chat">परिवार की बातचीत</span><small data-en="Photos, voice notes">फ़ोटो · आवाज़ संदेश</small></button>
@@ -1698,6 +1704,7 @@ body.sg-open { overflow: hidden; }
         <div class="tiles">
           <button class="tile" data-go="tv" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-tv"/></svg></span><span data-en="TV">टीवी</span><small data-en="News, cricket, old films">ख़बरें · क्रिकेट · पुरानी फ़िल्में</small></button>
           <button class="tile" data-go="radio" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-radio"/></svg></span><span data-en="Radio">रेडियो</span><small data-en="Vividh Bharati, news">विविध भारती · समाचार</small></button>
+          <button class="tile" data-puja="" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></span><span data-en="Puja &amp; aarti">पूजा-पाठ और आरती</span><small data-en="Aarti, chalisa, mantra, katha, temples">आरती · चालीसा · मंत्र · कथा · मंदिर</small></button>
         </div></div>
       <div class="card friend-show">
         <h2 style="font-size:20px">💛 <span data-en="Sneha for your own parents">अपने माता-पिता के लिए स्नेहा</span></h2>
@@ -1769,6 +1776,7 @@ body.sg-open { overflow: hidden; }
     </div>
 
     <div class="card sn-head"><img src="sneha.jpg" alt="स्नेहा / Sneha" width="76" height="76" class="sn-mini"><div style="flex:1"><p style="margin:0 0 8px"><b><span data-en="Sneha is here for your family 💛">स्नेहा आपके परिवार के साथ है 💛</span></b></p><button class="btn primary talk-open" data-go="talk" type="button">📹 <span data-en="Talk to Sneha">स्नेहा से बात करें</span></button></div></div>
+    <div class="card quick-media"><div class="tiles"><button class="tile" data-puja="" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></span><span data-en="Puja &amp; aarti">पूजा-पाठ और आरती</span><small data-en="Aarti, chalisa, mantra, katha, temples">आरती · चालीसा · मंत्र · कथा · मंदिर</small></button><button class="tile" data-singers="" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Singers &amp; ghazals">गायक और ग़ज़लें</span><small data-en="Singers, ghazals, thumri, tabla, folk">गायक · ग़ज़ल · ठुमरी · तबला · लोक गीत</small></button></div></div>
     <div class="card clip hidden" id="today-clip"><h2 id="today-clip-title"></h2><video id="today-clip-video" poster="sneha.jpg" controls playsinline preload="none"></video></div>
 
     <div class="card today-card" id="today-card">
@@ -10292,6 +10300,10 @@ function bulItems(filter) {
   const key = (t) => String(t).toLowerCase().replace(/\u093C/g, '').replace(/[^\p{L}\p{M}\p{N} ]/gu, ' ').split(/\s+/).filter((w) => w.length > 3).slice(0, 4).sort().join(' ');
   let l = (typeof flashList === 'function' ? flashList() : []).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   if (filter) l = l.filter(filter);
+  // national news, and the family's own state's channels only – not a Marathi or Tamil headline read out in Jabalpur (founder, 11 Dec 2026)
+  const own = (() => { try { return typeof famState === 'function' ? famState() || '' : ''; } catch (e) { return ''; } })();
+  const NAT = new Set([...(((RADIO || {}).tv || {}).news || []), ...(((RADIO || {}).tv || {}).rajya || [])].map((c) => c && c.id));
+  l = l.filter((x) => (typeof x.st === 'string' ? (!x.st || (own && x.st.split('|').some((w) => w && own.includes(w)))) : NAT.has(x.ch)));
   for (const x of l) {
     if (BUL_SKIP.test(x.t || '')) continue;
     const s = bulShort(x.t), k = key(s);
@@ -10573,8 +10585,9 @@ setInterval(() => {
 // Tiles by deity, plus "सब आरतियाँ एक जगह", daily puja shlokas, sanskar mantras and katha-path. Inside a tile: आरती, चालीसा,
 // मंत्र, स्तोत्र, कथा – for each, the most heard official versions (config/puja.json, made by tools/build-puja.py), the best
 // one first. It uses the singers' page (51-singers.js): plays full window, one after another, ← वापस back to the list.
-// The app never guesses anyone's faith: the home tile shows only for those who chose bhajans/bhakti, or once they ask for
-// an aarti, chalisa or mantra by voice.
+// Founder, 11 Dec 2026: "I could not find the puja section – make it very simple, everything at a glimpse": the tile is
+// on every home screen (elder, family, free); the page is one screen – one-tap prayers on top, then four groups.
+// It is offered, never pushed: Sneha does not suggest devotional things unless they were chosen (faith is never guessed).
 const PUJA = { data: null };
 async function pujaLoad() {
   if (PUJA.data) return PUJA.data;
@@ -10587,7 +10600,7 @@ function pujaOk() {
     const w = ((tasteGet() || {}).w) || {}; return (w.bhajan || 0) > 0;
   } catch (e) { return false; }
 }
-function pujaShow() { const t = $('#t-puja'); if (t) t.classList.toggle('hidden', !pujaOk()); }
+function pujaShow() { const t = $('#t-puja'); if (t) t.classList.remove('hidden'); }
 const pujaOk1 = (e) => (e.items || []).filter((x) => x && /^[\w-]{11}$/.test(x.id || ''));
 // the entries of one tile: a deity's own, or all aartis together
 function pujaEntries(g) {
@@ -10602,14 +10615,25 @@ async function pujaOpen(g, play) {
   await pujaLoad();
   if (g) pujaGroup(g, play); else pujaGrid();
 }
+// one screen: ⭐ the best-known prayers, one tap each (they play at once); then भगवान · आरती-कथा · मंदिर · ग्रंथ और संत
+const PUJA_TOP = ['hanuman_chalisa', 'jagdish', 'gayatri', 'mahamrityunjay', 'shiv_aarti', 'ambe_aarti', 'krishna_aarti', 'ganesh_aarti', 'om_namah_shivay', 'sunderkand', 'satyanarayan', 'gita_updesh'];
+const PUJA_SEC = [['🙏 भगवान', 'Gods', ['ganesh', 'shiv', 'hanuman', 'devi', 'ram', 'krishna', 'vishnu', 'grah', 'nadi', 'sai']],
+  ['🪔 आरती, अष्टक, कथा', 'Aarti, ashtak, katha', ['aarti', 'ashtak', 'vrat', 'gita', 'nitya', 'katha', 'sanskar']],
+  ['🛕 मंदिर और धाम', 'Temples', ['uttar', 'madhya', 'paschim', 'purv', 'dakshin']],
+  ['📜 ग्रंथ और संत', 'Scriptures & saints', ['sant', 'puran', 'veda']]];
 function pujaGrid() {
-  SING.cur = null; SING.mode = 'puja'; $('#sing-h').textContent = T('🪔 पूजा-पाठ – आरती, चालीसा, मंत्र, कथा', '🪔 Puja – aarti, chalisa, mantra, katha');
-  const G = (PUJA.data && PUJA.data.groups) || [];
-  const l = G.filter(([k]) => pujaEntries(k).length);
-  $('#sing-body').innerHTML = l.length ? '<div class="sing-grid">' + l.map(([k, ic, hi, en]) => {
-    const n = pujaEntries(k).length;
-    return `<button type="button" class="sing-tile" data-pg="${esc(k)}"><b>${ic} ${esc(T(hi, en))}</b><small>${n} ${T(k === 'katha' ? 'कथा-पाठ' : 'पाठ और मंत्र', 'items')}</small></button>`;
-  }).join('') + '</div>' : `<p class="sing-wait">${T('सूची अभी तैयार हो रही है।', 'The list is being prepared.')}</p>`;
+  SING.cur = null; SING.mode = 'puja'; $('#sing-h').textContent = T('🪔 पूजा-पाठ', '🪔 Puja');
+  const G = (PUJA.data && PUJA.data.groups) || [], E = (PUJA.data && PUJA.data.entries) || [];
+  const short = (hi) => hi.split(' – ')[0];
+  const top = PUJA_TOP.map((k) => E.find((e) => e.key === k)).filter((e) => e && pujaOk1(e).length);
+  let h = top.length ? `<h3 class="sing-kind">⭐ ${T('एक बटन – तुरंत चलेगा', 'One tap – plays at once')}</h3><div class="puja-top">` +
+    top.map((e) => `<button type="button" class="puja-q" data-pq="${esc(e.key)}">▶ ${esc(T(short(e.hi), e.en))}</button>`).join('') + '</div>' : '';
+  for (const [hi, en, keys] of PUJA_SEC) {
+    const l = keys.map((k) => G.find((g) => g[0] === k)).filter((g) => g && pujaEntries(g[0]).length);
+    if (!l.length) continue;
+    h += `<h3 class="sing-kind">${T(hi, en)}</h3><div class="puja-grid">` + l.map(([k, ic, ghi, gen]) => `<button type="button" class="puja-t" data-pg="${esc(k)}"><span class="puja-ic">${ic}</span><b>${esc(T(short(ghi), gen.split(' – ')[0]))}</b></button>`).join('') + '</div>';
+  }
+  $('#sing-body').innerHTML = h || `<p class="sing-wait">${T('सूची अभी तैयार हो रही है।', 'The list is being prepared.')}</p>`;
   $('#sing-body').scrollTop = 0;
 }
 // one tile: by kind (आरती, चालीसा, मंत्र, स्तोत्र, कथा); each with its best version first. ▶ सब लगातार plays the best one of each.
@@ -10634,22 +10658,26 @@ function pujaGroup(g, play) {
 $('#sing') || singEl();
 document.addEventListener('click', (e) => {
   const t = e.target.closest('#t-puja, [data-puja]'); if (t) { e.stopPropagation(); pujaOpen((t.dataset && t.dataset.puja) || ''); return; }
+  const q = e.target.closest('#sing [data-pq]'); if (q) { e.stopPropagation(); const en = ((PUJA.data && PUJA.data.entries) || []).find((x) => x.key === q.dataset.pq); if (en) { try { history.pushState({ sing: 2, view: (history.state && history.state.view) || '' }, ''); } catch (x) {} pujaGroup(en.g, pujaOk1(en)[0].id); } return; }
   const g = e.target.closest('#sing [data-pg]'); if (g) { e.stopPropagation(); try { history.pushState({ sing: 2, view: (history.state && history.state.view) || '' }, ''); } catch (x) {} pujaGroup(g.dataset.pg); }
 }, true);
 // by voice: "हनुमान चालीसा सुनाओ", "गायत्री मंत्र लगाओ", "शिव जी की आरती", "आरती सुनाओ", "पूजा-पाठ खोलो".
 // Asking is choosing: the tile then stays on the home screen. "आरती को फ़ोन करो" is a person, not a prayer.
-const PUJA_VERB = /(सुनाओ|सुनाइए|सुना दो|सुनना|लगाओ|लगाइए|लगा दो|चलाओ|चलाइए|बजाओ|बजाइए|पढ़ो|पढ़िए|पाठ करो|पाठ कराओ|दिखाओ|खोलो|\bplay\b|\bput on\b)/i;
+const PUJA_VERB = /(सुनाओ|सुनाइए|सुना दो|सुना दीजिए|सुनना|लगाओ|लगाइए|लगा दो|लगा दीजिए|चलाओ|चलाइए|चला दो|चला दीजिए|बजाओ|बजाइए|बजा दो|पढ़ो|पढ़िए|पाठ करो|पाठ कराओ|दिखाओ|दिखा दो|खोलो|खोलिए|खोल दो|खोल कर दो|खोलकर दो|खोल दीजिए|शुरू करो|शुरू कर दो|\bplay\b|\bput on\b|\bopen\b|\bkholo\b|\blagao\b|\bchalao\b)/i;
+// founder's test, 11 Dec 2026: "पूजा चलाओ", "आरती लगा दो", "मुझे पूजा वाला क्षेत्र खोल कर दो" – all open the Puja page. Her own little
+// puja break ("पूजा की थाली लाओ", "दीया जलाओ", "पूजा करके आओ") stays hers (36-away.js).
+const PUJA_PAGE = /(पूजा|पुजा|पूजन|पूजा[\s-]?पाठ|भक्ति|आरती|आरतियाँ|आरतियां|puja|pooja|aarti|arti)/i;
+const PUJA_AWAY = /(थाली|दीया|दिया जला|दीपक|करके आ|कर के आ|कर आओ|कर आइए|कर लो|कर लीजिए|करने जा|break)/i;
 const PUJA_CALL = /(फ़ोन|फोन|कॉल|call|बात कराओ|बात करा|मैसेज|संदेश|वीडियो कॉल)/i;
 function pujaVoice(text, dry) {   // sync: the list is loaded when the app opens
-  const t = String(text || '').toLowerCase().trim(); if (!t || t.length > 70 || !PUJA.data || PUJA_CALL.test(t)) return false;
+  const t = String(text || '').toLowerCase().trim(); if (!t || t.length > 120 || !PUJA.data || PUJA_CALL.test(t) || PUJA_AWAY.test(t)) return false;
   try { if (singVoice(t, true)) return false; } catch (e) {}   // "गीता दत्त के गाने" is a singer
   const bare = /^(श्री\s*)?[^\s]+(\s[^\s]+){0,3}$/.test(t);
   let g = '', play = '';
   const story = /(कथा|कहानी|व्रत|katha|vrat|story)/i.test(t);   // "सोमवार को गाना सुनाओ" is not the Somvar vrat katha
-  const e = (PUJA.data.entries || []).find((x) => x.say && pujaOk1(x).length && (x.g !== 'vrat' || story) && new RegExp(x.say, 'i').test(t));
+  const e = t.length > 70 ? null : (PUJA.data.entries || []).find((x) => x.say && pujaOk1(x).length && (x.g !== 'vrat' || story) && new RegExp(x.say, 'i').test(t));
   if (e && (PUJA_VERB.test(t) || (bare && t.includes(e.hi.split(' – ')[0].toLowerCase())) || (bare && /(चालीसा|मंत्र|आरती|स्तोत्र|पाठ|कथा|अष्टक|chalisa|mantra|aarti|stotra|path|katha)/i.test(t)))) { g = e.g; play = pujaOk1(e)[0].id; }
-  else if (/(पूजा[\s-]?पाठ|पूजा के मंत्र|आरतियाँ|सब आरती|भक्ति वाला|puja)/i.test(t) && (PUJA_VERB.test(t) || bare)) g = /आरती/.test(t) ? 'aarti' : '';
-  else if (/^(कोई\s*)?(आरती|aarti)\s*(सुनाओ|सुनाइए|लगाओ|लगाइए|चलाओ|बजाओ|सुना दो)\s*[।.!]*$/i.test(t)) g = 'aarti';
+  else if (PUJA_PAGE.test(t) && (PUJA_VERB.test(t) || bare)) g = /(आरती|आरतियाँ|आरतियां|aarti|arti)/i.test(t) && !/(पूजा|पुजा|puja|pooja)/i.test(t) ? 'aarti' : '';
   else return false;
   if (dry) return true;
   try { localStorage.setItem('gs_puja_asked', '1'); } catch (x) {} pujaShow();
