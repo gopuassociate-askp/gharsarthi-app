@@ -639,6 +639,7 @@ body.sing-on { overflow: hidden; }
 .puja-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .puja-t { border: 2px solid #fdba74; border-radius: 14px; background: #fff; padding: 10px 4px; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 92px; justify-content: center; }
 .puja-t .puja-ic { font-size: 30px; line-height: 1; } .puja-t b { font-size: 16px; color: #7c2d12; line-height: 1.2; text-align: center; }
+.puja-loc { margin: 0 0 6px; font-size: 15px; color: #57534e; line-height: 1.4; } .puja-loc a { color: #c2410c; font-weight: 800; }
 .puja-name { margin: 14px 0 2px; font-size: 18px; color: #9a3412; }
 .sing-wait { text-align: center; font-size: 18px; color: #9a3412; margin-top: 40px; }
   /* ---- International standard layer: Material Design 3 sizes, WCAG 2.2 AA contrast, one navigation pattern ---- */
@@ -1167,7 +1168,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v222';</script>
+<script>window.__WEB = 'v223';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -10619,7 +10620,7 @@ async function pujaOpen(g, play) {
 const PUJA_TOP = ['hanuman_chalisa', 'jagdish', 'gayatri', 'mahamrityunjay', 'shiv_aarti', 'ambe_aarti', 'krishna_aarti', 'ganesh_aarti', 'om_namah_shivay', 'sunderkand', 'satyanarayan', 'gita_updesh'];
 const PUJA_SEC = [['🙏 भगवान', 'Gods', ['ganesh', 'shiv', 'hanuman', 'devi', 'ram', 'krishna', 'vishnu', 'grah', 'nadi', 'sai']],
   ['🪔 आरती, अष्टक, कथा', 'Aarti, ashtak, katha', ['aarti', 'ashtak', 'vrat', 'gita', 'nitya', 'katha', 'sanskar']],
-  ['🛕 मंदिर और धाम', 'Temples', ['uttar', 'madhya', 'paschim', 'purv', 'dakshin']],
+  ['🛕 मंदिर और धाम', 'Temples', ['jyotir', 'uttar', 'madhya', 'paschim', 'purv', 'dakshin']],
   ['📜 ग्रंथ और संत', 'Scriptures & saints', ['sant', 'puran', 'veda']]];
 function pujaGrid() {
   SING.cur = null; SING.mode = 'puja'; $('#sing-h').textContent = T('🪔 पूजा-पाठ', '🪔 Puja');
@@ -10650,7 +10651,12 @@ function pujaGroup(g, play) {
   for (const k of Object.keys(K)) {
     const l = E.filter((e) => e.kind === k); if (!l.length) continue;
     if (g !== k) h += `<h3 class="sing-kind">${esc(K[k])}</h3>`;
-    for (const e of l) { const it = pujaOk1(e); h += `<h4 class="puja-name">${esc(T(e.hi, e.en))}</h4>` + it.map((x, i) => row(x, i === 0)).join(''); }
+    for (const e of l) {
+      const it = pujaOk1(e);
+      // a temple's whereabouts (the 12 Jyotirlingas): place, nearest rail and airport, and a map
+      const where = e.loc ? `<p class="puja-loc">📍 ${esc(T(e.loc[0], e.loc[1]))}${e.map ? ` · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.map)}" target="_blank" rel="noopener">🗺️ ${T('नक़्शा', 'Map')}</a>` : ''}</p>` : '';
+      h += `<h4 class="puja-name">${esc(T(e.hi, e.en))}</h4>` + where + it.map((x, i) => row(x, i === 0)).join('');
+    }
   }
   $('#sing-body').innerHTML = h; $('#sing-body').scrollTop = 0;
   if (play) { const i = at.get(play); if (i != null) singPlay(i); }
