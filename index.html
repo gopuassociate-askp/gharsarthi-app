@@ -642,6 +642,20 @@ body.sing-on { overflow: hidden; }
 .puja-loc { margin: 0 0 6px; font-size: 15px; color: #57534e; line-height: 1.4; } .puja-loc a { color: #c2410c; font-weight: 800; }
 .puja-name { margin: 14px 0 2px; font-size: 18px; color: #9a3412; }
 .sing-wait { text-align: center; font-size: 18px; color: #9a3412; margin-top: 40px; }
+
+/* 📋 आज की सूची (54-schedule.js) */
+.sc-open { display: block; width: 100%; border: 0; border-radius: 16px; padding: 14px 16px; margin: 4px 0 12px; font: inherit; font-size: 20px; font-weight: 800; text-align: left; background: #1e3a8a; color: #fff; }
+.sc-open small { font-size: 15px; font-weight: 600; opacity: .85; margin-left: 6px; }
+.sc-note { font-size: 16px; color: #7c2d12; line-height: 1.45; margin: 4px 0 10px; } .sc-note small { color: #9a3412; }
+.sc-cat { border: 2px solid #fdba74; border-radius: 16px; background: #fff; margin: 0 0 10px; overflow: hidden; }
+.sc-cat > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; }
+.sc-cat > summary::-webkit-details-marker { display: none; }
+.sc-cat > summary span { font-size: 20px; font-weight: 800; color: #7c2d12; } .sc-cat > summary span::after { content: ' ▾'; font-size: 16px; }
+.sc-cat[open] > summary span::after { content: ' ▴'; } .sc-cat > summary small { font-size: 15px; color: #9a3412; }
+.sc-row { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid #fed7aa; background: none; padding: 10px 16px; font: inherit; }
+.sc-row em { font-style: normal; font-size: 14px; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-right: 6px; }
+.sc-live { background: #dc2626; color: #fff; } .sc-soon { background: #fde68a; color: #78350f; } .sc-new { background: #dcfce7; color: #166534; }
+.sc-row b { display: block; font-size: 18px; line-height: 1.3; color: #1f2937; margin-top: 4px; } .sc-row small { display: block; font-size: 14px; color: #9a3412; margin-top: 2px; }
   /* ---- International standard layer: Material Design 3 sizes, WCAG 2.2 AA contrast, one navigation pattern ---- */
   .ico { width: 1.25em; height: 1.25em; vertical-align: -.22em; flex: none; }
   .ico.big { width: 48px; height: 48px; vertical-align: middle; }
@@ -1168,7 +1182,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v229';</script>
+<script>window.__WEB = 'v230';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -4648,6 +4662,7 @@ function tvCat(cat) {
 }
 function tvOpen() {
   const box = $('#tv-cats'); box.innerHTML = '';
+  if (typeof schedRow === 'function' && !$('#tv-sched')) { const w = document.createElement('div'); w.id = 'tv-sched'; w.innerHTML = schedRow(); box.before(w); }   // 📋 आज की सूची (54-schedule.js)
   TV_CATS.forEach(([k, ic, hi, en]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.cat = k; b.setAttribute('role', 'tab'); b.innerHTML = `<span>${ico(ic)}</span><em>${T(hi, en)}</em>`; b.onclick = () => tvCatTap(k); box.append(b); });
   // the row stays just under the app's own top bar while the channels scroll
   try { const h = document.querySelector('header'); const st = h && getComputedStyle(h).position; box.style.top = (st === 'sticky' || st === 'fixed' ? h.offsetHeight : 0) + 'px'; } catch (e) {}
@@ -9277,7 +9292,7 @@ function mtvRender() {
   } else rb.classList.add('hidden');
   const row = (title, cards) => `<section class="mtv-row"><p class="mtv-h">${title}</p><div class="mtv-strip">${cards}</div></section>`;
   // founder, 11 Dec 2026: fresh news is what elders look for first – right at the top, after the reels card
-  let html = (typeof reelRow === 'function' ? reelRow() : '') + (typeof flashRow === 'function' ? flashRow() : '') + row(T('✨ आज आपके लिए', '✨ For you today'), plan.today.map((x) => mtvCard(x.i, x.s, true)).join(''));
+  let html = (typeof schedRow === 'function' ? schedRow() : '') + (typeof reelRow === 'function' ? reelRow() : '') + (typeof flashRow === 'function' ? flashRow() : '') + row(T('✨ आज आपके लिए', '✨ For you today'), plan.today.map((x) => mtvCard(x.i, x.s, true)).join(''));
   html += (typeof liveWorldRow === 'function' ? liveWorldRow() : '') + liveRow() + moreRow();   // 🔴 live now, from around the world (46-live.js)
   const cl = clipPlan(t).slice(0, 10);
   if (cl.length >= 3) html += row(T('🎞️ झलकियाँ – छोटी-छोटी', '🎞️ Clips – short and sweet'), cl.map((c, i) => `<button type="button" class="mtv-clip-card" data-clip="${i}">
@@ -9811,13 +9826,13 @@ if (typeof tvCat === 'function') { const tvCatBase = tvCat; tvCat = function (ca
 //   • "अभी क्या लाइव है?" → she names three; "पहला लगाओ" plays it. "याद दिलाना" on a coming one → told when it starts.
 // Devotional, spiritual and astrology programmes are never assumed: shown and offered only to people who chose them.
 // What he likes stays on this phone: the list is matched here, nothing about him is sent.
-const LVN = { at: 0, live: [], soon: [], flash: [], key: 'gs_live_now', told: 'gs_live_told', remind: 'gs_live_remind', timer: null };
+const LVN = { at: 0, live: [], soon: [], flash: [], today: [], key: 'gs_live_now', told: 'gs_live_told', remind: 'gs_live_remind', timer: null };
 const LV_DEVOTIONAL = ['bhakti', 'satsang', 'jyotish', 'darr'];   // never assumed (darr: horror – only for those who chose it)
 // his chips → the TV buttons they mean
 const LV_CHIP_CATS = { cricket: ['cricket'], bhajan: ['bhakti', 'satsang'], dd: ['rajya', 'old', 'news'], film: ['movies'], comedy: ['shows'], mahabharat: ['old'], ramayan: ['old'], padhai: ['padhai', 'gyan'], darr: ['darr'] };
 // interests chosen at sign-up (free users), same idea
 const LV_LIKE_CATS = { news: ['news'], cricket: ['cricket'], yoga: ['yog'], spiritual: ['satsang'], bhajan: ['bhakti'], cooking: ['rasoi'], learning: ['gyan', 'padhai'], study: ['padhai'], horror: ['darr'], movies: ['movies'], comedy: ['shows'] };
-function lvLoad() { try { const j = JSON.parse(store.get(LVN.key) || 'null'); if (j) { LVN.at = j.at || 0; LVN.live = j.live || []; LVN.soon = j.soon || []; LVN.flash = j.flash || []; } } catch (e) {} }
+function lvLoad() { try { const j = JSON.parse(store.get(LVN.key) || 'null'); if (j) { LVN.at = j.at || 0; LVN.live = j.live || []; LVN.soon = j.soon || []; LVN.flash = j.flash || []; LVN.today = j.today || []; } } catch (e) {} }
 lvLoad();
 // how much he likes a TV button: his chips, and what he has played from it (likes, on this phone)
 function lvLike(cat) {
@@ -9834,8 +9849,8 @@ function lvFetch(force) {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
   fetch(API_BASE + '/live-now', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => {
     if (!j || !Array.isArray(j.live)) return;
-    LVN.at = Date.now(); LVN.live = j.live.slice(0, 60); LVN.soon = (j.soon || []).slice(0, 60); LVN.flash = (Array.isArray(j.flash) ? j.flash : []).slice(0, 60);
-    try { store.set(LVN.key, JSON.stringify({ at: LVN.at, live: LVN.live, soon: LVN.soon, flash: LVN.flash })); } catch (e) {}
+    LVN.at = Date.now(); LVN.live = j.live.slice(0, 60); LVN.soon = (j.soon || []).slice(0, 60); LVN.flash = (Array.isArray(j.flash) ? j.flash : []).slice(0, 60); LVN.today = (Array.isArray(j.today) ? j.today : []).slice(0, 300);
+    try { store.set(LVN.key, JSON.stringify({ at: LVN.at, live: LVN.live, soon: LVN.soon, flash: LVN.flash, today: LVN.today })); } catch (e) {}
     const v = $('#v-mytv'); if (v && !v.classList.contains('hidden')) mtvRender();
     lvNudge();
   }).catch(() => {});
@@ -10693,6 +10708,95 @@ function pujaVoice(text, dry) {   // sync: the list is loaded when the app opens
 if (typeof liveVoice === 'function') { const lvBase5 = liveVoice; liveVoice = function (t, dry) { return pujaVoice(t, dry) || lvBase5(t, dry); }; }
 pujaLoad().then(pujaShow);
 window.addEventListener('focus', pujaShow);
+// ---- 📋 आज की सूची – कौन-से चैनल पर क्या (founder, 11 Dec 2026: "which serial, which movie on which channel at this
+// time – a typed list, time-wise and category-wise; shown when asked, and it folds away on a click").
+// Our channels are YouTube channels, not TV broadcasts: a serial's new episode or a film is there from the moment it is put
+// up. So the honest list, from the same server data as 🔴 अभी लाइव (GET /live-now, renewed every 15 minutes), is per category:
+//   🔴 अभी लाइव (what is live now) · ⏰ आगे (what a channel has announced, with its start time) · 🆕 आज आया (new today, with the time).
+// The same for everyone; nothing about the person is sent. Every section is closed until tapped; the one he likes most is open.
+const SCHED_IC = { news: '📰', cricket: '🏏', shows: '📺', movies: '🎬', bhakti: '🪔', old: '📼', rajya: '🗺️', krishi: '🌾', yojana: '🏛️', kids: '🧸', gyan: '🌿',
+  rasoi: '🍲', yog: '🧘', ghumna: '🧳', doctor: '🩺', satsang: '🪷', jyotish: '🌙', khareed: '🛍️', padhai: '🎓', darr: '👻' };
+function schedTime(iso) { const w = typeof lvWhen === 'function' ? lvWhen(iso) : ''; return w.replace(/^(आज|Today)\s+/, ''); }
+// one category's lines: live first, then coming up (by start time), then new today (newest first)
+function schedLines(cat) {
+  const L = (LVN.live || []).filter((x) => x.cat === cat).map((x) => ({ ...x, k: 'live' }));
+  const S = (LVN.soon || []).filter((x) => x.cat === cat && Date.parse(x.at) > Date.now() - 3600e3).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).map((x) => ({ ...x, k: 'soon' }));
+  const have = new Set(L.concat(S).map((x) => x.id));
+  const N = (LVN.today || []).filter((x) => x.cat === cat && !have.has(x.id)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).map((x) => ({ ...x, k: 'new' }));
+  return L.concat(S, N);
+}
+function schedCats() {
+  const like = (c) => (typeof lvLike === 'function' ? lvLike(c) : 0);
+  return (typeof TV_CATS !== 'undefined' ? TV_CATS : []).map(([key, , hi, en]) => ({ key, hi, en, lines: schedLines(key), like: like(key) }))
+    .filter((c) => c.lines.length).sort((a, b) => (b.like - a.like) || (b.lines.length - a.lines.length));
+}
+// "PERTH SCORCHERS VS MELBOURNE…" → "Perth Scorchers Vs Melbourne…" (all-capital titles are hard to read)
+function schedCase(t) { const up = (t.match(/[A-Z]/g) || []).length, lo = (t.match(/[a-z]/g) || []).length; return up > 8 && up > lo * 3 ? t.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()) : t; }
+function schedLine(x) {
+  const tag = x.k === 'live' ? `<em class="sc-live">🔴 ${T('अभी लाइव', 'Live now')}</em>` : x.k === 'soon' ? `<em class="sc-soon">⏰ ${esc(lvWhen(x.at))}</em>` : `<em class="sc-new">🆕 ${esc(schedTime(x.at))}</em>`;
+  return `<button type="button" class="sc-row" data-sc="${esc(x.id)}">${tag}<b>${esc(schedCase(lvTitle(x.t)))}</b><small>${esc(x.n)}${x.k === 'soon' ? ' · ' + T('छूकर याद दिलवाइए', 'tap for a reminder') : ''}</small></button>`;
+}
+function schedHtml() {
+  const cats = schedCats();
+  const up = LVN.at ? new Date(LVN.at) : null;
+  let h = `<p class="sc-note">${T('हमारे चैनलों पर: 🔴 अभी लाइव, ⏰ आगे आने वाला (समय के साथ), 🆕 आज आया। किसी विषय को छूकर खोलिए, फिर छूकर बंद कीजिए। कार्यक्रम छूते ही चलेगा।', 'On our channels: 🔴 live now, ⏰ coming up (with time), 🆕 new today. Tap a topic to open or close it; tap a programme to play it.')}` +
+    (up ? ` <small>${T('सूची ताज़ा', 'Updated')}: ${esc(schedTime(up.toISOString()))}</small>` : '') + '</p>';
+  if (!cats.length) return h + `<p class="sc-note">${T('सूची आ रही है – थोड़ी देर में फिर खोलिए।', 'The list is on its way – please open again in a little while.')}</p>`;
+  cats.forEach((c, i) => {
+    const nl = c.lines.filter((x) => x.k === 'live').length, ns = c.lines.filter((x) => x.k === 'soon').length;
+    const sum = [nl ? `🔴 ${nl}` : '', ns ? `⏰ ${ns}` : '', `${c.lines.length} ${T('कार्यक्रम', 'shows')}`].filter(Boolean).join(' · ');
+    h += `<details class="sc-cat"${i === 0 && c.like > 0 ? ' open' : ''}><summary><span>${SCHED_IC[c.key] || '📺'} ${esc(T(c.hi, c.en))}</span><small>${esc(sum)}</small></summary>` +
+      c.lines.slice(0, 40).map(schedLine).join('') + '</details>';
+  });
+  return h;
+}
+function schedEl() {
+  let r = $('#sched'); if (r) return r;
+  r = document.createElement('div'); r.id = 'sched'; r.className = 'sing hidden'; r.setAttribute('role', 'dialog');
+  r.innerHTML = `<div class="sing-top"><button type="button" class="sing-back" data-scx="1">← ${T('वापस', 'Back')}</button><b>${T('📋 आज की सूची – किस चैनल पर क्या', '📋 Today\'s list – what is on where')}</b></div><div id="sched-body" class="sing-body"></div>`;
+  document.body.append(r);
+  r.addEventListener('click', (e) => {
+    if (e.target.closest('[data-scx]')) { schedClose(true); return; }
+    const b = e.target.closest('[data-sc]'); if (!b) return;
+    const id = b.dataset.sc, x = (LVN.live || []).find((l) => l.id === id) || (LVN.soon || []).find((l) => l.id === id) || (LVN.today || []).find((l) => l.id === id);
+    if (!x) return;
+    if ((LVN.live || []).some((l) => l.id === id)) { schedClose(true); lvPlay(x); }
+    else if ((LVN.soon || []).some((l) => l.id === id)) lvRemind(x);
+    else { ulog('tap', 'sched-play', null, x.cat); schedClose(true); try { findClose(); } catch (er) {} songPlay(lvTitle(x.t), x.id, 'episode', 0); }
+  });
+  r.addEventListener('toggle', (e) => { if (e.target.open) ulog('tap', 'sched-cat'); }, true);
+  return r;
+}
+function schedOpen() {
+  ulog('tap', 'sched-open');
+  try { lvFetch(); } catch (e) {}
+  const r = schedEl(); $('#sched-body').innerHTML = schedHtml(); r.classList.remove('hidden'); document.body.classList.add('sing-on');
+  try { history.pushState({ sched: 1, view: (history.state && history.state.view) || '' }, ''); } catch (e) {}
+}
+function schedClose(back) {
+  const r = $('#sched'); if (!r || r.classList.contains('hidden')) return;
+  r.classList.add('hidden'); if (!$('#sing') || $('#sing').classList.contains('hidden')) document.body.classList.remove('sing-on');
+  if (back) { try { if (history.state && history.state.sched) history.back(); } catch (e) {} }
+}
+window.addEventListener('popstate', () => { const r = $('#sched'); if (r && !r.classList.contains('hidden')) schedClose(false); });
+// the button at the top of आपका टीवी (44-mytv.js)
+function schedRow() {
+  const n = (LVN.live || []).length + (LVN.soon || []).length + (LVN.today || []).length;
+  return `<button type="button" class="sc-open" data-sco="1">📋 ${T('आज की सूची – किस चैनल पर क्या', 'Today\'s list – what is on where')}${n ? ` <small>${n} ${T('कार्यक्रम', 'shows')}</small>` : ''}</button>`;
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-sco]')) { e.stopPropagation(); schedOpen(); } }, true);
+// by voice: "टीवी की सूची दिखाओ", "आज टीवी पर क्या है", "कौन से चैनल पर क्या चल रहा है"
+const SCHED_LIST = /(सूची|लिस्ट|list|गाइड|guide)/i;
+const SCHED_TV = /(टीवी|टी वी|tv|चैनल|channel|कार्यक्रम|प्रोग्राम|program|सीरियल|serial|धारावाहिक|फ़िल्म|फिल्म|film|movie|पिक्चर)/i;
+const SCHED_ASK = /((टीवी|टी वी|tv) पर (आज |अभी )?क्या (है|चल रहा|आ रहा|आएगा)|(किस|कौन ?से|कौन ?सी) चैनल पर क्या|what'?s on (tv|today))/i;
+function schedVoice(text, dry) {
+  const t = String(text || '').trim(); if (!t || t.length > 100) return false;
+  if (!((SCHED_LIST.test(t) && SCHED_TV.test(t)) || SCHED_ASK.test(t))) return false;
+  if (dry) return true;
+  try { if (TALK.open && window.talkClose) window.talkClose(); } catch (e) {}
+  schedOpen(); return true;
+}
+if (typeof liveVoice === 'function') { const lvBase6 = liveVoice; liveVoice = function (t, dry) { return schedVoice(t, dry) || lvBase6(t, dry); }; }
 </script>
 <!-- a separate script: runs even if something above failed, so the page never stays faded -->
 <script>document.documentElement.classList.remove('booting');</script>
