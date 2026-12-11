@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>आज की रील – मंज़ूरी</title>
+<style>
+  :root { --bg: #fffaf5; --card: #ffffff; --ink: #3b2414; --muted: #7c5a44; --accent: #c2410c; --line: #fde3cf; --ok: #15803d; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c140f; --card: #271c15; --ink: #f6e9df; --muted: #cdb3a1; --accent: #fb923c; --line: #3d2b20; --ok: #4ade80; } }
+  :root[data-theme="dark"] { --bg: #1c140f; --card: #271c15; --ink: #f6e9df; --muted: #cdb3a1; --accent: #fb923c; --line: #3d2b20; --ok: #4ade80; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, "Noto Sans Devanagari", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { color: var(--accent); font-size: 24px; margin: 0 0 2px; }
+  h2 { font-size: 18px; margin: 22px 0 6px; color: var(--accent); }
+  .muted { color: var(--muted); font-size: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+  video { display: block; width: 100%; max-width: 360px; aspect-ratio: 9/16; margin: 10px auto; border-radius: 16px; background: #000; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+  button, .btn { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 14px 18px; cursor: pointer; text-decoration: none; display: inline-block; min-height: 48px; }
+  .yes { background: var(--ok); color: #fff; flex: 1; } .no { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+  .btn { background: var(--accent); color: #fff; }
+  ol { padding-left: 22px; margin: 6px 0; } li { margin: 6px 0; }
+  .say { color: var(--muted); font-size: 15px; }
+  textarea { width: 100%; min-height: 120px; font: 14px/1.5 system-ui, "Noto Sans Devanagari", sans-serif; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--bg); color: var(--ink); }
+  .cap { margin: 12px 0; } .cap b { display: block; margin-bottom: 4px; } .cap button { margin-top: 6px; padding: 8px 14px; min-height: 40px; background: var(--line); color: var(--ink); }
+  .status { font-weight: 700; padding: 10px 14px; border-radius: 12px; background: var(--line); }
+  .checklist li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>आज की ख़बरों की रील</h1>
+  <p class="muted" id="when">लोड हो रहा है…</p>
+  <div id="box"></div>
+</main>
+<script>
+(() => {
+  const N8N = 'https://app.sadasneha.in/webhook';
+  const q = new URLSearchParams(location.search), date = q.get('d') || '', t = q.get('t') || '';
+  const box = document.getElementById('box'), when = document.getElementById('when');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const STATUS = { draft: 'वीडियो बन रहा है – थोड़ी देर में फिर खोलिए।', ready: 'देखिए, फिर मंज़ूरी दीजिए।', approved: '✅ आपने मंज़ूरी दे दी है। नीचे से डाउनलोड करके पोस्ट कीजिए।', skipped: 'आपने आज की रील छोड़ दी। कुछ पोस्ट नहीं होगा।', blocked: 'आज रील नहीं बनी।' };
+  function show(r) {
+    if (!r || !r.ok) { when.textContent = 'यह लिंक सही नहीं है या पुराना हो गया है।'; return; }
+    when.textContent = r.dateHi;
+    const items = r.segs.filter((s) => /^n\d$/.test(s.k));
+    let h = `<p class="status">${esc(STATUS[r.status] || r.status)}</p>`;
+    if (r.video) h += `<video controls playsinline preload="metadata" poster="${esc(r.poster)}" src="${esc(r.video)}"></video>`;
+    h += `<h2>ख़बरें और स्नेहा के शब्द</h2><div class="card"><ol>${items.map((s) => `<li><b>${esc(s.head)}</b> <span class="muted">${esc(s.src)}</span><div class="say">${esc(s.say)}</div></li>`).join('')}</ol></div>`;
+    if (r.checked && r.checked.length) h += `<p class="muted">जाँचा गया: ${r.checked.map(esc).join(' · ')}</p>`;
+    if (r.status === 'ready') h += `<div class="row"><button class="yes" data-a="approve">✅ मंज़ूर – पोस्ट के लिए तैयार</button><button class="no" data-a="skip">आज नहीं</button></div>`;
+    if (r.status === 'approved') {
+      h += `<div class="row"><a class="btn" href="${esc(r.video)}" download>⬇️ वीडियो डाउनलोड करें</a></div>`;
+      h += `<h2>पोस्ट करते समय</h2><div class="card"><ul class="checklist">
+        <li>YouTube: Shorts में अपलोड करते समय <b>"Altered or synthetic content" → Yes</b> चुनें।</li>
+        <li>Instagram / Facebook: Reel डालते समय <b>Advanced settings → "AI label" चालू</b> करें।</li>
+        <li>नीचे का लिखा हुआ ही कॉपी करें – इसमें बताया गया है कि स्नेहा डिजिटल प्रस्तोता है।</li></ul></div>`;
+      const c = r.captions || {};
+      const caps = [['YouTube – शीर्षक', c.youtube && c.youtube.title], ['YouTube – विवरण', c.youtube && c.youtube.description], ['Facebook', c.facebook], ['Instagram', c.instagram], ['WhatsApp चैनल', c.whatsapp]];
+      h += caps.filter((x) => x[1]).map((x, i) => `<div class="cap"><b>${esc(x[0])}</b><textarea readonly id="c${i}">${esc(x[1])}</textarea><button data-copy="c${i}">कॉपी करें</button></div>`).join('');
+    }
+    box.innerHTML = h;
+  }
+  function load() {
+    fetch(`${N8N}/reel-view?date=${encodeURIComponent(date)}&t=${encodeURIComponent(t)}`, { cache: 'no-store' })
+      .then((r) => r.json()).then(show).catch(() => { when.textContent = 'सर्वर से जवाब नहीं आया। थोड़ी देर में फिर खोलिए।'; });
+  }
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.copy) { const el = document.getElementById(b.dataset.copy); el.select(); (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject()).catch(() => document.execCommand('copy')); b.textContent = '✔ कॉपी हो गया'; return; }
+    if (!b.dataset.a) return;
+    if (b.dataset.a === 'skip' && !confirm('आज की रील छोड़ दें?')) return;
+    box.querySelectorAll('button[data-a]').forEach((x) => { x.disabled = true; });
+    fetch(`${N8N}/reel-decide`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date, t, a: b.dataset.a }) })
+      .then((r) => r.json()).then(load).catch(() => { alert('जवाब नहीं गया, फिर कोशिश कीजिए।'); load(); });
+  });
+  load();
+})();
+</script>
+</body>
+</html>

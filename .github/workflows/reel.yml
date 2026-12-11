@@ -1,0 +1,73 @@
+# SadaSneha daily news reel (source: ghar-sarthi/social/reel; copied here by tools/deploy-app.sh).
+# Each morning n8n writes the day's script (06:40 India time). This draws the video on GitHub's free machine,
+# keeps it as a release of this repository, and tells n8n it is ready; the founder then gets the review email.
+# No keys live here: the script and Sneha's voice come from our own n8n server.
+name: Daily news reel
+on:
+  schedule:
+    - cron: '20 1 * * *'   # 06:50 India time
+    - cron: '20 2 * * *'   # 07:50, in case the first run was early or failed
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Date (YYYY-MM-DD), blank for today in India'
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: reel
+  cancel-in-progress: false
+jobs:
+  reel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: reel-maker
+      - name: Which day
+        id: day
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          D="${{ github.event.inputs.date }}"
+          [ -n "$D" ] || D=$(TZ=Asia/Kolkata date +%F)
+          echo "date=$D" >> "$GITHUB_OUTPUT"
+          if gh release view "reel-$D" >/dev/null 2>&1; then echo "already made for $D"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Tools
+        if: steps.day.outputs.skip != '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-color-emoji >/dev/null
+          cd reel-maker && npm init -y >/dev/null && npm i -s playwright-core@1.49.1
+      - name: Draw the reel
+        id: draw
+        if: steps.day.outputs.skip != '1'
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          set +e
+          node reel-maker/render.js "${{ steps.day.outputs.date }}" out
+          code=$?
+          if [ $code -eq 3 ]; then echo "none=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          exit $code
+      - name: Keep it as a release and tell n8n
+        if: steps.day.outputs.skip != '1' && steps.draw.outputs.none != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          D="${{ steps.day.outputs.date }}"
+          gh release create "reel-$D" out/reel.mp4 out/poster.jpg --title "News reel $D" \
+            --notes "SadaSneha daily news reel (draft until the founder approves). Presenter Sneha is a digital voice and face." --latest=false
+          URL="https://github.com/${{ github.repository }}/releases/download/reel-$D/reel.mp4"
+          curl -fsS -X POST https://app.sadasneha.in/webhook/reel-ready -H 'Content-Type: application/json' \
+            -d "{\"date\":\"$D\",\"video\":\"$URL\"}"
+      - name: Remove reels older than 30 days
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OLD=$(TZ=Asia/Kolkata date -d '30 days ago' +%F)
+          gh release list --limit 200 --json tagName -q '.[].tagName' | grep '^reel-' | while read t; do
+            [ "${t#reel-}" \< "$OLD" ] && gh release delete "$t" --cleanup-tag -y || true
+          done
