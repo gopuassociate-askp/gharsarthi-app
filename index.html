@@ -1182,7 +1182,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v232';</script>
+<script>window.__WEB = 'v233';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -3509,7 +3509,7 @@ $('#like-bhakti').addEventListener('change', (e) => { likes.bhakti = e.target.ch
 $('#like-news').addEventListener('change', (e) => { likes.news = e.target.checked; saveLikes(); showLikes(); });
 $('#like-radio').addEventListener('change', (e) => { likes.radio = e.target.checked; saveLikes(); showLikes(); });
 // iPhone: the App Store page of the NewsOnAir app
-if (/iPhone|iPad|iPod/.test(navigator.userAgent)) $('#radio-app').href = 'https://apps.apple.com/in/app/newsonair/id1450030867';
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) && document.getElementById('radio-app')) document.getElementById('radio-app').href = 'https://apps.apple.com/in/app/newsonair/id1450030867';   // the link may be gone: never stop the app on iPhones (auto-repair, 12 Dec 2026)
 fs.addEventListener('change', () => { likes.faith = fs.value; saveLikes(); showLikes(); });
 showLikes();
 
