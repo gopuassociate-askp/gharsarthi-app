@@ -636,21 +636,27 @@ body.sing-on { overflow: hidden; }
 .sing-row.on b { color: #16a34a; }
 /* 🎬 सफ़रनामा (55-safar.js): one line per actor; tap opens, tap again closes */
 .safar-tip { margin: 4px 0 8px; font-size: 16px; color: #9a3412; }
-.safar-a { border: 2px solid #fdba74; border-radius: 16px; background: #fff; margin: 0 0 8px; overflow: hidden; }
-.safar-a > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 14px 16px; min-height: 56px; }
-.safar-a > summary::-webkit-details-marker { display: none; }
-.safar-a > summary b { flex: 1; font-size: 21px; color: #7c2d12; line-height: 1.25; }
-.safar-a > summary small { font-size: 14px; color: #9a3412; }
-.safar-a > summary::after { content: '▾'; font-size: 22px; color: #ea580c; transition: transform .2s; }
-.safar-a[open] > summary { background: #ffedd5; } .safar-a[open] > summary::after { transform: rotate(180deg); }
+.safar-a { width: 100%; display: flex; align-items: center; gap: 12px; border: 2px solid #fdba74; border-radius: 16px; background: #fff; margin: 0 0 8px; padding: 12px 16px; min-height: 64px; font: inherit; text-align: left; cursor: pointer; }
+.safar-a b { flex: 1; font-size: 21px; color: #7c2d12; line-height: 1.25; }
+.safar-go { font-size: 30px; color: #ea580c; line-height: 1; }
+.safar-name { margin: 4px 0 10px; font-size: 26px; color: #7c2d12; text-align: center; }
 .safar-list { padding: 0 0 6px; }
 .safar-face { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: top; flex: none; background: #fde68a; }
 .safar-noface { display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
-.safar-body { padding: 4px 16px 14px; }
+.safar-body { padding: 4px 0 20px; }
 .safar-photo { display: block; width: 100%; max-width: 260px; margin: 6px auto 10px; border-radius: 14px; }
 .safar-life p { font-size: 19px; line-height: 1.6; color: #1f2937; margin: 0 0 10px; }
 .safar-h { margin: 16px 0 6px; font-size: 19px; color: #9a3412; }
 .safar-src { font-size: 14px !important; color: #6b7280 !important; } .safar-src a { color: #9a3412; }
+.safar-fsum { font-size: 16px !important; color: #6b7280 !important; }
+.safar-dec { margin: 14px 0 6px !important; font-size: 17px !important; font-weight: 800; color: #7c2d12 !important; } .safar-dec small { font-weight: 400; color: #9a3412; }
+.safar-film { border-bottom: 1px solid #fed7aa; }
+.safar-film > summary { list-style: none; cursor: pointer; display: flex; gap: 12px; align-items: baseline; padding: 10px 2px; min-height: 44px; }
+.safar-film > summary::-webkit-details-marker { display: none; }
+.safar-film > summary::after { content: '▾'; margin-left: auto; color: #ea580c; } .safar-film[open] > summary::after { content: '▴'; }
+.safar-fy { flex: none; width: 48px; font-size: 16px; font-weight: 800; color: #9a3412; }
+.safar-fn { font-size: 19px; color: #1f2937; line-height: 1.3; } .safar-fn small { display: block; font-size: 14px; color: #6b7280; }
+.safar-fd { padding: 0 0 10px 60px; } .safar-fd p { font-size: 17px !important; margin: 0 0 6px !important; }
 .safar-close { display: block; width: 100%; margin-top: 10px; border: 2px solid #fdba74; border-radius: 14px; background: #fff7ed; padding: 12px; font: inherit; font-size: 18px; font-weight: 800; color: #9a3412; }
 .puja-top { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .puja-q { border: 0; border-radius: 14px; padding: 14px 10px; font: inherit; font-size: 18px; font-weight: 800; background: #ea580c; color: #fff; text-align: left; line-height: 1.25; }
@@ -1200,7 +1206,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v234';</script>
+<script>window.__WEB = 'v235';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -10826,7 +10832,7 @@ if (typeof liveVoice === 'function') { const lvBase6 = liveVoice; liveVoice = fu
 // जन्म, शुरुआती जीवन, फ़िल्मी सफ़र, निजी जीवन, सम्मान (Wikipedia, CC BY-SA, source shown; tools/build-safarnama-life.py →
 // safar/<key>.json, fetched only when the name is opened). Below it, if there are any, their old interviews and programmes
 // (official channels; tools/build-safarnama.py). Tap the name again: it closes. Only one name is open at a time.
-const SAFAR = { data: null, open: '', life: {} };
+const SAFAR = { data: null, cur: '', scroll: 0, life: {} };
 async function safarLoad() {
   if (SAFAR.data) return SAFAR.data;
   try { SAFAR.data = await (await fetch('safarnama.json', { cache: 'no-cache' })).json(); } catch (e) { SAFAR.data = { actors: [] }; }
@@ -10854,61 +10860,86 @@ function safarStory(a, L) {
   const src = [L.src_hi && !en ? `<a href="${esc(L.src_hi)}" target="_blank" rel="noopener">हिंदी विकिपीडिया</a>` : '', L.src_en && (en || hiLen < 1500) ? `<a href="${esc(L.src_en)}" target="_blank" rel="noopener">English Wikipedia</a>` : ''].filter(Boolean).join(' · ');
   return h + (src ? `<p class="safar-src">${T('स्रोत', 'Source')}: ${src} (CC BY-SA 4.0)</p>` : '');
 }
-async function safarFill(d) {
-  const a = ((SAFAR.data && SAFAR.data.actors) || []).find((x) => x.key === d.dataset.sa); const box = d.querySelector('.safar-life');
-  if (!a || !box || box.dataset.done) return;
-  if (!a.life) { box.remove(); return; }
-  box.innerHTML = `<p class="sing-wait">${T('एक पल…', 'One moment…')}</p>`;
-  const L = await safarLife(a.key);
-  box.dataset.done = '1';
-  box.innerHTML = L ? safarStory(a, L) : `<p class="muted">${T('अभी खुल नहीं पाया – थोड़ी देर बाद फिर छूइए।', 'Could not open now – try again in a little while.')}</p>`;
-  if (!L) delete box.dataset.done;
+// his films (Wikidata): the count, then by decade; each film opens to its director, music, producer and co-stars
+const safarFT = (t) => String(t || '').replace(/\s*\((\d{4}\s*)?(फ़िल्म|फिल्म|film|Hindi film|हिन्दी फ़िल्म)\)\s*$/i, '');
+function safarFilms(L) {
+  const F = (L.films || []).filter((f) => f.en || f.hi); if (!F.length) return '';
+  const ys = F.map((f) => f.y).filter(Boolean), dec = {};
+  for (const f of F) { const k = f.y ? Math.floor(f.y / 10) * 10 : 0; (dec[k] = dec[k] || []).push(f); }
+  const line = (lab, l) => (l && l.length ? `<p><b>${lab}:</b> ${esc(l.join(', '))}</p>` : '');
+  const one = (f) => { const hi = safarFT(f.hi), en = safarFT(f.en), name = T(hi || en, en || hi);
+    return `<details class="safar-film"><summary><span class="safar-fy">${f.y || '–'}</span><span class="safar-fn">${esc(name)}${hi && en && T(1, 0) ? `<small>${esc(en)}</small>` : ''}</span></summary><div class="safar-fd">` +
+      line(T('निर्देशक', 'Director'), f.dir) + line(T('संगीत', 'Music'), f.mus) + line(T('निर्माता', 'Producer'), f.pro) + line(T('साथी कलाकार', 'Also starring'), f.cast) +
+      (f.dir.length + f.mus.length + f.pro.length + f.cast.length ? '' : `<p class="muted">${T('इस फ़िल्म की और जानकारी अभी दर्ज नहीं है।', 'No more details recorded yet.')}</p>`) + '</div></details>'; };
+  return `<h4 class="safar-h">🎞️ ${T('फ़िल्में', 'Films')} – ${T('कुल', 'in all')} ${F.length}</h4>` +
+    (ys.length ? `<p class="safar-fsum">${T(`पहली फ़िल्म ${Math.min(...ys)} में, आख़िरी ${Math.max(...ys)} में। किसी फ़िल्म को छूइए – निर्देशक, संगीत, निर्माता और साथी कलाकार दिखेंगे।`, `First film ${Math.min(...ys)}, last ${Math.max(...ys)}. Tap a film for its director, music, producer and cast.`)}</p>` : '') +
+    Object.keys(dec).sort().map((k) => `<p class="safar-dec">${+k ? T(`${k} का दशक`, `The ${k}s`) : T('साल दर्ज नहीं', 'Year not recorded')} <small>(${dec[k].length})</small></p>` + dec[k].map(one).join('')).join('') +
+    `<p class="safar-src">${T('फ़िल्मों की सूची', 'Film list')}: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> – ${T('कुछ पुरानी फ़िल्में छूट सकती हैं', 'some old films may be missing')}</p>`;
 }
 async function safarOpen(key) {
   ulog('tap', 'safar-open', null, key || '');
   const r = singEl(); r.classList.remove('hidden'); document.body.classList.add('sing-on'); SING.mode = 'safar';
-  try { history.pushState({ sing: 1, view: (history.state && history.state.view) || '' }, ''); } catch (e) {}
+  try { const v = (history.state && history.state.view) || ''; history.pushState({ sing: 1, view: v }, ''); if (key) history.pushState({ sing: 2, view: v }, ''); } catch (e) {}
   $('#sing-body').innerHTML = `<p class="sing-wait">${T('एक पल…', 'One moment…')}</p>`;
   await safarLoad();
-  if (key) SAFAR.open = key;
-  safarGrid();
-  if (key) { const d = $(`#sing-body details[data-sa="${key}"]`); if (d) setTimeout(() => d.scrollIntoView({ block: 'start' }), 30); }
+  SAFAR.scroll = 0;
+  if (key) safarActor(key); else safarGrid();
 }
+// the list of names (founder, 12 Dec 2026: "when you click the actor's name, it should open separately… बंद करें and then
+// again the back screen comes"): a name opens that person's own page; बंद करें / ← वापस / the phone's back return here
+const safarFace = (a) => (a.img ? `<img class="safar-face" src="${esc(a.img.replace(/\/\d+px-/, '/120px-'))}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;safar-face safar-noface&quot;>🎬</span>'">` : '<span class="safar-face safar-noface">🎬</span>');
 function safarGrid() {
-  SING.mode = 'safar'; $('#sing-h').textContent = T('🎬 सफ़रनामा – पुराने कलाकारों का जीवन', '🎬 Safarnama – lives of the old film stars');
+  SING.mode = 'safar'; SAFAR.cur = ''; $('#sing-h').textContent = T('🎬 सफ़रनामा – पुराने कलाकारों का जीवन', '🎬 Safarnama – lives of the old film stars');
   const A = ((SAFAR.data && SAFAR.data.actors) || []).filter(safarHas);
-  const row = (a, x, i) => `<button type="button" class="sing-row" data-sa="${esc(a.key)}" data-sv="${i}"><img src="https://i.ytimg.com/vi/${esc(x.id)}/mqdefault.jpg" alt="" loading="lazy"><span><b>${esc(singTitle(x.t))}</b><small>${esc(x.ch || '')}${x.len ? ' · ' + esc(x.len) : ''}</small></span></button>`;
-  const one = (a) => { const l = safarItems(a);
-    return `<details class="safar-a" data-sa="${esc(a.key)}"${SAFAR.open === a.key ? ' open' : ''}><summary>${a.img ? `<img class="safar-face" src="${esc(a.img.replace(/\/\d+px-/, '/120px-'))}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;safar-face safar-noface&quot;>🎬</span>'">` : '<span class="safar-face safar-noface">🎬</span>'}<b>${esc(T(a.hi, a.en))}</b></summary>` +
-      `<div class="safar-body">${a.img ? `<img class="safar-photo" src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<div class="safar-life"></div>` +
-      (l.length ? `<h4 class="safar-h">📺 ${T('देखिए – उनके पुराने इंटरव्यू और कार्यक्रम', 'Watch – their old interviews and programmes')}</h4><div class="safar-list">${l.map((x, i) => row(a, x, i)).join('')}</div>` : '') +
-      `<button type="button" class="safar-close" data-sclose="${esc(a.key)}">▲ ${T('बंद कीजिए', 'Close')}</button></div></details>`; };
+  const one = (a) => `<button type="button" class="safar-a" data-sa="${esc(a.key)}">${safarFace(a)}<b>${esc(T(a.hi, a.en))}</b><span class="safar-go">›</span></button>`;
   const m = A.filter((a) => a.g !== 'f'), f = A.filter((a) => a.g === 'f');
-  $('#sing-body').innerHTML = (A.length ? `<p class="safar-tip">${T('किसी नाम को छूइए – उनका पूरा जीवन-सफ़र खुलेगा। नाम को फिर छूइए – बंद हो जाएगा।', 'Tap a name to open their life story. Tap the name again to close it.')}</p>` : '') +
+  $('#sing-body').innerHTML = (A.length ? `<p class="safar-tip">${T('किसी नाम को छूइए – उनका पूरा जीवन-सफ़र और सारी फ़िल्में खुलेंगी।', 'Tap a name to open their life story and films.')}</p>` : '') +
     (m.length ? `<h3 class="sing-kind">🎭 ${T('अभिनेता', 'Actors')}</h3>` + m.map(one).join('') : '') +
     (f.length ? `<h3 class="sing-kind">🌸 ${T('अभिनेत्रियाँ', 'Actresses')}</h3>` + f.map(one).join('') : '') ||
     `<p class="sing-wait">${T('सूची अभी तैयार हो रही है।', 'The list is being prepared.')}</p>`;
-  const o = SAFAR.open && $(`#sing-body details[data-sa="${SAFAR.open}"]`); if (o) safarFill(o);
+  const sc = SAFAR.scroll || 0; $('#sing-body').scrollTop = sc; setTimeout(() => { $('#sing-body').scrollTop = sc; }, 30);
 }
-// one name open at a time: opening one closes the one that was open
-document.addEventListener('toggle', (e) => {
-  const d = e.target; if (!(d instanceof HTMLElement) || !d.matches || !d.matches('#sing details.safar-a')) return;
-  if (d.open) {
-    SAFAR.open = d.dataset.sa; ulog('tap', 'safar-actor', null, d.dataset.sa); safarFill(d);
-    document.querySelectorAll('#sing details.safar-a[open]').forEach((o) => { if (o !== d) o.open = false; });
-    setTimeout(() => { try { d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) {} }, 30);
-  } else if (SAFAR.open === d.dataset.sa) SAFAR.open = '';
-}, true);
+// one person's own page: photo, life story, films, old interviews, and बंद करें at the end
+function safarActor(key) {
+  const a = ((SAFAR.data && SAFAR.data.actors) || []).find((x) => x.key === key); if (!a) { safarGrid(); return; }
+  SAFAR.cur = key; ulog('tap', 'safar-actor', null, key);
+  $('#sing-h').textContent = '🎬 ' + T(a.hi, a.en);
+  const l = safarItems(a);
+  const row = (x, i) => `<button type="button" class="sing-row" data-sa="${esc(a.key)}" data-sv="${i}"><img src="https://i.ytimg.com/vi/${esc(x.id)}/mqdefault.jpg" alt="" loading="lazy"><span><b>${esc(singTitle(x.t))}</b><small>${esc(x.ch || '')}${x.len ? ' · ' + esc(x.len) : ''}</small></span></button>`;
+  $('#sing-body').innerHTML = `<div class="safar-body">${a.img ? `<img class="safar-photo" src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}` +
+    `<h2 class="safar-name">${esc(T(a.hi, a.en))}</h2><div class="safar-life"></div>` +
+    (l.length ? `<h4 class="safar-h">📺 ${T('देखिए – उनके पुराने इंटरव्यू और कार्यक्रम', 'Watch – their old interviews and programmes')}</h4><div class="safar-list">${l.map(row).join('')}</div>` : '') +
+    `<button type="button" class="safar-close" data-sclose="1">✖ ${T('बंद करें', 'Close')}</button></div>`;
+  $('#sing-body').scrollTop = 0;
+  safarFill($('#sing-body .safar-body'), a);
+}
+async function safarFill(box0, a) {
+  const box = box0 && box0.querySelector('.safar-life'); if (!box) return;
+  if (!a.life) { box.remove(); return; }
+  box.innerHTML = `<p class="sing-wait">${T('एक पल…', 'One moment…')}</p>`;
+  const L = await safarLife(a.key);
+  if (SAFAR.cur !== a.key) return;
+  box.innerHTML = L ? safarStory(a, L) + safarFilms(L) : `<p class="muted">${T('अभी खुल नहीं पाया – थोड़ी देर बाद फिर कोशिश कीजिए।', 'Could not open now – try again in a little while.')}</p>`;
+}
+const safarBack = () => { if (history.state && history.state.sing === 2) { try { history.back(); return; } catch (x) {} } safarGrid(); };
 document.addEventListener('click', (e) => {
   const t = e.target.closest('#t-safar, [data-safar]'); if (t) { e.stopPropagation(); safarOpen((t.dataset && t.dataset.safar) || ''); return; }
   if (SING.mode !== 'safar') return;
-  if (e.target.closest('#sing [data-sback]')) { e.stopPropagation(); singClose(); return; }
-  const c = e.target.closest('#sing [data-sclose]'); if (c) { e.stopPropagation(); const d = c.closest('details'); if (d) { d.open = false; try { d.scrollIntoView({ block: 'start' }); } catch (x) {} } return; }
-  const v = e.target.closest('#sing [data-sv]'); if (!v) return;
-  e.stopPropagation();
-  const a = ((SAFAR.data && SAFAR.data.actors) || []).find((x) => x.key === v.dataset.sa); if (!a) return;
-  SING.cur = { key: 'safar-' + a.key, hi: a.hi, en: a.en, items: safarItems(a) };
-  singPlay(+v.dataset.sv);
+  if (e.target.closest('#sing [data-sback]')) { e.stopPropagation(); if (SAFAR.cur) safarBack(); else singClose(); return; }
+  if (e.target.closest('#sing [data-sclose]')) { e.stopPropagation(); safarBack(); return; }
+  const v = e.target.closest('#sing [data-sv]');
+  if (v) {
+    e.stopPropagation();
+    const a = ((SAFAR.data && SAFAR.data.actors) || []).find((x) => x.key === v.dataset.sa); if (!a) return;
+    SING.cur = { key: 'safar-' + a.key, hi: a.hi, en: a.en, items: safarItems(a) };
+    singPlay(+v.dataset.sv); return;
+  }
+  const n = e.target.closest('#sing button.safar-a[data-sa]');
+  if (n) {
+    e.stopPropagation(); SAFAR.scroll = $('#sing-body').scrollTop;
+    try { history.pushState({ sing: 2, view: (history.state && history.state.view) || '' }, ''); } catch (x) {}
+    safarActor(n.dataset.sa);
+  }
 }, true);
 // by voice: "सफ़रनामा खोलो", "दिलीप कुमार का सफ़रनामा", "मधुबाला की जीवनी दिखाओ"
 const SAFAR_SAY = /(सफ़रनामा|सफरनामा|safarnama|जीवनी|जीवन[\s-]?(सफ़र|सफर|कहानी|गाथा)|life story|biography)/i;
