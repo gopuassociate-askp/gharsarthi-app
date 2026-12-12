@@ -1182,7 +1182,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v231';</script>
+<script>window.__WEB = 'v232';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -4499,7 +4499,7 @@ function radioOpen() {
       const title = st === 'India' ? T('पूरे देश के', 'All India') : (st === myState ? '⭐ ' : '') + st;
       if (first) { const h = document.createElement('p'); h.className = 'pl-head'; h.textContent = title; box.append(h); list.forEach((x) => box.append(row(x))); first = false; continue; }
       const d = document.createElement('details'); d.className = 'msg-fold';
-      d.innerHTML = `<summary><b>${esc(title)}</b><small>${list.length} ${T('स्टेशन', 'stations')}</small></summary>`;
+      d.innerHTML = `<summary><b>${esc(title)}</b></summary>`;
       const inner = document.createElement('div'); inner.className = 'radio-list'; list.forEach((x) => inner.append(row(x))); d.append(inner); box.append(d); } };
   sel.onchange = drawReg; drawReg();
   // the world: two well-known apps that carry their own licences (they open outside SadaSneha)
@@ -10492,7 +10492,7 @@ function singGrid() {
   $('#sing-body').innerHTML = SING_KIND.map(([k, hi, en]) => {
     const l = A.filter((a) => a.kind === k && singItems(a).length);
     if (k === 'lok') l.sort((a, b) => singMine(b) - singMine(a));
-    return l.length ? `<h3 class="sing-kind">${T(hi, en)}</h3><div class="sing-grid">` + l.map((a) => `<button type="button" class="sing-tile" data-art="${esc(a.key)}"><b>${esc(T(a.hi, a.en))}</b><small>${a.st ? esc(a.st.split('|').pop()) + (singMine(a) ? ' ⭐' : '') + ' · ' : ''}${singItems(a).length} ${T(k === 'shayari' ? 'वीडियो' : 'रिकॉर्डिंग', 'videos')}</small></button>`).join('') + '</div>' : '';
+    return l.length ? `<h3 class="sing-kind">${T(hi, en)}</h3><div class="sing-grid">` + l.map((a) => `<button type="button" class="sing-tile" data-art="${esc(a.key)}"><b>${esc(T(a.hi, a.en))}</b>${a.st || singMine(a) ? `<small>${a.st ? esc(a.st.split('|').pop()) : ''}${singMine(a) ? ' ⭐' : ''}</small>` : ''}</button>`).join('') + '</div>' : '';
   }).join('') || `<p class="sing-wait">${T('सूची अभी तैयार हो रही है।', 'The list is being prepared.')}</p>`;
   $('#sing-body').scrollTop = 0;
 }
@@ -10634,7 +10634,8 @@ async function pujaOpen(g, play) {
 // one screen: ⭐ the best-known prayers, one tap each (they play at once); then भगवान · आरती-कथा · मंदिर · ग्रंथ और संत
 const PUJA_TOP = ['hanuman_chalisa', 'jagdish', 'gayatri', 'mahamrityunjay', 'shiv_aarti', 'ambe_aarti', 'krishna_aarti', 'ganesh_aarti', 'om_namah_shivay', 'sunderkand', 'satyanarayan', 'gita_updesh'];
 const PUJA_SEC = [['🙏 भगवान', 'Gods', ['ganesh', 'shiv', 'hanuman', 'devi', 'ram', 'krishna', 'vishnu', 'grah', 'nadi', 'sai']],
-  ['🪔 आरती, अष्टक, कथा', 'Aarti, ashtak, katha', ['aarti', 'ashtak', 'vrat', 'gita', 'nitya', 'katha', 'sanskar']],
+  ['🪔 आरती, अष्टक, कथा', 'Aarti, ashtak, katha', ['aarti', 'ashtak', 'vrat', 'gita', 'nitya', 'katha']],
+  ['📿 कर्मकांड – पंडित जी के मंत्र', 'Karmakand – the priest\'s mantras', ['sanskar']],   // विवाह, गृह प्रवेश, संस्कार, हवन, श्राद्ध (founder, 12 Dec 2026)
   ['🛕 मंदिर और धाम', 'Temples', ['jyotir', 'uttar', 'madhya', 'paschim', 'purv', 'dakshin']],
   ['📜 ग्रंथ और संत', 'Scriptures & saints', ['sant', 'puran', 'veda']]];
 function pujaGrid() {
@@ -10698,6 +10699,7 @@ function pujaVoice(text, dry) {   // sync: the list is loaded when the app opens
   const story = /(कथा|कहानी|व्रत|katha|vrat|story)/i.test(t);   // "सोमवार को गाना सुनाओ" is not the Somvar vrat katha
   const e = t.length > 70 ? null : (PUJA.data.entries || []).find((x) => x.say && pujaOk1(x).length && (x.g !== 'vrat' || story) && new RegExp(x.say, 'i').test(t));
   if (e && (PUJA_VERB.test(t) || (bare && t.includes(e.hi.split(' – ')[0].toLowerCase())) || (bare && /(चालीसा|मंत्र|आरती|स्तोत्र|पाठ|कथा|अष्टक|chalisa|mantra|aarti|stotra|path|katha)/i.test(t)))) { g = e.g; play = pujaOk1(e)[0].id; }
+  else if (/(कर्मकांड|कर्मकाण्ड|karm ?kand|karmakand|पंडित जी के मंत्र)/i.test(t)) g = 'sanskar';
   else if (PUJA_PAGE.test(t) && (PUJA_VERB.test(t) || bare)) g = /(आरती|आरतियाँ|आरतियां|aarti|arti)/i.test(t) && !/(पूजा|पुजा|puja|pooja)/i.test(t) ? 'aarti' : '';
   else return false;
   if (dry) return true;
@@ -10744,7 +10746,7 @@ function schedHtml() {
   if (!cats.length) return h + `<p class="sc-note">${T('सूची आ रही है – थोड़ी देर में फिर खोलिए।', 'The list is on its way – please open again in a little while.')}</p>`;
   cats.forEach((c, i) => {
     const nl = c.lines.filter((x) => x.k === 'live').length, ns = c.lines.filter((x) => x.k === 'soon').length;
-    const sum = [nl ? `🔴 ${nl}` : '', ns ? `⏰ ${ns}` : '', `${c.lines.length} ${T('कार्यक्रम', 'shows')}`].filter(Boolean).join(' · ');
+    const sum = [nl ? `🔴 ${T('लाइव', 'live')}` : '', ns ? `⏰ ${T('आगे', 'soon')}` : ''].filter(Boolean).join(' · ');   // no totals for the public (founder, 12 Dec 2026)
     h += `<details class="sc-cat"${i === 0 && c.like > 0 ? ' open' : ''}><summary><span>${SCHED_IC[c.key] || '📺'} ${esc(T(c.hi, c.en))}</span><small>${esc(sum)}</small></summary>` +
       c.lines.slice(0, 40).map(schedLine).join('') + '</details>';
   });
@@ -10781,8 +10783,7 @@ function schedClose(back) {
 window.addEventListener('popstate', () => { const r = $('#sched'); if (r && !r.classList.contains('hidden')) schedClose(false); });
 // the button at the top of आपका टीवी (44-mytv.js)
 function schedRow() {
-  const n = (LVN.live || []).length + (LVN.soon || []).length + (LVN.today || []).length;
-  return `<button type="button" class="sc-open" data-sco="1">📋 ${T('आज की सूची – किस चैनल पर क्या', 'Today\'s list – what is on where')}${n ? ` <small>${n} ${T('कार्यक्रम', 'shows')}</small>` : ''}</button>`;
+  return `<button type="button" class="sc-open" data-sco="1">📋 ${T('आज की सूची – किस चैनल पर क्या', 'Today\'s list – what is on where')}</button>`;
 }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-sco]')) { e.stopPropagation(); schedOpen(); } }, true);
 // by voice: "टीवी की सूची दिखाओ", "आज टीवी पर क्या है", "कौन से चैनल पर क्या चल रहा है"

@@ -60,7 +60,7 @@
   .form-grid .wide { grid-column: 1 / -1; }
   .money { text-align: right; white-space: nowrap; }
 </style>
-<script>window.__WEB = 'v231';</script>
+<script>window.__WEB = 'v232';</script>
 </head>
 <body>
 <header><h1>SadaSneha · Admin</h1><span id="when" class="muted" style="color:#fff7"></span><a href="download/" target="_blank" rel="noopener" style="color:#fff;font-weight:600;text-decoration:none;border:1px solid #fff7;border-radius:999px;padding:4px 12px;margin-left:auto;white-space:nowrap" title="Download page of the CUSTOMER Android app (for elders and families). The admin panel has no APK – use ⊕ Admin app.">📲 Customer APK</a><button id="adm-install" title="Put this admin panel on your phone's home screen as its own app">⊕ Admin app</button><button id="adm-upd" title="Get the newest version of the admin panel">⬆ Update</button><button id="refresh" class="hidden">Refresh</button><button id="logout" class="hidden">Log out</button></header>
@@ -80,7 +80,7 @@
       <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" style="text-decoration:none" href="./?preview=1" target="_blank" rel="noopener">👀 Preview: new visitor journey</a><a class="btn" style="text-decoration:none;background:#7c3aed" href="./?demo=1" target="_blank" rel="noopener">🧪 Demo: an active family</a><a class="btn" style="text-decoration:none;background:#1e3a8a" href="./?demo=founder#talk" target="_blank" rel="noopener">👔 Talk to Sneha (as her boss)</a><a class="btn" style="text-decoration:none;background:#0f766e" href="./?demo=founder&amp;sakhi=1#talk" target="_blank" rel="noopener">💛 Talk to Sakhi (as her boss)</a></p>
       <p style="margin:10px 0 4px"><b>App screens (as people see them in the Android app)</b></p>
       <p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" style="text-decoration:none;background:#b45309" href="./?preview=1&amp;pv=start" target="_blank" rel="noopener">🚪 Sign-in: 3 doors</a><a class="btn" style="text-decoration:none;background:#be185d" href="./?preview=1&amp;pv=intro" target="_blank" rel="noopener">🎬 First sign-in: Sneha hands over to Sakhi</a><a class="btn" style="text-decoration:none;background:#0f766e" href="./?preview=1&amp;pv=free" target="_blank" rel="noopener">💛 Unpaid user: Sakhi only</a><a class="btn" style="text-decoration:none;background:#9a3412" href="./?preview=1&amp;pv=buy" target="_blank" rel="noopener">🌸 "Meet Sneha" window (for parents / for myself)</a><a class="btn" style="text-decoration:none;background:#7c3aed" href="./?demo=1&amp;pv=elder" target="_blank" rel="noopener">👵 Elder's phone (Sneha)</a><a class="btn" style="text-decoration:none;background:#1d4ed8" href="./?demo=1&amp;pv=phone" target="_blank" rel="noopener">📱 फ़ोन की तैयारी (phone readiness page)</a><a class="btn" style="text-decoration:none;background:#be185d" href="./?demo=1&amp;moods=1#talk" target="_blank" rel="noopener">😊 Expressions preview: Sneha</a><a class="btn" style="text-decoration:none;background:#0f766e" href="./?demo=founder&amp;sakhi=1&amp;moods=1#talk" target="_blank" rel="noopener">😊 Expressions preview: Sakhi</a></p>
-      <div class="tabs"><button data-tab="ops" class="on">Families &amp; calls</button><button data-tab="acc">Accounts</button><button data-tab="use">Usage &amp; errors</button><button data-tab="ev">Events</button><button data-tab="cost">खर्च / Costs</button><button data-tab="diary">डायरी / Diary</button></div>
+      <div class="tabs"><button data-tab="ops" class="on">Families &amp; calls</button><button data-tab="acc">Accounts</button><button data-tab="use">Usage &amp; errors</button><button data-tab="ev">Events</button><button data-tab="cost">खर्च / Costs</button><button data-tab="diary">डायरी / Diary</button><button data-tab="cnt">📊 सामग्री / Content</button></div>
     </div>
     <div id="t-cost" class="hidden">
       <div class="card"><h2>खर्च – Running costs <span class="muted" id="cost-when"></span></h2><div class="stats" id="cost-stats"></div>
@@ -89,6 +89,16 @@
       <div class="card"><h2>🚩 रिपोर्ट और 🗑 खाता मिटाने के अनुरोध – Reported replies and deletion requests</h2>
         <p class="muted">Deletion: confirm with the family (email or phone given at sign-up), then delete everything within 7 days (see delete-account page). Free users show as U-… (Users table).</p>
         <div class="tbl"><table><thead><tr><th>When</th><th>What</th><th>Account</th><th>They said / reported</th><th>Her reply</th></tr></thead><tbody id="cost-flags"></tbody></table></div></div>
+    </div>
+    <div id="t-cnt" class="hidden">
+      <div class="card"><h2>📊 सामग्री – How much is in the app <span class="muted" id="cnt-when"></span></h2>
+        <p class="muted">Only you see these counts; the public screens show none. Thin rows (fewer than 10) are marked 🟠 – add more there first.</p>
+        <div class="stats" id="cnt-stats"></div></div>
+      <div class="card"><h2>📺 आज की सूची – Today's list, per category (live · coming · new today)</h2><div class="tbl"><table><thead><tr><th>Category</th><th>🔴 Live</th><th>⏰ Coming</th><th>🆕 Today</th></tr></thead><tbody id="cnt-today"></tbody></table></div></div>
+      <div class="card"><h2>🎤 गायक – Singers and their recordings</h2><div class="tbl"><table><thead><tr><th>Kind</th><th>Singer</th><th>Recordings</th></tr></thead><tbody id="cnt-sing"></tbody></table></div></div>
+      <div class="card"><h2>🙏 पूजा-पाठ – Groups</h2><div class="tbl"><table><thead><tr><th>Group</th><th>Entries</th><th>Videos</th></tr></thead><tbody id="cnt-puja"></tbody></table></div></div>
+      <div class="card"><h2>📺 TV shelves (start list) · 🎵 Song lists</h2><div class="tbl"><table><thead><tr><th>Shelf</th><th>Items</th></tr></thead><tbody id="cnt-tv"></tbody></table></div></div>
+      <div class="card"><h2>📻 Radio stations per state</h2><div class="tbl"><table><thead><tr><th>State</th><th>Stations</th></tr></thead><tbody id="cnt-radio"></tbody></table></div></div>
     </div>
     <div id="t-diary" class="hidden">
       <div class="card"><h2>डायरी – What Sneha and Sakhi could not answer <span class="muted" id="dy-open"></span></h2>
@@ -263,13 +273,34 @@ const rs = (x) => '₹' + Number(x || 0).toLocaleString('en-IN', { maximumFracti
 const istToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
-  $('#t-ops').classList.toggle('hidden', b.dataset.tab !== 'ops'); $('#t-acc').classList.toggle('hidden', b.dataset.tab !== 'acc'); $('#t-use').classList.toggle('hidden', b.dataset.tab !== 'use'); $('#t-ev').classList.toggle('hidden', b.dataset.tab !== 'ev'); $('#t-cost').classList.toggle('hidden', b.dataset.tab !== 'cost');
+  $('#t-ops').classList.toggle('hidden', b.dataset.tab !== 'ops'); $('#t-acc').classList.toggle('hidden', b.dataset.tab !== 'acc'); $('#t-use').classList.toggle('hidden', b.dataset.tab !== 'use'); $('#t-ev').classList.toggle('hidden', b.dataset.tab !== 'ev'); $('#t-cost').classList.toggle('hidden', b.dataset.tab !== 'cost'); $('#t-cnt').classList.toggle('hidden', b.dataset.tab !== 'cnt');
   if (b.dataset.tab === 'acc') loadAccounts();
   if (b.dataset.tab === 'use') loadUsage(7);
   if (b.dataset.tab === 'ev') loadEvents();
   if (b.dataset.tab === 'cost') loadCosts();
   if (b.dataset.tab === 'diary') loadDiary();
+  if (b.dataset.tab === 'cnt') loadCounts();
 }));
+// ---- 📊 how much content is in the app (founder only; the public screens show no counts) ----
+async function loadCounts() {
+  const thin = (n) => (n < 10 ? ' 🟠' : '');
+  const rows = (o) => Object.entries(o).sort((a, b) => a[1] - b[1]).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v}${thin(v)}</td></tr>`).join('');
+  try {
+    const c = await (await fetch('content-counts.json', { cache: 'no-store' })).json();
+    $('#cnt-when').textContent = '· built ' + new Date(c.built).toLocaleString('en-IN');
+    const recs = c.singers.reduce((a, x) => a + x.n, 0), pv = c.puja.reduce((a, x) => a + x.videos, 0), rs = Object.values(c.radio).reduce((a, b) => a + b, 0), tvn = Object.values(c.tv).reduce((a, b) => a + b, 0);
+    $('#cnt-stats').innerHTML = [['Singers', c.singers.length], ['Singer recordings', recs], ['Puja videos', pv], ['Radio stations', rs], ['TV shelf items', tvn]].map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+    $('#cnt-sing').innerHTML = c.singers.slice().sort((a, b) => a.n - b.n).map((x) => `<tr><td>${esc(x.kind)}</td><td>${esc(x.hi)} – ${esc(x.en)}</td><td>${x.n}${thin(x.n)}</td></tr>`).join('');
+    $('#cnt-puja').innerHTML = c.puja.map((x) => `<tr><td>${esc(x.hi)}</td><td>${x.entries || '–'}</td><td>${x.entries ? x.videos + thin(x.videos) : 'collects from the other groups'}</td></tr>`).join('');
+    $('#cnt-tv').innerHTML = rows(c.tv) + Object.entries(c.songs).map(([k, v]) => `<tr><td>🎵 songs: ${esc(k)}</td><td>${v}</td></tr>`).join('');
+    $('#cnt-radio').innerHTML = rows(c.radio);
+  } catch (e) { $('#cnt-stats').textContent = 'Could not read the counts file.'; }
+  try {
+    const j = await (await fetch(API + 'live-now', { cache: 'no-store' })).json(), cats = {};
+    for (const [k, l] of [['live', j.live], ['soon', j.soon], ['today', j.today]]) for (const x of l || []) { const r = cats[x.cat] = cats[x.cat] || { live: 0, soon: 0, today: 0 }; r[k]++; }
+    $('#cnt-today').innerHTML = Object.entries(cats).sort((a, b) => (a[1].live + a[1].soon + a[1].today) - (b[1].live + b[1].soon + b[1].today)).map(([k, r]) => `<tr><td>${esc(k)}</td><td>${r.live}</td><td>${r.soon}</td><td>${r.today}</td></tr>`).join('');
+  } catch (e) { $('#cnt-today').innerHTML = '<tr><td colspan="4">Could not reach the live list.</td></tr>'; }
+}
 // ---- running costs: per family today and this month, free users together (estimates; see the note) ----
 async function loadCosts() {
   try {
