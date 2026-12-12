@@ -60,7 +60,7 @@
   .form-grid .wide { grid-column: 1 / -1; }
   .money { text-align: right; white-space: nowrap; }
 </style>
-<script>window.__WEB = 'v233';</script>
+<script>window.__WEB = 'v234';</script>
 </head>
 <body>
 <header><h1>SadaSneha · Admin</h1><span id="when" class="muted" style="color:#fff7"></span><a href="download/" target="_blank" rel="noopener" style="color:#fff;font-weight:600;text-decoration:none;border:1px solid #fff7;border-radius:999px;padding:4px 12px;margin-left:auto;white-space:nowrap" title="Download page of the CUSTOMER Android app (for elders and families). The admin panel has no APK – use ⊕ Admin app.">📲 Customer APK</a><button id="adm-install" title="Put this admin panel on your phone's home screen as its own app">⊕ Admin app</button><button id="adm-upd" title="Get the newest version of the admin panel">⬆ Update</button><button id="refresh" class="hidden">Refresh</button><button id="logout" class="hidden">Log out</button></header>
@@ -97,6 +97,7 @@
       <div class="card"><h2>📺 आज की सूची – Today's list, per category (live · coming · new today)</h2><div class="tbl"><table><thead><tr><th>Category</th><th>🔴 Live</th><th>⏰ Coming</th><th>🆕 Today</th></tr></thead><tbody id="cnt-today"></tbody></table></div></div>
       <div class="card"><h2>🎤 गायक – Singers and their recordings</h2><div class="tbl"><table><thead><tr><th>Kind</th><th>Singer</th><th>Recordings</th></tr></thead><tbody id="cnt-sing"></tbody></table></div></div>
       <div class="card"><h2>🙏 पूजा-पाठ – Groups</h2><div class="tbl"><table><thead><tr><th>Group</th><th>Entries</th><th>Videos</th></tr></thead><tbody id="cnt-puja"></tbody></table></div></div>
+      <div class="card"><h2>🎬 सफ़रनामा – Actors and their videos</h2><div class="tbl"><table><thead><tr><th>Actor</th><th>Life story</th><th>Videos</th></tr></thead><tbody id="cnt-safar"></tbody></table></div></div>
       <div class="card"><h2>📺 TV shelves (start list) · 🎵 Song lists</h2><div class="tbl"><table><thead><tr><th>Shelf</th><th>Items</th></tr></thead><tbody id="cnt-tv"></tbody></table></div></div>
       <div class="card"><h2>📻 Radio stations per state</h2><div class="tbl"><table><thead><tr><th>State</th><th>Stations</th></tr></thead><tbody id="cnt-radio"></tbody></table></div></div>
     </div>
@@ -291,6 +292,7 @@ async function loadCounts() {
     const recs = c.singers.reduce((a, x) => a + x.n, 0), pv = c.puja.reduce((a, x) => a + x.videos, 0), rs = Object.values(c.radio).reduce((a, b) => a + b, 0), tvn = Object.values(c.tv).reduce((a, b) => a + b, 0);
     $('#cnt-stats').innerHTML = [['Singers', c.singers.length], ['Singer recordings', recs], ['Puja videos', pv], ['Radio stations', rs], ['TV shelf items', tvn]].map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
     $('#cnt-sing').innerHTML = c.singers.slice().sort((a, b) => a.n - b.n).map((x) => `<tr><td>${esc(x.kind)}</td><td>${esc(x.hi)} – ${esc(x.en)}</td><td>${x.n}${thin(x.n)}</td></tr>`).join('');
+    $('#cnt-safar').innerHTML = (c.safar || []).slice().sort((a, b) => a.n - b.n).map((x) => `<tr><td>${esc(x.hi)} – ${esc(x.en)}</td><td>${x.life ? '✅' : '🟠 none'}</td><td>${x.n || 0}</td></tr>`).join('');
     $('#cnt-puja').innerHTML = c.puja.map((x) => `<tr><td>${esc(x.hi)}</td><td>${x.entries || '–'}</td><td>${x.entries ? x.videos + thin(x.videos) : 'collects from the other groups'}</td></tr>`).join('');
     $('#cnt-tv').innerHTML = rows(c.tv) + Object.entries(c.songs).map(([k, v]) => `<tr><td>🎵 songs: ${esc(k)}</td><td>${v}</td></tr>`).join('');
     $('#cnt-radio').innerHTML = rows(c.radio);

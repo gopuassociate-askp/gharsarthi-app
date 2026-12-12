@@ -634,6 +634,24 @@ body.sing-on { overflow: hidden; }
 .sing-row img { width: 120px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; flex: none; background: #fde68a; }
 .sing-row b { display: block; font-size: 18px; line-height: 1.3; color: #1f2937; } .sing-row small { display: block; font-size: 14px; color: #9a3412; margin-top: 2px; }
 .sing-row.on b { color: #16a34a; }
+/* 🎬 सफ़रनामा (55-safar.js): one line per actor; tap opens, tap again closes */
+.safar-tip { margin: 4px 0 8px; font-size: 16px; color: #9a3412; }
+.safar-a { border: 2px solid #fdba74; border-radius: 16px; background: #fff; margin: 0 0 8px; overflow: hidden; }
+.safar-a > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 14px 16px; min-height: 56px; }
+.safar-a > summary::-webkit-details-marker { display: none; }
+.safar-a > summary b { flex: 1; font-size: 21px; color: #7c2d12; line-height: 1.25; }
+.safar-a > summary small { font-size: 14px; color: #9a3412; }
+.safar-a > summary::after { content: '▾'; font-size: 22px; color: #ea580c; transition: transform .2s; }
+.safar-a[open] > summary { background: #ffedd5; } .safar-a[open] > summary::after { transform: rotate(180deg); }
+.safar-list { padding: 0 0 6px; }
+.safar-face { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: top; flex: none; background: #fde68a; }
+.safar-noface { display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
+.safar-body { padding: 4px 16px 14px; }
+.safar-photo { display: block; width: 100%; max-width: 260px; margin: 6px auto 10px; border-radius: 14px; }
+.safar-life p { font-size: 19px; line-height: 1.6; color: #1f2937; margin: 0 0 10px; }
+.safar-h { margin: 16px 0 6px; font-size: 19px; color: #9a3412; }
+.safar-src { font-size: 14px !important; color: #6b7280 !important; } .safar-src a { color: #9a3412; }
+.safar-close { display: block; width: 100%; margin-top: 10px; border: 2px solid #fdba74; border-radius: 14px; background: #fff7ed; padding: 12px; font: inherit; font-size: 18px; font-weight: 800; color: #9a3412; }
 .puja-top { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .puja-q { border: 0; border-radius: 14px; padding: 14px 10px; font: inherit; font-size: 18px; font-weight: 800; background: #ea580c; color: #fff; text-align: left; line-height: 1.25; }
 .puja-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -1182,7 +1200,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v233';</script>
+<script>window.__WEB = 'v234';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -1262,6 +1280,7 @@ body.sg-open { overflow: hidden; }
       <button class="tile" data-free="radio" data-like="old_songs bollywood bhajan ghazal english_music" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Songs & radio">गाने और रेडियो</span><small data-en="India and the world">भारत और दुनिया</small></button>
       <button class="tile" data-like="bhajan spiritual" data-puja="" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></span><span data-en="Puja &amp; aarti">पूजा-पाठ और आरती</span><small data-en="Aarti, chalisa, mantra, katha, temples">आरती · चालीसा · मंत्र · कथा · मंदिर</small></button>
       <button class="tile" data-free="tv" data-like="news cricket movies comedy" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-tv"/></svg></span><span data-en="TV">टीवी</span><small data-en="News, cricket, films">ख़बरें, क्रिकेट, फ़िल्में</small></button>
+      <button class="tile" data-like="movies old_songs" data-safar="" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-clapperboard"/></svg></span><span data-en="Safarnama">सफ़रनामा</span><small data-en="Lives of the old film stars">पुराने कलाकारों का जीवन-सफ़र</small></button>
       <button class="tile" data-free="fun" data-like="yoga spiritual games learning" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-gamepad-2"/></svg></span><span data-en="Yoga, satsang & games">योग, सत्संग और खेल</span><small data-en="Ludo · yoga · satsang">लूडो · योग · सत्संग</small></button>
       <button class="tile sos" id="f-help" type="button"><svg class="ico" aria-hidden="true"><use href="#i-siren"/></svg> <span data-en="Help – call 108">मदद – 108 पर फ़ोन</span></button>
     </div>
@@ -1502,6 +1521,7 @@ body.sg-open { overflow: hidden; }
       <button class="tile" data-go="radio" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-radio"/></svg></span><span data-en="Radio">रेडियो</span><small data-en="Vividh Bharati, news">विविध भारती · समाचार</small></button>
       <button class="tile" id="t-songs" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Songs & bhajans">गाने और भजन</span><small data-en="Sneha plays them">स्नेहा सुनाएगी</small></button>
       <button class="tile" id="t-singers" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Singers &amp; ghazals">गायक और ग़ज़लें</span><small data-en="Singers, ghazals, thumri, tabla, folk">गायक, ग़ज़ल, ठुमरी, तबला, लोक गीत</small></button>
+      <button class="tile" id="t-safar" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-clapperboard"/></svg></span><span data-en="Safarnama">सफ़रनामा</span><small data-en="Lives of the old film stars">पुराने कलाकारों का जीवन-सफ़र</small></button>
       <button class="tile" id="t-puja" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></span><span data-en="Puja &amp; aarti">पूजा-पाठ और आरती</span><small data-en="Aarti, chalisa, mantra, katha">आरती, चालीसा, मंत्र, कथा</small></button>
       <button class="tile hidden" id="t-card" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-cassette-tape"/></svg></span><span data-en="My card songs">मेरे कार्ड के गाने</span><small data-en="Songs on this phone">इसी फ़ोन के गाने</small></button>
       <button class="tile" id="t-find" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-clapperboard"/></svg></span><span data-en="Say it, watch it">बोलकर देखें-सुनें</span><small data-en="Film, song, episode">फ़िल्म, गाना, एपिसोड</small></button>
@@ -1720,6 +1740,7 @@ body.sg-open { overflow: hidden; }
           <button class="tile" data-go="tv" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-tv"/></svg></span><span data-en="TV">टीवी</span><small data-en="News, cricket, old films">ख़बरें · क्रिकेट · पुरानी फ़िल्में</small></button>
           <button class="tile" data-go="radio" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-radio"/></svg></span><span data-en="Radio">रेडियो</span><small data-en="Vividh Bharati, news">विविध भारती · समाचार</small></button>
           <button class="tile" data-puja="" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></span><span data-en="Puja &amp; aarti">पूजा-पाठ और आरती</span><small data-en="Aarti, chalisa, mantra, katha, temples">आरती · चालीसा · मंत्र · कथा · मंदिर</small></button>
+          <button class="tile" data-safar="" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-clapperboard"/></svg></span><span data-en="Safarnama">सफ़रनामा</span><small data-en="Lives of the old film stars">पुराने कलाकारों का जीवन-सफ़र</small></button>
         </div></div>
       <div class="card friend-show">
         <h2 style="font-size:20px">💛 <span data-en="Sneha for your own parents">अपने माता-पिता के लिए स्नेहा</span></h2>
@@ -1791,7 +1812,7 @@ body.sg-open { overflow: hidden; }
     </div>
 
     <div class="card sn-head"><img src="sneha.jpg" alt="स्नेहा / Sneha" width="76" height="76" class="sn-mini"><div style="flex:1"><p style="margin:0 0 8px"><b><span data-en="Sneha is here for your family 💛">स्नेहा आपके परिवार के साथ है 💛</span></b></p><button class="btn primary talk-open" data-go="talk" type="button">📹 <span data-en="Talk to Sneha">स्नेहा से बात करें</span></button></div></div>
-    <div class="card quick-media"><div class="tiles"><button class="tile" data-puja="" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></span><span data-en="Puja &amp; aarti">पूजा-पाठ और आरती</span><small data-en="Aarti, chalisa, mantra, katha, temples">आरती · चालीसा · मंत्र · कथा · मंदिर</small></button><button class="tile" data-singers="" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Singers &amp; ghazals">गायक और ग़ज़लें</span><small data-en="Singers, ghazals, thumri, tabla, folk">गायक · ग़ज़ल · ठुमरी · तबला · लोक गीत</small></button></div></div>
+    <div class="card quick-media"><div class="tiles"><button class="tile" data-puja="" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></span><span data-en="Puja &amp; aarti">पूजा-पाठ और आरती</span><small data-en="Aarti, chalisa, mantra, katha, temples">आरती · चालीसा · मंत्र · कथा · मंदिर</small></button><button class="tile" data-singers="" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg></span><span data-en="Singers &amp; ghazals">गायक और ग़ज़लें</span><small data-en="Singers, ghazals, thumri, tabla, folk">गायक · ग़ज़ल · ठुमरी · तबला · लोक गीत</small></button><button class="tile" data-safar="" type="button"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-clapperboard"/></svg></span><span data-en="Safarnama">सफ़रनामा</span><small data-en="Lives of the old film stars">पुराने कलाकारों का जीवन-सफ़र</small></button></div></div>
     <div class="card clip hidden" id="today-clip"><h2 id="today-clip-title"></h2><video id="today-clip-video" poster="sneha.jpg" controls playsinline preload="none"></video></div>
 
     <div class="card today-card" id="today-card">
@@ -10456,7 +10477,7 @@ if (typeof liveVoice === 'function') { const lvBase3 = liveVoice; liveVoice = fu
 // to the list where he was. Official label channels only (config/singers.json, made by tools/build-singers). Bhajans of a
 // singer are kept apart and shown only to those who chose bhajans (the app never guesses anyone's religion).
 const SING = { data: null, cur: null, q: [], qi: -1, box: null, scroll: 0, mode: 'sing' };   // mode 'puja': the same page shows 53-puja.js
-const singHome = () => (SING.mode === 'puja' && typeof pujaGrid === 'function' ? pujaGrid() : singGrid());
+const singHome = () => (SING.mode === 'puja' && typeof pujaGrid === 'function' ? pujaGrid() : SING.mode === 'safar' && typeof safarGrid === 'function' ? safarGrid() : singGrid());   // 'safar': 55-safar.js
 const SING_KIND = [['lok', '🪕 लोक गीत – आपके प्रदेश के पहले', 'Folk songs – your state first'], ['singer', '🎤 गायक', 'Singers'], ['ghazal', '🎼 ग़ज़ल', 'Ghazals'],
   ['thumri', '🎶 शास्त्रीय – ठुमरी, दादरा, तराना', 'Classical – thumri, dadra, tarana'], ['vadya', '🥁 तबला और वाद्य', 'Tabla & instruments'], ['qawwali', '🕌 क़व्वाली', 'Qawwali'], ['shayari', '📜 शेरो-शायरी', 'Poetry']];
 // folk singers carry their state (as in radio.json tv.states): the family's own state comes first, with its name on the tile
@@ -10798,6 +10819,110 @@ function schedVoice(text, dry) {
   schedOpen(); return true;
 }
 if (typeof liveVoice === 'function') { const lvBase6 = liveVoice; liveVoice = function (t, dry) { return schedVoice(t, dry) || lvBase6(t, dry); }; }
+// ---- 🎬 सफ़रनामा (founder, 12 Dec 2026: "a tile for Safarnama of every old actor, male or female… under which all the actor
+// and actresses' Safarnama is depicted. While clicking the name of that actor, it opens and then collapses") ----
+// Founder, same day: "Safarnama is not a video. It is a kind of Wikipedia page which depicts everything of that person."
+// One tile. Inside: अभिनेता and अभिनेत्रियाँ, one name per line. Tap a name: it opens into that person's life story – photo,
+// जन्म, शुरुआती जीवन, फ़िल्मी सफ़र, निजी जीवन, सम्मान (Wikipedia, CC BY-SA, source shown; tools/build-safarnama-life.py →
+// safar/<key>.json, fetched only when the name is opened). Below it, if there are any, their old interviews and programmes
+// (official channels; tools/build-safarnama.py). Tap the name again: it closes. Only one name is open at a time.
+const SAFAR = { data: null, open: '', life: {} };
+async function safarLoad() {
+  if (SAFAR.data) return SAFAR.data;
+  try { SAFAR.data = await (await fetch('safarnama.json', { cache: 'no-cache' })).json(); } catch (e) { SAFAR.data = { actors: [] }; }
+  return SAFAR.data;
+}
+const safarItems = (a) => (a.items || []).filter((x) => x && /^[\w-]{11}$/.test(x.id || ''));
+const safarHas = (a) => !!(a.life || safarItems(a).length);
+async function safarLife(key) {
+  if (SAFAR.life[key]) return SAFAR.life[key];
+  try { SAFAR.life[key] = await (await fetch('safar/' + encodeURIComponent(key) + '.json', { cache: 'no-cache' })).json(); } catch (e) { return null; }
+  return SAFAR.life[key];
+}
+// the story: Hindi on the Hindi screen (with the English article below when the Hindi one is short), English on the English one
+function safarStory(a, L) {
+  const hiLen = (L.hi || []).reduce((n, x) => n + x[1].length, 0), en = typeof LANG !== 'undefined' && LANG === 'en';
+  const part = (secs, lang) => secs.map(([h, b], i) => `${i && h ? `<h4 class="safar-h">${esc(h)}</h4>` : ''}` + b.split('\n').filter(Boolean).map((p) => `<p lang="${lang}">${esc(p)}</p>`).join('')).join('');
+  let h = '';
+  if (!en && L.hi_w) {   // the Hindi page was short: the story written in Hindi from the English article
+    h = part(L.hi_w, 'hi');
+    return h + (L.src_en ? `<p class="safar-src">स्रोत: <a href="${esc(L.src_en)}" target="_blank" rel="noopener">English Wikipedia</a> के आधार पर हिंदी में (CC BY-SA 4.0)</p>` : '');
+  }
+  if (!en && hiLen) h += part(L.hi, 'hi');
+  if ((en || hiLen < 1500) && (L.en || []).length) h += (!en && hiLen ? `<h4 class="safar-h">${T('और विस्तार से (अंग्रेज़ी में)', 'More')}</h4>` : '') + part(L.en, 'en');
+  else if (en && hiLen) h += part(L.hi, 'hi');
+  const src = [L.src_hi && !en ? `<a href="${esc(L.src_hi)}" target="_blank" rel="noopener">हिंदी विकिपीडिया</a>` : '', L.src_en && (en || hiLen < 1500) ? `<a href="${esc(L.src_en)}" target="_blank" rel="noopener">English Wikipedia</a>` : ''].filter(Boolean).join(' · ');
+  return h + (src ? `<p class="safar-src">${T('स्रोत', 'Source')}: ${src} (CC BY-SA 4.0)</p>` : '');
+}
+async function safarFill(d) {
+  const a = ((SAFAR.data && SAFAR.data.actors) || []).find((x) => x.key === d.dataset.sa); const box = d.querySelector('.safar-life');
+  if (!a || !box || box.dataset.done) return;
+  if (!a.life) { box.remove(); return; }
+  box.innerHTML = `<p class="sing-wait">${T('एक पल…', 'One moment…')}</p>`;
+  const L = await safarLife(a.key);
+  box.dataset.done = '1';
+  box.innerHTML = L ? safarStory(a, L) : `<p class="muted">${T('अभी खुल नहीं पाया – थोड़ी देर बाद फिर छूइए।', 'Could not open now – try again in a little while.')}</p>`;
+  if (!L) delete box.dataset.done;
+}
+async function safarOpen(key) {
+  ulog('tap', 'safar-open', null, key || '');
+  const r = singEl(); r.classList.remove('hidden'); document.body.classList.add('sing-on'); SING.mode = 'safar';
+  try { history.pushState({ sing: 1, view: (history.state && history.state.view) || '' }, ''); } catch (e) {}
+  $('#sing-body').innerHTML = `<p class="sing-wait">${T('एक पल…', 'One moment…')}</p>`;
+  await safarLoad();
+  if (key) SAFAR.open = key;
+  safarGrid();
+  if (key) { const d = $(`#sing-body details[data-sa="${key}"]`); if (d) setTimeout(() => d.scrollIntoView({ block: 'start' }), 30); }
+}
+function safarGrid() {
+  SING.mode = 'safar'; $('#sing-h').textContent = T('🎬 सफ़रनामा – पुराने कलाकारों का जीवन', '🎬 Safarnama – lives of the old film stars');
+  const A = ((SAFAR.data && SAFAR.data.actors) || []).filter(safarHas);
+  const row = (a, x, i) => `<button type="button" class="sing-row" data-sa="${esc(a.key)}" data-sv="${i}"><img src="https://i.ytimg.com/vi/${esc(x.id)}/mqdefault.jpg" alt="" loading="lazy"><span><b>${esc(singTitle(x.t))}</b><small>${esc(x.ch || '')}${x.len ? ' · ' + esc(x.len) : ''}</small></span></button>`;
+  const one = (a) => { const l = safarItems(a);
+    return `<details class="safar-a" data-sa="${esc(a.key)}"${SAFAR.open === a.key ? ' open' : ''}><summary>${a.img ? `<img class="safar-face" src="${esc(a.img.replace(/\/\d+px-/, '/120px-'))}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;safar-face safar-noface&quot;>🎬</span>'">` : '<span class="safar-face safar-noface">🎬</span>'}<b>${esc(T(a.hi, a.en))}</b></summary>` +
+      `<div class="safar-body">${a.img ? `<img class="safar-photo" src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<div class="safar-life"></div>` +
+      (l.length ? `<h4 class="safar-h">📺 ${T('देखिए – उनके पुराने इंटरव्यू और कार्यक्रम', 'Watch – their old interviews and programmes')}</h4><div class="safar-list">${l.map((x, i) => row(a, x, i)).join('')}</div>` : '') +
+      `<button type="button" class="safar-close" data-sclose="${esc(a.key)}">▲ ${T('बंद कीजिए', 'Close')}</button></div></details>`; };
+  const m = A.filter((a) => a.g !== 'f'), f = A.filter((a) => a.g === 'f');
+  $('#sing-body').innerHTML = (A.length ? `<p class="safar-tip">${T('किसी नाम को छूइए – उनका पूरा जीवन-सफ़र खुलेगा। नाम को फिर छूइए – बंद हो जाएगा।', 'Tap a name to open their life story. Tap the name again to close it.')}</p>` : '') +
+    (m.length ? `<h3 class="sing-kind">🎭 ${T('अभिनेता', 'Actors')}</h3>` + m.map(one).join('') : '') +
+    (f.length ? `<h3 class="sing-kind">🌸 ${T('अभिनेत्रियाँ', 'Actresses')}</h3>` + f.map(one).join('') : '') ||
+    `<p class="sing-wait">${T('सूची अभी तैयार हो रही है।', 'The list is being prepared.')}</p>`;
+  const o = SAFAR.open && $(`#sing-body details[data-sa="${SAFAR.open}"]`); if (o) safarFill(o);
+}
+// one name open at a time: opening one closes the one that was open
+document.addEventListener('toggle', (e) => {
+  const d = e.target; if (!(d instanceof HTMLElement) || !d.matches || !d.matches('#sing details.safar-a')) return;
+  if (d.open) {
+    SAFAR.open = d.dataset.sa; ulog('tap', 'safar-actor', null, d.dataset.sa); safarFill(d);
+    document.querySelectorAll('#sing details.safar-a[open]').forEach((o) => { if (o !== d) o.open = false; });
+    setTimeout(() => { try { d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) {} }, 30);
+  } else if (SAFAR.open === d.dataset.sa) SAFAR.open = '';
+}, true);
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('#t-safar, [data-safar]'); if (t) { e.stopPropagation(); safarOpen((t.dataset && t.dataset.safar) || ''); return; }
+  if (SING.mode !== 'safar') return;
+  if (e.target.closest('#sing [data-sback]')) { e.stopPropagation(); singClose(); return; }
+  const c = e.target.closest('#sing [data-sclose]'); if (c) { e.stopPropagation(); const d = c.closest('details'); if (d) { d.open = false; try { d.scrollIntoView({ block: 'start' }); } catch (x) {} } return; }
+  const v = e.target.closest('#sing [data-sv]'); if (!v) return;
+  e.stopPropagation();
+  const a = ((SAFAR.data && SAFAR.data.actors) || []).find((x) => x.key === v.dataset.sa); if (!a) return;
+  SING.cur = { key: 'safar-' + a.key, hi: a.hi, en: a.en, items: safarItems(a) };
+  singPlay(+v.dataset.sv);
+}, true);
+// by voice: "सफ़रनामा खोलो", "दिलीप कुमार का सफ़रनामा", "मधुबाला की जीवनी दिखाओ"
+const SAFAR_SAY = /(सफ़रनामा|सफरनामा|safarnama|जीवनी|जीवन[\s-]?(सफ़र|सफर|कहानी|गाथा)|life story|biography)/i;
+function safarVoice(text, dry) {
+  const t = String(text || '').toLowerCase(); if (!SAFAR_SAY.test(t) || t.length > 80) return false;
+  const A = (SAFAR.data && SAFAR.data.actors) || [];
+  const a = A.find((x) => safarHas(x) && (t.includes(String(x.hi).toLowerCase()) || t.includes(String(x.en).toLowerCase().replace(/\s*\(.*\)/, ''))));
+  if (!a && !/(सफ़रनामा|सफरनामा|safarnama)/i.test(t)) return false;   // "मेरी जीवन कहानी" is his own story, not this page
+  if (dry) return true;
+  try { findClose(); } catch (e) {} try { if (TALK.open && window.talkClose) window.talkClose(); } catch (e) {}
+  safarOpen(a ? a.key : ''); return true;
+}
+if (typeof liveVoice === 'function') { const lvBase5 = liveVoice; liveVoice = function (t, dry) { return safarVoice(t, dry) || lvBase5(t, dry); }; }
+setTimeout(safarLoad, 4000);   // the names are known when he asks by voice
 </script>
 <!-- a separate script: runs even if something above failed, so the page never stays faded -->
 <script>document.documentElement.classList.remove('booting');</script>
