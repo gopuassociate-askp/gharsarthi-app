@@ -1213,7 +1213,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v237';</script>
+<script>window.__WEB = 'v238';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -6043,6 +6043,10 @@ async function wakeOffer(view) {
 async function wakeGreet(who) {
   // called by name while she was still speaking: she stops, and answers the call
   if (TALK.speaking || TALK.replying) { talkInterrupt(); TALK.cut = false; }
+  // the phone heard coughing, choking, a scream or crying (YAMNet in the background listener, test app 3.6):
+  // Sneha comes in already helping – she asks and guides, and calls no one unless they ask (12 Dec 2026)
+  if (window.WAKE_SOUND && who !== 'sakhi') { const snd = window.WAKE_SOUND; window.WAKE_SOUND = ''; TALK.persona = 'sneha'; try { sakhiFace(false); } catch (e) {}
+    TALK.stayUntil = Date.now() + 15 * 60000; try { ulog('tap', 'wake-sound-' + snd); } catch (e) {} talkSend(null, '', { sound: snd }); return; }
   const sakhi = who === 'sakhi' || isFreeUser();
   if (sakhi && !isFreeUser()) { TALK.persona = 'sakhi'; TALK.wantSakhi = istDay(new Date()); }
   if (!sakhi) TALK.persona = 'sneha';
@@ -6325,6 +6329,7 @@ if (/^GS-[A-Z0-9]{8}$/.test(String(params.get('elder') || '').toUpperCase())) { 
 if (params.get('wake') === '1' && (store.get('gs_code') || store.get('gs_user'))) {
   try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
   const wakeWho = params.get('who') === 'sakhi' ? 'sakhi' : 'sneha';
+  window.WAKE_SOUND = ['cough', 'choke', 'scream', 'cry'].includes(params.get('sound')) ? params.get('sound') : '';
   // 3.1: the phone knew the voice (VoiceId) – a family member other than this phone's own person: Sneha talks to them as them
   const vName = String(params.get('voice') || '').replace(/[^\p{L}\p{M} .'-]/gu, '').trim().slice(0, 30);
   if (vName) { let hsh = 2166136261; for (const ch of (store.get('gs_code') || '') + ':' + vName) { hsh ^= ch.codePointAt(0); hsh = Math.imul(hsh, 16777619) >>> 0; }
