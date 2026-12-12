@@ -680,6 +680,13 @@ body.sing-on { overflow: hidden; }
 .sc-row em { font-style: normal; font-size: 14px; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-right: 6px; }
 .sc-live { background: #dc2626; color: #fff; } .sc-soon { background: #fde68a; color: #78350f; } .sc-new { background: #dcfce7; color: #166534; }
 .sc-row b { display: block; font-size: 18px; line-height: 1.3; color: #1f2937; margin-top: 4px; } .sc-row small { display: block; font-size: 14px; color: #9a3412; margin-top: 2px; }
+/* both ways: a family member in trouble – the elder's phone alarm (19-elder-home.js) */
+.fam-alert { position: fixed; inset: 0; z-index: 9999; background: rgba(127, 29, 29, .92); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.fa-card { background: #fff; border-radius: 18px; padding: 22px 18px; max-width: 460px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+.fa-big { font-size: 1.5rem; font-weight: 800; color: #b91c1c; margin: 0 0 10px; line-height: 1.35; }
+.fa-text { font-size: 1.05rem; color: #1f2937; margin: 0 0 16px; }
+.fa-call { display: block; font-size: 1.3rem; padding: 16px; background: #16a34a; color: #fff; border-radius: 14px; margin-bottom: 10px; text-decoration: none; }
+.fa-ok { width: 100%; font-size: 1.1rem; padding: 14px; }
   /* ---- International standard layer: Material Design 3 sizes, WCAG 2.2 AA contrast, one navigation pattern ---- */
   .ico { width: 1.25em; height: 1.25em; vertical-align: -.22em; flex: none; }
   .ico.big { width: 48px; height: 48px; vertical-align: middle; }
@@ -1206,7 +1213,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v235';</script>
+<script>window.__WEB = 'v236';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -4917,6 +4924,43 @@ async function elderCircle() {
   } catch (e) { box.innerHTML = '<p class="muted">—</p>'; }
 }
 
+// ---- both ways (founder, 12 Dec 2026): a family member in trouble on their own phone → this (the elder's) phone rings ----
+// The server saves an urgent "to_elder" alert (talk.handler.js familyMsg / build-talk.js 'Save elder alert').
+// While the app is open it is checked every 20 s; a loud alarm, the words, and one big button to call back.
+const FAM_ALERT = { seen: (() => { try { return localStorage.getItem('gs_alert_seen') || ''; } catch (e) { return ''; } })(), ac: null, t: null };
+function famAlertBeep() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; const ac = FAM_ALERT.ac || (FAM_ALERT.ac = new AC());
+    for (let i = 0; i < 6; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = i % 2 ? 660 : 880; g.gain.value = 0.25;
+      o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + i * 0.35); o.stop(ac.currentTime + i * 0.35 + 0.28); }
+    navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]);
+  } catch (e) {}
+}
+function famAlertShow(m) {
+  if ($('#fam-alert')) return;
+  const who = m.from || m.from_name;   // app-status sends the sender as 'from'
+  const ph = ELDER && ELDER.family && ELDER.family.family_phone;
+  document.body.insertAdjacentHTML('beforeend', `<div id="fam-alert" class="fam-alert" role="alertdialog" aria-live="assertive">
+    <div class="fa-card"><p class="fa-big">⚠️ ${esc(who || T('घर के सदस्य', 'Your family member'))} ${m.urgent ? T('मुसीबत में हैं', 'needs help now') : T('की तबीयत ठीक नहीं लग रही', 'may not be well')}</p>
+    <p class="fa-text">${esc(String(m.text || '').slice(0, 300))}</p>
+    ${ph ? `<a class="btn fa-call" href="tel:${esc(ph)}">📞 ${T('अभी फ़ोन कीजिए', 'Call now')}</a>` : ''}
+    <button type="button" class="btn secondary fa-ok">${T('ठीक है, देख लिया', 'OK, I have seen it')}</button></div></div>`);
+  famAlertBeep(); if (m.urgent) FAM_ALERT.t = setInterval(famAlertBeep, 4000);   // loud and repeating only when it is urgent
+  try { if (typeof talkSay === 'function' && m.urgent) talkSay(`${who || 'घर के सदस्य'} मुसीबत में हैं। अभी उन्हें फ़ोन कीजिए।`); } catch (e) {}
+  const done = () => { clearInterval(FAM_ALERT.t); const b = $('#fam-alert'); if (b) b.remove(); };
+  $('#fam-alert .fa-ok').addEventListener('click', done); const c = $('#fam-alert .fa-call'); if (c) c.addEventListener('click', () => setTimeout(done, 500));
+}
+async function famAlertCheck() {
+  if (store.get('gs_role') !== 'elder' || !store.get('gs_code') || $('#fam-alert')) return;
+  try {
+    const j = await (await fetch(API.status + '?code=' + encodeURIComponent(store.get('gs_code')))).json();
+    const m = ((j && j.messages) || []).filter((x) => x.direction === 'to_elder' && x.category === 'alert' && (x.urgent || !(typeof TALK !== 'undefined' && TALK.open)) && Date.now() - Date.parse(x.created_at) < 30 * 60000)
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+    const key = m ? String(m.id || m.created_at) : '';
+    if (m && key !== FAM_ALERT.seen) { FAM_ALERT.seen = key; try { localStorage.setItem('gs_alert_seen', key); } catch (e) {} famAlertShow(m); }
+  } catch (e) {}
+}
+setInterval(famAlertCheck, 20000); setTimeout(famAlertCheck, 5000);
 // ---- the family owner: invite people, set up the elder's phone, send a song ----
 async function circleList() {
   const box = $('#circle-list'); if (!box) return;
@@ -5408,6 +5452,9 @@ function talkListenPhone(auto) {
     try { rec = new PHONE_SR(); } catch (e) { resolve(false); return; }
     rec.lang = TALK.lang || 'hi-IN'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
     let finalText = '', interim = '', heardAt = 0, failed = false, ended = false, sentenceDone = false;
+    const bursts = []; let soundAt = 0;   // coughing: sounds with no words (12 Dec 2026)
+    rec.onsoundstart = () => { soundAt = performance.now(); };
+    rec.onsoundend = () => { if (soundAt) bursts.push({ at: performance.now(), ms: performance.now() - soundAt }); soundAt = 0; };
     const started = performance.now();
     const tm = TALK.tm = { path: 'phone', listen: started, first: 0, gaps: [] };
     TALK.rec = { get state() { return ended ? 'inactive' : 'recording'; }, stop: () => { try { rec.stop(); } catch (e) {} } };
@@ -5434,7 +5481,9 @@ function talkListenPhone(auto) {
       const text = (finalText + ' ' + interim).replace(/\s+/g, ' ').trim();
       resolve(true);
       if (text) { talkSend(null, text); return; }
+      if (!TALK.tapStop && TALK.open && coughCount(bursts) >= 3) { stayCough(); return; }
       if (TALK.check && !TALK.tapStop && TALK.open) { talkSend(null, '', { silent: true }); return; }   // no answer to her check question in 20 s: the family is alerted
+      if (!TALK.tapStop && TALK.open && stayOn()) { staySilence(); return; }
       if (auto >= 0 && auto < 2 && !TALK.tapStop && TALK.open) { talkNudge(auto + 1); return; }
       talkState(auto >= 0 ? 'बटन दबाकर बोलिए' : 'कुछ सुनाई नहीं दिया, फिर से दबाकर बोलिए', auto >= 0 ? 'Press the button and speak' : 'I heard nothing; press and speak again');
     };
@@ -5466,6 +5515,7 @@ async function talkListen(opt) {
   // (a second tap also stops it; 40 seconds at most).
   const src = TALK.ac.createMediaStreamSource(st); const an = TALK.ac.createAnalyser(); an.fftSize = 512; src.connect(an);
   const buf = new Uint8Array(an.fftSize); let heard = false, spoken = 0, quietSince = performance.now(); const started = performance.now(), hist = []; let loud = 0; TALK.sharp = false;
+  const bursts = []; let burstAt = 0; TALK.bursts = bursts;
   const tm = TALK.tm = { path: 'rec', listen: started, first: 0, gaps: [] };
   const vad = setInterval(() => {
     an.getByteTimeDomainData(buf); let s = 0; for (const v of buf) s += (v - 128) * (v - 128); const rms = Math.sqrt(s / buf.length);
@@ -5479,6 +5529,7 @@ async function talkListen(opt) {
     const level = Math.max(5, floor * 2.2);
     // a sharp voice (a cry, a shout): only supporting evidence, it never raises an alert by itself
     if (rms >= Math.max(45, level * 4)) { loud++; if (loud >= 3) TALK.sharp = true; }
+    if (rms > Math.max(25, level * 2.5)) { if (!burstAt) burstAt = t; } else if (burstAt) { bursts.push({ at: t, ms: t - burstAt }); burstAt = 0; }
     if (rms > level) { spoken += 100; if (spoken >= 500) heard = true; if (heard && t - quietSince > 600) tm.gaps.push(t - quietSince); if (!tm.first && heard) tm.first = t; quietSince = t; }
     if ((heard && t - quietSince > Math.max(1800, turnWait('', undefined) + 400)) || t - started > 60000 || (auto >= 0 && !heard && t - started > (TALK.check ? 20000 : 9000)) || !TALK.open) { if (rec.state === 'recording') rec.stop(); }
   }, 100);
@@ -5488,7 +5539,9 @@ async function talkListen(opt) {
     if (TALK.skipSend) { TALK.skipSend = false; return; }   // stopped because the introduction opened: nothing to send
     const blob = new Blob(TALK.chunks, { type: (rec.mimeType || mime || 'audio/webm').split(';')[0] });
     if (!heard || blob.size < 1500) {
+      if (!TALK.tapStop && TALK.open && coughCount(bursts) >= 3) { stayCough(); return; }
       if (TALK.check && !TALK.tapStop && TALK.open) { talkSend(null, '', { silent: true }); return; }   // no answer to her check question in 20 s: the family is alerted
+      if (!TALK.tapStop && TALK.open && stayOn()) { staySilence(); return; }
       if (auto >= 0 && auto < 2 && !TALK.tapStop && TALK.open) { talkNudge(auto + 1); return; }
       talkState(auto >= 0 ? 'बटन दबाकर बोलिए' : 'कुछ सुनाई नहीं दिया, फिर से दबाकर बोलिए', auto >= 0 ? 'Press the button and speak' : 'I heard nothing; press and speak again'); return;
     }
@@ -5515,6 +5568,28 @@ function talkStill() {
     c.getContext('2d').drawImage(v, 0, 0, w, h);
     return c.toDataURL('image/jpeg', 0.7).split(',')[1];
   } catch (e) { return ''; }
+}
+// ---- staying with someone in breathing trouble or a bad coughing fit (founder, 12 Dec 2026) ----
+// She hears the coughing even without words, says one calm line, and keeps listening; silence brings a soft
+// "मैं यहीं हूँ" now and then instead of her going quiet. No family alert from here (the founder's call).
+const stayOn = () => !!TALK.stayUntil && Date.now() < TALK.stayUntil;
+const STAY_SOFT = ['मैं यहीं हूँ… अब साँस कैसी है?', 'धीरे-धीरे साँस लीजिए… मैं साथ हूँ।', 'पानी के छोटे-छोटे घूँट लीजिए। कुछ चाहिए तो बस बोलिए।', 'मैं कहीं नहीं गई, यहीं हूँ। बोलिए, कैसा लग रहा है?'];
+// coughing = several short bursts of loud sound with no words in them (a cough is 0.1–0.7 s; speech runs on)
+function coughCount(bursts) { const now = performance.now(); return bursts.filter((b) => now - b.at < 12000 && b.ms >= 80 && b.ms <= 900).length; }
+async function stayCough() {
+  if (!TALK.open || TALK.busy || TALK.speaking) return;
+  TALK.stayUntil = Date.now() + 15 * 60000; TALK.staySilent = 0;
+  try { ulog('tap', 'talk:cough'); } catch (e) {}
+  // already asked and still only coughing: the server decides (ask once more, then tell the family)
+  talkSend(null, '', { sound: 'cough' });
+}
+// a silent listen while staying: keep listening; every third quiet turn (about half a minute) a soft line
+async function staySilence() {
+  if (!stayOn() || !TALK.open) return false;
+  TALK.staySilent = (TALK.staySilent || 0) + 1;
+  if (TALK.staySilent % 3 === 0) { await talkSay(STAY_SOFT[(TALK.staySilent / 3) % STAY_SOFT.length]); }
+  if (TALK.open) setTimeout(() => { if (TALK.open && !TALK.busy && !TALK.speaking) talkListen({ auto: 0 }); }, 300);
+  return true;
 }
 async function talkNudge(n) {
   // a new free user's welcome with Sneha, or her handover to Sakhi: no "are you there?" in Sakhi's voice over it (27-free.js)
@@ -5625,12 +5700,14 @@ function talkLeave() { try { window.talkClose(); } catch (e) {} show(store.get('
 // true when this was about leaving (handled here, nothing goes to the server)
 async function talkLeaveCheck(text) {
   const t = String(text || '').trim(); if (!t) return false;
+  if (TALK.leaveAsk && stayOn()) TALK.leaveAsk = false;
   if (TALK.leaveAsk) {
     TALK.leaveAsk = false;
     if (LEAVE_NO.test(t)) { talkLog('u', t); await talkSay('ठीक है, मैं यहीं हूँ। बताइए?'); if (TALK.open) talkListen({ auto: 0 }); return true; }
     if (LEAVE_YES.test(t) || LEAVE.test(t)) { talkLog('u', t); if (sakhiChosen()) { await sakhiHandBack(); return true; } await talkSay('ठीक है, फिर मिलते हैं। अपना ध्यान रखिए! 🙏'); talkLeave(); return true; }
     return false;
   }
+  if (stayOn() && (LEAVE.test(t) || TALK.leaveAsk)) { TALK.leaveAsk = false; return false; }   // she stays: the server answers "मैं यहीं हूँ"
   if (t.length <= 50 && LEAVE.test(t) && !/मदद|बचाओ|दर्द|help/i.test(t)) { talkLog('u', t); TALK.history.push({ r: 'u', t }); await talkAskLeave(); return true; }
   return false;
 }
@@ -5678,7 +5755,7 @@ async function talkSend(blob, typed, extra) {
     const filled = String(TALK.lang || 'hi-IN').startsWith('hi') ? TALK.fillAck || '' : '';
     const body = { ears: storyEars() || undefined, filled: filled || undefined, wx: TALK_WX || undefined, loc: TALK_LOC || undefined, wx_here: TALK_LOC && TALK_LOC.at === 'other_city' ? TALK_WX_HERE || undefined : undefined, likes: (typeof mtvLikes === 'function' ? mtvLikes(likesForSneha()) : likesForSneha()), ask_likes: (typeof mtvAskLikes === 'function' && mtvAskLikes()) || undefined, intro: store.get('gs_intro') !== 'off', ctx: TALK.ctx || undefined, code: store.get('gs_code') || undefined, key: store.get('gs_code') ? undefined : (store.get('gs_user') || undefined), voice: isFreeUser() && !TALK.welcome ? 'phone' : undefined, welcome: TALK.welcome || undefined, welcome_shown: TALK.welcome && store.get(welcomeKey() + ':intro') ? true : undefined, persona: TALK.wantSakhi === istDay(new Date()) && TALK.persona === 'sakhi' ? 'sakhi' : undefined, lang: TALK.langSet || (isFreeUser() ? (store.get('gs_ulang') || undefined) : undefined), lang_said: TALK.langSet ? 1 : undefined, audio: b64, mime: blob ? blob.type : '', text: typed || undefined, history: TALK.history, mood: TALK.mood, cam: !!TALK.cam, cam_first: !!TALK.cam && !TALK.camSent, image: talkStill(), photo_ok: store.get('gs_photo_ok') === 'yes', who: whoNow,
         // an emergency being checked: her question after a symptom, her offer to call 108, no answer, a sharp voice
-        check: TALK.check || undefined, offer: TALK.offer || undefined, check_silent: extra && extra.silent ? true : undefined, sharp: blob && TALK.sharp ? true : undefined };
+        check: TALK.check || undefined, offer: TALK.offer || undefined, check_silent: extra && extra.silent ? true : undefined, sound: extra && extra.sound ? extra.sound : undefined, sharp: blob && TALK.sharp ? true : undefined };
     // Sneha's ordinary chat streams (her first sentence plays while the rest is written); never an emergency check,
     // a "shall I go?" answer, Sakhi, or a free account (the phone's own voice)
     const canStream = !isFreeUser() && !TALK.leaveAsk && !TALK.check && !TALK.offer && !(extra && extra.silent) && !body.persona && TALK.persona !== 'sakhi' && await talkStreamReady();
@@ -5724,6 +5801,9 @@ async function talkSend(blob, typed, extra) {
     if (j.lang_set === 'mix') { if (TALK.ctx) TALK.ctx.mix = true; }   // Hinglish: Hindi with everyday English words, till they leave the talk
     else if (j.lang_set) { TALK.langSet = j.lang_set === 'hi' && !isFreeUser() ? '' : j.lang_set; if (TALK.ctx) delete TALK.ctx.mix; }
     TALK.persona = TALK.wantSakhi === istDay(new Date()) && !j.urgent && !j.handover ? 'sakhi' : j.handover ? 'sneha' : (j.persona || (isFreeUser() || window.__FOUNDER_SAKHI ? 'sakhi' : 'sneha'));
+    if (j.stay) TALK.stayUntil = Date.now() + 15 * 60000;
+    // someone else speaking on the elder's phone: remembered for this talk (half an hour), so she keeps talking with them
+    if (j.guest && TALK.ctx && TALK.ctx.role === 'elder') { TALK.ctx.guest = j.guest; clearTimeout(TALK.guestT); TALK.guestT = setTimeout(() => { if (TALK.ctx) delete TALK.ctx.guest; }, 30 * 60000); }   // breathing trouble: she stays with them (12 Dec 2026)
     if (j.urgent) TALK.urgentAt = Date.now();   // no tea break for a long while after anything urgent (36-away.js)
     if (j.urgent && !isFreeUser()) TALK.wantSakhi = null; TALK.personaDay = istDay(new Date()); sakhiFace(TALK.persona === 'sakhi');
     if (j.heard) { talkLog('u', j.heard); TALK.history.push({ r: 'u', t: j.heard }); }
@@ -5759,7 +5839,7 @@ async function talkSend(blob, typed, extra) {
     if (!(TALK.rec && TALK.rec.state === 'recording')) talkState('बटन दबाकर बोलिए', 'Press the button and speak');
     if (j.open && !TALK.cut) cmdOpen(j.open);
     else if (j.play && !TALK.cut) { SONG.facts = j.song_facts || null; songPlay(j.play, j.play_id, j.play_kind); }
-    else if (!j.urgent && !TALK.cut && TALK.open && (j.end || (j.heard && String(j.heard).length <= 50 && LEAVE.test(j.heard)))) await talkAskLeave();
+    else if (!j.urgent && !j.stay && !stayOn() && !TALK.cut && TALK.open && (j.end || (j.heard && String(j.heard).length <= 50 && LEAVE.test(j.heard)))) await talkAskLeave();
     else if (!j.end && !TALK.cut && TALK.open) setTimeout(() => { if (!TALK.busy && TALK.open && !TALK.speaking) talkListen({ auto: 0 }); }, 300);
   } catch (e) { talkState('इंटरनेट नहीं; थोड़ी देर बाद कोशिश करें', 'No internet; try again shortly'); }
   finally { TALK.busy = false; TALK.replying = false; $('#talk-mic').disabled = false; if (!TALK.speaking) $('#talk-mic').innerHTML = ico('mic', 'big'); }
