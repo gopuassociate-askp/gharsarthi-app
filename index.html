@@ -1213,7 +1213,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v238';</script>
+<script>window.__WEB = 'v239';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -5133,6 +5133,7 @@ const ytCmd = (f, func) => { try { f.contentWindow.postMessage(JSON.stringify({ 
 function mediaWatching() {
   try { const sb = $('#song-box'); if (SONG.player && SONG.player.getPlayerState) { const st = SONG.player.getPlayerState(); if (st === 1 || st === 3 || (st === 2 && sb && !sb.classList.contains('hidden'))) return true; } } catch (e) {}
   try { if (RAD.audio && !RAD.audio.paused) return true; } catch (e) {}
+  try { if (typeof CARD !== 'undefined' && CARD.playing) return true; } catch (e) {}   // his card song (13 Dec 2026: her own listening heard the song and paused it)
   if (MEDIA.paused.length) return true;   // we paused it only while she speaks: it is still on
   for (const f of document.querySelectorAll('iframe[src*="youtube"]')) {
     if (!f.isConnected) continue;
@@ -9236,7 +9237,10 @@ function cardMatch(text) {
   }
   return best;
 }
-const cardAll = (t) => (/(कार्ड|card)/i.test(t) && /(गाने|गाना|songs?)/i.test(t) || /(मेरे|अपने) (वाले )?गाने/.test(t)) && /(सुनाओ|सुनाइए|चलाओ|चलाइए|बजाओ|लगाओ|play)/i.test(t);
+// "मेरे कार्ड के गाने" on its own is a request too (founder, 13 Dec 2026); with a verb as before
+const cardAll = (t) => { const s = String(t || '').trim();
+  const card = /(कार्ड|card|मेमोरी|memory)/i.test(s) && /(गाने|गाना|गीत|songs?)/i.test(s), mine = /(मेरे|अपने|फ़ोन|फोन) (वाले |के |में |पर )?गाने/.test(s);
+  return (card || mine) && (/(सुनाओ|सुनाइए|सुना दो|चलाओ|चलाइए|चला दो|बजाओ|बजाइए|लगाओ|लगाइए|play)/i.test(s) || s.split(/\s+/).length <= 6); };
 async function cardLoad(ask) {
   if (!cardCan()) return false;
   try {
@@ -9252,8 +9256,23 @@ async function cardPlay(i, list) {
   const s = CARD.list[i]; if (!s) { cardStop(); return; }
   try { songStop(); } catch (e) {}
   CARD.at = i; CARD.playing = true; ulog('step', 'card-play');
-  try { await SN.cardPlay({ id: s.id }); } catch (e) { CARD.playing = false; }
+  try { await SN.cardPlay({ id: s.id }); } catch (e) { CARD.playing = false; cardFailed('reject: ' + String((e && e.message) || e).slice(0, 80)); }
   cardBar();
+  // did it really start? (13 Dec 2026: "she is not able to play" with nothing in the reports)
+  const at = i, id = s.id;
+  setTimeout(async () => {
+    if (!CARD.playing || CARD.at !== at || typeof SN.cardState !== 'function') return;
+    try { const st = await SN.cardState(); if (st && st.id === id && !st.playing) cardFailed('silent pos=' + (st.pos || 0) + ' dur=' + (st.dur || 0)); else CARD.errs = 0; } catch (e) {}
+  }, 4000);
+}
+// a song that would not play: logged for the daily repair; after two in a row she stops and says so (no silent skipping through all)
+function cardFailed(why) {
+  CARD.errs = (CARD.errs || 0) + 1;
+  try { ulog('error', 'card-play', undefined, why + ' n=' + (CARD.songs || []).length); } catch (e) {}
+  if (CARD.errs >= 2) { CARD.playing = false; CARD.errs = 0; cardBar();
+    try { phoneSpeak(T('माफ़ कीजिए, यह गाना फ़ोन पर चल नहीं पा रहा। सूची में से कोई दूसरा गाना छूकर देखिए।', 'Sorry, this song will not play on the phone. Tap another one from the list.'), LANG === 'en' ? 'en-IN' : 'hi-IN'); } catch (e) {}
+    return true; }
+  return false;
 }
 function cardStop() { CARD.playing = false; CARD.at = -1; try { SN.cardStop(); } catch (e) {} cardBar(); }
 function cardBar() {
@@ -9264,7 +9283,7 @@ function cardBar() {
   b.querySelector('.cn-t').textContent = s.t; b.querySelector('.cn-a').textContent = [s.al, s.a].filter(Boolean).join(' · ');
   $('#cn-pause').innerHTML = `<svg class="ico" aria-hidden="true"><use href="#${CARD.playing ? 'i-square' : 'i-play'}"/></svg><span>${CARD.playing ? T('रोकें', 'Pause') : T('चलाएँ', 'Play')}</span>`;
 }
-try { if (cardCan() && SN.addListener) SN.addListener('cardEnded', () => { if (CARD.playing) cardPlay(CARD.at + 1); }); } catch (e) {}
+try { if (cardCan() && SN.addListener) SN.addListener('cardEnded', (o) => { if (!CARD.playing) return; if (o && o.error) { if (cardFailed('error')) return; } else CARD.errs = 0; cardPlay(CARD.at + 1); }); } catch (e) {}
 // the list on screen: big rows, a search box (Hindi or English, by any word of the title, film or singer)
 function cardRender() {
   const box = $('#card-list'), q = $('#card-q').value.trim();
@@ -9301,8 +9320,15 @@ if (cardCan()) {
 }
 // by voice (talkSend, before the server): his own copy first. true = handled here
 function cardVoice(text) {
-  if (!cardCan() || !CARD.songs || !CARD.songs.length || !text) return false;
-  if (cardAll(text)) { cardPlay(0, CARD.songs.slice()); talkState(T('🎵 आपके कार्ड के गाने – एक के बाद एक', '🎵 Your card songs, one after another'), ''); return true; }
+  if (!cardCan() || !text) return false;
+  if (!CARD.songs && cardAll(text)) {   // the list was not ready (first time, or the permission not given yet)
+    (async () => { const ok = await cardLoad(true);
+      if (ok && CARD.songs.length) { cardPlay(0, CARD.songs.slice()); talkState(T('🎵 आपके कार्ड के गाने – एक के बाद एक', '🎵 Your card songs, one after another'), ''); }
+      else cardOpen(); })();
+    return true;
+  }
+  if (!CARD.songs || !CARD.songs.length) { if (cardAll(text)) { cardOpen(); return true; } return false; }
+  if (cardAll(text)) { cardPlay(0, CARD.songs.slice()); talkState(T('🎵 आपके कार्ड के गाने – एक के बाद एक', '🎵 Your card songs, one after another'), ''); try { $('#card').classList.remove('hidden'); $('#card-q').value = ''; cardRender(); } catch (e) {} return true; }
   if (!/(सुनाओ|सुनाइए|सुनाइये|सुना दो|सुना दीजिए|चलाओ|चलाइए|चला दो|बजाओ|बजाइए|बजा दो|लगाओ|लगाइए|लगा दो|play|गाना|गीत)/i.test(text) && !(typeof FIND !== 'undefined' && FIND.busy)) return false;
   // to watch, or a serial / film by name: YouTube, as before (10 Dec 2026: "महाभारत… विराट स्वरूप" must never open the card)
   if (/(वीडियो|विडियो|video|दिखाओ|दिखा दो|फ़िल्म|फिल्म|पिक्चर|movie|एपिसोड|episode|सीरियल|धारावाहिक|महाभारत|रामायण|सीन)/i.test(text)) return false;
