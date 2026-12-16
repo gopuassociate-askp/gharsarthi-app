@@ -1282,7 +1282,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v243';</script>
+<script>window.__WEB = 'v244';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -9531,7 +9531,7 @@ async function cardPlay(i, list) {
   if (list) CARD.list = list;
   const s = CARD.list[i]; if (!s) { cardStop(); return; }
   try { mediaExclusive('card'); } catch (e) {}
-  CARD.at = i; CARD.playing = true; ulog('step', 'card-play');
+  CARD.at = i; CARD.playing = true; CARD.t0 = Date.now(); ulog('step', 'card-play');
   try { await engPlay(s); } catch (e) { CARD.playing = false; cardFailed((CARD_NATIVE() ? 'reject: ' : 'web-reject: ') + String((e && e.message) || e).slice(0, 80)); }
   cardBar();
   // did it really start? (13 Dec 2026: "she is not able to play" with nothing in the reports)
@@ -9575,13 +9575,14 @@ function cardPrev() { const pos = CARD.pos || 0; if (pos > 4000 && engCanSeek())
 let CARD_DRAG = false;
 const CARD_TICK = setInterval(async () => {
   if (!CARD.playing || CARD.at < 0 || (typeof document !== 'undefined' && document.hidden)) return;
+  if (Date.now() - (CARD.t0 || 0) < 3500) return;   // asking a player that is still loading for its position makes Android report error -38 (14:56 on test app 3.8)
   let st = null; try { st = await engState(); } catch (e) {} if (!st || !st.dur) return;
   CARD.pos = st.pos || 0; const f = Math.min(1, CARD.pos / st.dur);
   const mp = $('#mini-prog'); if (mp) mp.style.width = (f * 100) + '%';
   if (CARD.full && !CARD_DRAG) { $('#mp-bar').value = Math.round(f * 1000); $('#mp-pos').textContent = cardMMSS(CARD.pos); $('#mp-dur').textContent = cardMMSS(st.dur); }
 }, 500);
 try { if (CARD_TICK && CARD_TICK.unref) CARD_TICK.unref(); } catch (e) {}   // (the tests load this file in node; a timer must not keep them waiting)
-try { if (cardCan() && SN.addListener) SN.addListener('cardEnded', (o) => { if (!CARD.playing) return; if (o && o.error) { if (cardFailed('error what=' + o.what + ' extra=' + o.extra)) return; } else CARD.errs = 0; cardPlay(CARD.at + 1); }); } catch (e) {}
+try { if (cardCan() && SN.addListener) SN.addListener('cardEnded', (o) => { if (!CARD.playing) return; if (o && o.error && Number(o.what) === -38) return; if (o && o.error) { if (cardFailed('error what=' + o.what + ' extra=' + o.extra)) return; } else CARD.errs = 0; cardPlay(CARD.at + 1); }); } catch (e) {}
 // the list on screen: big rows, a search box (Hindi or English, by any word of the title, film or singer)
 function cardRender() {
   const box = $('#card-list'), q = $('#card-q').value.trim();
