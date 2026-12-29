@@ -1282,7 +1282,7 @@ body.sg-open { overflow: hidden; }
   @keyframes boot-dots { 0% { opacity: .25 } 50% { opacity: 1 } 100% { opacity: .25 } }
 </style>
 <script>document.documentElement.classList.add('booting');</script>
-<script>window.__WEB = 'v245';</script>
+<script>window.__WEB = 'v246';</script>
 </head>
 <body>
 <div id="boot-note" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="boot-say">खुल रहा है… / Opening…</span></div>
@@ -5980,6 +5980,8 @@ async function talkSend(blob, typed, extra) {
     if (TALK.tm) TALK.tm.reply = performance.now();
     if (!j.play_id) { try { findWaitHide(); } catch (e) {} }   // nothing to play: Sneha answers on her own screen
     if (!j.ok) {
+      // the reason is kept in the phone's usage log (29 Dec 2026: refusals were invisible, so the parents' screen fault could not be seen)
+      try { ulog('error', 'talk-refused', undefined, String(j.why || 'none').slice(0, 40)); } catch (e) {}
       if (first) { await first; talkTiming(j); }   // her first sentence was already on its way: let it finish
       talkState(j.why === 'limit' ? 'आज बहुत बात हो गई, थोड़ी देर बाद फिर बात करेंगे 💛' : 'माफ़ कीजिए, अभी बात नहीं हो पाई। फिर कोशिश करें।',
         j.why === 'limit' ? 'We have talked a lot; let us talk again in a while 💛' : 'Sorry, that did not work. Please try again.');
